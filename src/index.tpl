@@ -15,6 +15,7 @@
 </div></header>
 <main class="wrap">
 <div class="title"><h1>Калькулятор урона</h1><div id="actions"></div></div>
+<div id="turnNav"></div>
 <section id="squad"></section>
 <div class="layout"><section class="panel" id="editor"></section><aside id="result"></aside></div>
 <footer>Brown Dust 2 · Неофициальный калькулятор <button data-a="help">Методика и источники</button></footer>
@@ -23,6 +24,7 @@
 <div id="toast" role="status"></div>
 <input type="file" id="restore" accept=".json,application/json" hidden>
 <script>
+const gameRanges=/*RANGES*/;
 const catalog=/*DATA*/;
 const pictures=/*ART*/;
 /*ENGINE*/

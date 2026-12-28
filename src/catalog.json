@@ -60,9 +60,10 @@
         "plus": false
       },
       {
-        "label": "Область действия",
+        "label": "Range Increase",
         "delta": {},
-        "plus": false
+        "plus": false,
+        "range": "036"
       }
     ],
     "burst": [],
@@ -71,7 +72,8 @@
         "to": "self",
         "when": "start",
         "key": "atk",
-        "value": 50
+        "value": 50,
+        "duration": 2
       },
       {
         "to": "enemy",
@@ -81,7 +83,9 @@
         "hits": 2,
         "value": "VALUE1"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "006"
   },
   {
     "id": "Lathel_2",
@@ -157,7 +161,8 @@
         "to": "self",
         "when": "start",
         "key": "atk",
-        "value": 50
+        "value": 50,
+        "duration": 2
       },
       {
         "to": "enemy",
@@ -167,7 +172,9 @@
         "hits": 3,
         "value": "VALUE1"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "005"
   },
   {
     "id": "Lathel_4",
@@ -256,9 +263,12 @@
         "when": "start",
         "key": "guard",
         "from": "casterHP",
-        "value": "VALUE1"
+        "value": "VALUE1",
+        "duration": "VALUE2"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "007"
   },
   {
     "id": "Lathel_5",
@@ -340,7 +350,8 @@
         "to": "self",
         "when": "start",
         "key": "atk",
-        "value": "VALUE2"
+        "value": "VALUE2",
+        "duration": 2
       },
       {
         "to": "enemy",
@@ -350,7 +361,9 @@
         "hits": 1,
         "value": "VALUE1"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "007"
   },
   {
     "id": "Lathel_6",
@@ -413,9 +426,10 @@
         "plus": false
       },
       {
-        "label": "Область действия",
+        "label": "Range Increase",
         "delta": {},
-        "plus": false
+        "plus": false,
+        "range": "025"
       }
     ],
     "burst": [],
@@ -424,7 +438,8 @@
         "to": "self",
         "when": "start",
         "key": "cr",
-        "value": 100
+        "value": 100,
+        "duration": 2
       },
       {
         "to": "enemy",
@@ -434,7 +449,9 @@
         "hits": 3,
         "value": "VALUE1"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "052"
   },
   {
     "id": "Lathel_3",
@@ -547,15 +564,19 @@
         "to": "team",
         "when": "start",
         "key": "atk",
-        "value": "VALUE2"
+        "value": "VALUE2",
+        "duration": "VALUE1"
       },
       {
         "to": "team",
         "when": "start",
         "key": "atk",
-        "value": "VALUE3"
+        "value": "VALUE3",
+        "duration": 2
       }
-    ]
+    ],
+    "target": "front",
+    "range": "all"
   },
   {
     "id": "Justia_2",
@@ -618,9 +639,10 @@
         "plus": false
       },
       {
-        "label": "Область действия",
+        "label": "Range Increase",
         "delta": {},
-        "plus": false
+        "plus": false,
+        "range": "025"
       }
     ],
     "burst": [],
@@ -633,7 +655,9 @@
         "hits": 3,
         "value": "VALUE1"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "052"
   },
   {
     "id": "Justia_1",
@@ -713,7 +737,9 @@
         "hits": 1,
         "value": "VALUE1"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "014"
   },
   {
     "id": "Justia_3",
@@ -782,9 +808,10 @@
         "plus": false
       },
       {
-        "label": "Область действия",
+        "label": "Range Increase",
         "delta": {},
-        "plus": false
+        "plus": false,
+        "range": "011"
       }
     ],
     "burst": [
@@ -818,7 +845,8 @@
         "to": "self",
         "when": "start",
         "key": "prop",
-        "value": "VALUE1"
+        "value": "VALUE1",
+        "duration": 8
       },
       {
         "to": "enemy",
@@ -836,7 +864,9 @@
         "key": "dispel",
         "value": 1
       }
-    ]
+    ],
+    "target": "front",
+    "range": "004"
   },
   {
     "id": "Justia_4",
@@ -916,7 +946,9 @@
         "hits": 3,
         "value": "VALUE1"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "024"
   },
   {
     "id": "Justia_5",
@@ -1026,7 +1058,8 @@
         "to": "self",
         "when": "start",
         "key": "atk",
-        "value": "VALUE2"
+        "value": "VALUE2",
+        "duration": "VALUE3"
       }
     ],
     "resource": [
@@ -1040,7 +1073,9 @@
         "n": 4,
         "burst": 2
       }
-    ]
+    ],
+    "target": "front",
+    "range": "007"
   },
   {
     "id": "Scheherazade_1",
@@ -1117,7 +1152,8 @@
           "VALUE1": 80,
           "SP": 2
         },
-        "plus": false
+        "plus": false,
+        "range": "070"
       },
       {
         "label": "DMG +80%",
@@ -1151,7 +1187,9 @@
         "key": "dispel",
         "value": 1
       }
-    ]
+    ],
+    "target": "front",
+    "range": "047"
   },
   {
     "id": "Scheherazade_2",
@@ -1240,9 +1278,12 @@
         "when": "first",
         "plus": true,
         "key": "downMDEF",
-        "value": 15
+        "value": 15,
+        "duration": 2
       }
-    ]
+    ],
+    "target": "front",
+    "range": "011"
   },
   {
     "id": "Scheherazade_3",
@@ -1338,9 +1379,12 @@
         "to": "enemy",
         "when": "first",
         "key": "status",
-        "value": 1
+        "value": 1,
+        "duration": "VALUE2"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "062"
   },
   {
     "id": "Scheherazade_4",
@@ -1460,7 +1504,8 @@
         "when": "start",
         "burst": 3,
         "key": "chain",
-        "value": 1
+        "value": 1,
+        "duration": 6
       },
       {
         "to": "enemy",
@@ -1468,7 +1513,9 @@
         "key": "dispel",
         "value": 1
       }
-    ]
+    ],
+    "target": "front",
+    "range": "030"
   },
   {
     "id": "Gray_1",
@@ -1537,9 +1584,10 @@
         "plus": false
       },
       {
-        "label": "Область действия",
+        "label": "Range Increase",
         "delta": {},
-        "plus": false
+        "plus": false,
+        "range": "004"
       }
     ],
     "burst": [],
@@ -1560,9 +1608,12 @@
         "hits": 1,
         "dot": "poison",
         "from": "atk",
-        "value": "VALUE1"
+        "value": "VALUE1",
+        "duration": 4
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "052"
   },
   {
     "id": "Gray_3",
@@ -1656,9 +1707,12 @@
         "hits": 1,
         "dot": "poison",
         "from": "matk",
-        "value": "VALUE1"
+        "value": "VALUE1",
+        "duration": 4
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "011"
   },
   {
     "id": "Gray_2",
@@ -1766,7 +1820,8 @@
         "to": "enemy",
         "when": "first",
         "key": "downDEF",
-        "value": 50
+        "value": 50,
+        "duration": 2
       },
       {
         "to": "enemy",
@@ -1777,9 +1832,12 @@
         "hits": 1,
         "dot": "poison",
         "perHit": true,
-        "value": 300
+        "value": 300,
+        "duration": 6
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "052"
   },
   {
     "id": "Gray_4",
@@ -1855,13 +1913,15 @@
         "to": "self",
         "when": "start",
         "key": "cd",
-        "value": 50
+        "value": 50,
+        "duration": 4
       },
       {
         "to": "self",
         "when": "start",
         "key": "cr",
-        "value": 50
+        "value": 50,
+        "duration": 4
       },
       {
         "to": "enemy",
@@ -1871,7 +1931,9 @@
         "hits": 3,
         "value": "VALUE1"
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "004"
   },
   {
     "id": "Rou_1",
@@ -1949,11 +2011,12 @@
     ],
     "burst": [
       {
-        "label": "Область действия",
+        "label": "Range Increase",
         "delta": {
           "SP": 1
         },
-        "plus": false
+        "plus": false,
+        "range": "052"
       },
       {
         "label": "Collision DMG +50%",
@@ -1996,9 +2059,12 @@
         "type": "normal",
         "hits": 1,
         "dot": "bleed",
-        "value": "VALUE2"
+        "value": "VALUE2",
+        "duration": 6
       }
-    ]
+    ],
+    "target": "front",
+    "range": "007"
   },
   {
     "id": "Rou_3",
@@ -2081,9 +2147,12 @@
         "when": "first",
         "plus": true,
         "key": "downDEF",
-        "value": 20
+        "value": 20,
+        "duration": 2
       }
-    ]
+    ],
+    "target": "front",
+    "range": "007"
   },
   {
     "id": "Rou_2",
@@ -2171,22 +2240,27 @@
         "to": "team",
         "when": "start",
         "key": "cr",
-        "value": "VALUE1"
+        "value": "VALUE1",
+        "duration": 6
       },
       {
         "to": "team",
         "when": "start",
         "key": "cd",
-        "value": "VALUE3"
+        "value": "VALUE3",
+        "duration": 6
       },
       {
         "to": "team",
         "when": "start",
         "key": "guard",
         "from": "casterHP",
-        "value": "VALUE2"
+        "value": "VALUE2",
+        "duration": 4
       }
-    ]
+    ],
+    "target": "front",
+    "range": "all"
   },
   {
     "id": "Rou_4",
@@ -2262,7 +2336,8 @@
         "to": "self",
         "when": "start",
         "key": "cr",
-        "value": 50
+        "value": 50,
+        "duration": 1
       },
       {
         "to": "enemy",
@@ -2272,7 +2347,9 @@
         "hits": 1,
         "value": "VALUE1"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "015"
   },
   {
     "id": "Olstein_1",
@@ -2368,7 +2445,8 @@
         "to": "enemy",
         "when": "end",
         "key": "status",
-        "value": 1
+        "value": 1,
+        "duration": 4
       }
     ],
     "resource": [
@@ -2376,7 +2454,9 @@
         "kind": "hits",
         "n": "VALUE1"
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "011"
   },
   {
     "id": "Olstein_2",
@@ -2451,9 +2531,10 @@
         "plus": false
       },
       {
-        "label": "Область действия",
+        "label": "Range Increase",
         "delta": {},
-        "plus": false
+        "plus": false,
+        "range": "011"
       }
     ],
     "burst": [],
@@ -2471,16 +2552,20 @@
         "when": "first",
         "group": "Olstein_2_debuffATKMATK",
         "key": "downATK",
-        "value": "VALUE1"
+        "value": "VALUE1",
+        "duration": "VALUE3"
       },
       {
         "to": "enemy",
         "when": "first",
         "group": "Olstein_2_debuffATKMATK",
         "key": "downMATK",
-        "value": "VALUE2"
+        "value": "VALUE2",
+        "duration": "VALUE3"
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "004"
   },
   {
     "id": "Sylvia_1",
@@ -2567,7 +2652,9 @@
         "value": "VALUE1",
         "test": "counter"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "007"
   },
   {
     "id": "Sylvia_3",
@@ -2656,7 +2743,8 @@
         "when": "start",
         "key": "guard",
         "from": "power",
-        "value": "VALUE2"
+        "value": "VALUE2",
+        "duration": -1
       },
       {
         "to": "enemy",
@@ -2666,7 +2754,9 @@
         "hits": 5,
         "value": "VALUE3"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "054"
   },
   {
     "id": "Sylvia_2",
@@ -2754,7 +2844,8 @@
         "to": "self",
         "when": "start",
         "key": "atk",
-        "value": "VALUE1"
+        "value": "VALUE1",
+        "duration": "VALUE3"
       },
       {
         "to": "enemy",
@@ -2764,7 +2855,9 @@
         "hits": 4,
         "value": "VALUE2"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "014"
   },
   {
     "id": "Sylvia_4",
@@ -2867,7 +2960,8 @@
         "if": "buffCountThreshold",
         "key": "cd",
         "value": 200,
-        "threshold": 10
+        "threshold": 10,
+        "duration": 2
       },
       {
         "to": "enemy",
@@ -2876,8 +2970,16 @@
         "type": "normal",
         "hits": 1,
         "value": "VALUE1"
+      },
+      {
+        "key": "extendSelf",
+        "value": 2,
+        "when": "start",
+        "to": "self"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "064"
   },
   {
     "id": "Rubia_1",
@@ -2966,7 +3068,8 @@
           "VALUE2": 100,
           "SP": 2
         },
-        "plus": false
+        "plus": false,
+        "range": "034"
       },
       {
         "label": "Burn DMG +100%",
@@ -3001,9 +3104,12 @@
         "type": "normal",
         "hits": 1,
         "dot": "burn",
-        "value": "VALUE2"
+        "value": "VALUE2",
+        "duration": "VALUE3"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "010"
   },
   {
     "id": "Rubia_2",
@@ -3102,9 +3208,12 @@
         "to": "enemy",
         "when": "first",
         "key": "downDEF",
-        "value": "VALUE2"
+        "value": "VALUE2",
+        "duration": 4
       }
-    ]
+    ],
+    "target": "front",
+    "range": "034"
   },
   {
     "id": "Rubia_3",
@@ -3192,7 +3301,8 @@
         "to": "self",
         "when": "start",
         "key": "atk",
-        "value": 50
+        "value": 50,
+        "duration": "VALUE3"
       },
       {
         "to": "enemy",
@@ -3202,7 +3312,9 @@
         "hits": 2,
         "value": "VALUE1"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "033"
   },
   {
     "id": "Rubia_4",
@@ -3293,7 +3405,8 @@
         "when": "end",
         "key": "vuln",
         "filter": "dot",
-        "value": "VALUE2"
+        "value": "VALUE2",
+        "duration": 4
       },
       {
         "to": "enemy",
@@ -3302,9 +3415,12 @@
         "type": "normal",
         "hits": 1,
         "dot": "burn",
-        "value": "VALUE1"
+        "value": "VALUE1",
+        "duration": 2
       }
-    ]
+    ],
+    "target": "front",
+    "range": "024"
   },
   {
     "id": "Eclipse_1",
@@ -3384,7 +3500,9 @@
         "hits": 3,
         "value": "VALUE1"
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "033"
   },
   {
     "id": "Eclipse_2",
@@ -3466,7 +3584,8 @@
         "to": "enemy",
         "when": "start",
         "key": "downMDEF",
-        "value": "VALUE2"
+        "value": "VALUE2",
+        "duration": 4
       },
       {
         "to": "enemy",
@@ -3482,7 +3601,9 @@
         "kind": "hits",
         "n": 1
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "031"
   },
   {
     "id": "Eclipse_3",
@@ -3559,7 +3680,8 @@
           "CD": -10,
           "SP": 4
         },
-        "plus": false
+        "plus": false,
+        "range": "032"
       },
       {
         "label": "DMG +160%",
@@ -3587,7 +3709,9 @@
         "hits": 2,
         "value": "VALUE1"
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "011"
   },
   {
     "id": "Eclipse_4",
@@ -3669,7 +3793,8 @@
         "to": "self",
         "when": "start",
         "key": "matk",
-        "value": "VALUE2"
+        "value": "VALUE2",
+        "duration": 6
       },
       {
         "to": "enemy",
@@ -3679,7 +3804,9 @@
         "hits": 1,
         "value": "VALUE1"
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "061"
   },
   {
     "id": "Teresse_1",
@@ -3748,9 +3875,10 @@
         "plus": false
       },
       {
-        "label": "Область действия",
+        "label": "Range Increase",
         "delta": {},
-        "plus": false
+        "plus": false,
+        "range": "025"
       }
     ],
     "burst": [],
@@ -3778,7 +3906,8 @@
         "type": "normal",
         "hits": 1,
         "dot": "bleed",
-        "value": "VALUE2"
+        "value": "VALUE2",
+        "duration": 6
       }
     ],
     "resource": [
@@ -3786,7 +3915,9 @@
         "kind": "gain",
         "n": 3
       }
-    ]
+    ],
+    "target": "front",
+    "range": "052"
   },
   {
     "id": "Teresse_2",
@@ -3861,9 +3992,10 @@
         "plus": false
       },
       {
-        "label": "Область действия",
+        "label": "Range Increase",
         "delta": {},
-        "plus": false
+        "plus": false,
+        "range": "032"
       }
     ],
     "burst": [
@@ -3898,16 +4030,22 @@
         "when": "start",
         "group": "Teresse_2_modifierATKMATK",
         "key": "atk",
-        "value": "VALUE1"
+        "value": "VALUE1",
+        "duration": "VALUE3",
+        "area": true
       },
       {
         "to": "team",
         "when": "start",
         "group": "Teresse_2_modifierATKMATK",
         "key": "matk",
-        "value": "VALUE1"
+        "value": "VALUE1",
+        "duration": "VALUE3",
+        "area": true
       }
-    ]
+    ],
+    "target": "front",
+    "range": "011"
   },
   {
     "id": "Teresse_3",
@@ -3991,9 +4129,12 @@
         "key": "amp",
         "limit": "under",
         "value": "VALUE2",
-        "threshold": 5
+        "threshold": 5,
+        "duration": "VALUE1"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "all"
   },
   {
     "id": "Liatris_1",
@@ -4088,9 +4229,12 @@
         "dot": "burn",
         "stacking": true,
         "value": "VALUE2",
-        "max": 10
+        "max": 10,
+        "duration": 5
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "011"
   },
   {
     "id": "Liatris_2",
@@ -4191,9 +4335,12 @@
         "dot": "burn",
         "stacking": true,
         "value": "VALUE2",
-        "max": 10
+        "max": 10,
+        "duration": "VALUE3"
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "049"
   },
   {
     "id": "Liatris_3",
@@ -4262,9 +4409,10 @@
         "plus": false
       },
       {
-        "label": "Область действия",
+        "label": "Range Increase",
         "delta": {},
-        "plus": false
+        "plus": false,
+        "range": "032"
       }
     ],
     "burst": [
@@ -4303,8 +4451,18 @@
         "value": "VALUE1",
         "alt": "VALUE2",
         "test": "isUnderDot"
+      },
+      {
+        "key": "extendEnemy",
+        "value": 2,
+        "when": "first",
+        "to": "enemy",
+        "burst": 1,
+        "own": true
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "004"
   },
   {
     "id": "Alec_1",
@@ -4384,7 +4542,9 @@
         "hits": 1,
         "value": "VALUE1"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "014"
   },
   {
     "id": "Alec_2",
@@ -4488,7 +4648,9 @@
         "hits": 3,
         "value": "VALUE1"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "012"
   },
   {
     "id": "Seir_1",
@@ -4569,7 +4731,9 @@
       }
     ],
     "burst": [],
-    "effects": []
+    "effects": [],
+    "target": "front",
+    "range": "007"
   },
   {
     "id": "Seir_2",
@@ -4657,7 +4821,8 @@
         "plus": true,
         "key": "guard",
         "from": "casterHP",
-        "value": 100
+        "value": 100,
+        "duration": 2
       }
     ],
     "resource": [
@@ -4665,7 +4830,9 @@
         "kind": "taken",
         "n": "VALUE1"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "007"
   },
   {
     "id": "Seir_3",
@@ -4780,7 +4947,8 @@
         "key": "amp",
         "stacking": true,
         "value": "VALUE2",
-        "max": 99
+        "max": 99,
+        "duration": "VALUE1"
       },
       {
         "to": "self",
@@ -4788,9 +4956,12 @@
         "burst": 3,
         "key": "guard",
         "from": "casterHP",
-        "value": 100
+        "value": 100,
+        "duration": 2
       }
-    ]
+    ],
+    "target": "front",
+    "range": "007"
   },
   {
     "id": "Celia_1",
@@ -4878,16 +5049,20 @@
         "to": "enemy",
         "when": "first",
         "key": "downATK",
-        "value": "VALUE2"
+        "value": "VALUE2",
+        "duration": 4
       },
       {
         "to": "enemy",
         "when": "first",
         "plus": true,
         "key": "downDEF",
-        "value": 10
+        "value": 10,
+        "duration": 2
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "011"
   },
   {
     "id": "Celia_2",
@@ -5005,14 +5180,16 @@
         "to": "enemy",
         "when": "first",
         "key": "downMATK",
-        "value": "VALUE2"
+        "value": "VALUE2",
+        "duration": 4
       },
       {
         "to": "enemy",
         "when": "first",
         "plus": true,
         "key": "downMDEF",
-        "value": 10
+        "value": 10,
+        "duration": 2
       },
       {
         "to": "enemy",
@@ -5022,9 +5199,12 @@
         "key": "vuln",
         "filter": "dark",
         "value": 50,
-        "threshold": 3
+        "threshold": 3,
+        "duration": 2
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "011"
   },
   {
     "id": "Celia_3",
@@ -5106,7 +5286,8 @@
         "to": "self",
         "when": "start",
         "key": "chain",
-        "value": 1
+        "value": 1,
+        "duration": "VALUE1"
       },
       {
         "to": "enemy",
@@ -5116,7 +5297,9 @@
         "hits": 3,
         "value": "VALUE2"
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "011"
   },
   {
     "id": "Anastasia_1",
@@ -5204,7 +5387,8 @@
         "to": "self",
         "when": "start",
         "key": "cd",
-        "value": "VALUE3"
+        "value": "VALUE3",
+        "duration": 1
       },
       {
         "to": "enemy",
@@ -5216,7 +5400,9 @@
         "alt": "VALUE2",
         "value": "VALUE1"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "004"
   },
   {
     "id": "Anastasia_2",
@@ -5299,9 +5485,10 @@
         "plus": false
       },
       {
-        "label": "Область действия",
+        "label": "Range Increase",
         "delta": {},
-        "plus": false
+        "plus": false,
+        "range": "005"
       }
     ],
     "burst": [
@@ -5335,7 +5522,8 @@
         "to": "self",
         "when": "start",
         "key": "cd",
-        "value": "VALUE2"
+        "value": "VALUE2",
+        "duration": "VALUE3"
       },
       {
         "to": "enemy",
@@ -5347,7 +5535,9 @@
         "alt": "VALUE4",
         "value": "VALUE1"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "014"
   },
   {
     "id": "Lecliss_1",
@@ -5424,7 +5614,9 @@
       }
     ],
     "burst": [],
-    "effects": []
+    "effects": [],
+    "target": "front",
+    "range": "007"
   },
   {
     "id": "Lecliss_2",
@@ -5507,7 +5699,8 @@
         "when": "start",
         "key": "guard",
         "from": "casterHP",
-        "value": "VALUE2"
+        "value": "VALUE2",
+        "duration": 4
       },
       {
         "to": "self",
@@ -5519,7 +5712,9 @@
         "test": "counter",
         "guard": 0
       }
-    ]
+    ],
+    "target": "front",
+    "range": "007"
   },
   {
     "id": "Rafina_1",
@@ -5582,9 +5777,10 @@
         "plus": false
       },
       {
-        "label": "Область действия",
+        "label": "Range Increase",
         "delta": {},
-        "plus": false
+        "plus": false,
+        "range": "031"
       }
     ],
     "burst": [
@@ -5631,7 +5827,8 @@
         "when": "start",
         "burst": 2,
         "key": "chain",
-        "value": 1
+        "value": 1,
+        "duration": 2
       }
     ],
     "resource": [
@@ -5640,7 +5837,9 @@
         "n": 1,
         "burst": 3
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "004"
   },
   {
     "id": "Rafina_2",
@@ -5724,9 +5923,12 @@
         "to": "enemy",
         "when": "first",
         "key": "downDEF",
-        "value": 50
+        "value": 50,
+        "duration": 4
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "033"
   },
   {
     "id": "Rafina_3",
@@ -5817,9 +6019,12 @@
         "when": "first",
         "key": "vuln",
         "filter": "physical",
-        "value": "VALUE2"
+        "value": "VALUE2",
+        "duration": 4
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "011"
   },
   {
     "id": "Elise_1",
@@ -5909,15 +6114,19 @@
         "to": "enemy",
         "when": "first",
         "key": "downDEF",
-        "value": 50
+        "value": 50,
+        "duration": "VALUE2"
       },
       {
         "to": "enemy",
         "when": "first",
         "key": "downMDEF",
-        "value": 50
+        "value": 50,
+        "duration": "VALUE2"
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "061"
   },
   {
     "id": "Elise_2",
@@ -6039,7 +6248,9 @@
         "n": 1,
         "burst": 1
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "049"
   },
   {
     "id": "Elise_3",
@@ -6120,9 +6331,10 @@
         "plus": false
       },
       {
-        "label": "Область действия",
+        "label": "Range Increase",
         "delta": {},
-        "plus": false
+        "plus": false,
+        "range": "011"
       }
     ],
     "burst": [
@@ -6156,7 +6368,8 @@
         "to": "self",
         "when": "start",
         "key": "amp",
-        "value": "VALUE2"
+        "value": "VALUE2",
+        "duration": 6
       },
       {
         "to": "self",
@@ -6168,7 +6381,8 @@
         "per": "VALUE3",
         "test": "perStatWeakeningTarget",
         "max": 30,
-        "mult": "VALUE4"
+        "mult": "VALUE4",
+        "duration": 6
       },
       {
         "to": "enemy",
@@ -6178,7 +6392,9 @@
         "hits": 3,
         "value": "VALUE1"
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "004"
   },
   {
     "id": "Helena_1",
@@ -6261,7 +6477,9 @@
         "kind": "gain",
         "n": "VALUE2"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "all"
   },
   {
     "id": "Helena_2",
@@ -6374,15 +6592,19 @@
         "to": "team",
         "when": "start",
         "key": "matk",
-        "value": "VALUE1"
+        "value": "VALUE1",
+        "duration": 4
       },
       {
         "to": "team",
         "when": "start",
         "key": "cr",
-        "value": "VALUE3"
+        "value": "VALUE3",
+        "duration": 4
       }
-    ]
+    ],
+    "target": "front",
+    "range": "all"
   },
   {
     "id": "Helena_3",
@@ -6494,7 +6716,8 @@
         "to": "next",
         "when": "start",
         "key": "amp",
-        "value": "VALUE2"
+        "value": "VALUE2",
+        "duration": "VALUE1"
       },
       {
         "to": "next",
@@ -6502,7 +6725,16 @@
         "burst": 3,
         "key": "guard",
         "from": "power",
-        "value": 200
+        "value": 200,
+        "duration": 8
+      }
+    ],
+    "target": "front",
+    "range": "007",
+    "resource": [
+      {
+        "kind": "cdNext",
+        "n": "VALUE3"
       }
     ]
   },
@@ -6590,11 +6822,12 @@
         "plus": true
       },
       {
-        "label": "Область действия",
+        "label": "Range Increase",
         "delta": {
           "SP": 1
         },
-        "plus": false
+        "plus": false,
+        "range": "015"
       },
       {
         "label": "DMG +50%",
@@ -6619,7 +6852,8 @@
         "when": "start",
         "burst": 1,
         "key": "chain",
-        "value": 1
+        "value": 1,
+        "duration": 2
       },
       {
         "to": "enemy",
@@ -6627,7 +6861,9 @@
         "key": "dispel",
         "value": 1
       }
-    ]
+    ],
+    "target": "front",
+    "range": "054"
   },
   {
     "id": "Eleaneer_2",
@@ -6709,16 +6945,20 @@
         "to": "enemy",
         "when": "first",
         "key": "status",
-        "value": 1
+        "value": 1,
+        "duration": 2
       },
       {
         "to": "enemy",
         "when": "first",
         "plus": true,
         "key": "downDEF",
-        "value": 20
+        "value": 20,
+        "duration": 2
       }
-    ]
+    ],
+    "target": "front",
+    "range": "004"
   },
   {
     "id": "Eleaneer_3",
@@ -6806,7 +7046,8 @@
         "to": "self",
         "when": "start",
         "key": "atk",
-        "value": "VALUE1"
+        "value": "VALUE1",
+        "duration": 10
       },
       {
         "to": "team",
@@ -6814,7 +7055,8 @@
         "domain": true,
         "group": "Eleaneer_3_domain",
         "key": "atk",
-        "value": "VALUE2"
+        "value": "VALUE2",
+        "duration": 10
       },
       {
         "to": "team",
@@ -6822,7 +7064,8 @@
         "domain": true,
         "group": "Eleaneer_3_domain",
         "key": "matk",
-        "value": "VALUE2"
+        "value": "VALUE2",
+        "duration": 10
       },
       {
         "to": "enemy",
@@ -6830,9 +7073,12 @@
         "domain": true,
         "key": "vuln",
         "filter": "all",
-        "value": "VALUE3"
+        "value": "VALUE3",
+        "duration": 10
       }
-    ]
+    ],
+    "target": "front",
+    "range": "all"
   },
   {
     "id": "Angelica_2",
@@ -6912,7 +7158,9 @@
         "hits": 3,
         "value": "VALUE1"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "010"
   },
   {
     "id": "Angelica_3",
@@ -7001,9 +7249,12 @@
         "dot": "rot",
         "stacking": true,
         "value": "VALUE1",
-        "max": 3
+        "max": 3,
+        "duration": 8
       }
-    ]
+    ],
+    "target": "front",
+    "range": "005"
   },
   {
     "id": "Angelica_1",
@@ -7119,9 +7370,12 @@
         "when": "start",
         "burst": 1,
         "key": "prop",
-        "value": 100
+        "value": 100,
+        "duration": 4
       }
-    ]
+    ],
+    "target": "front",
+    "range": "003"
   },
   {
     "id": "Glacia_1",
@@ -7204,9 +7458,12 @@
         "when": "start",
         "key": "guard",
         "from": "power",
-        "value": "VALUE2"
+        "value": "VALUE2",
+        "duration": 2
       }
-    ]
+    ],
+    "target": "front",
+    "range": "007"
   },
   {
     "id": "Glacia_2",
@@ -7286,7 +7543,9 @@
         "hits": 3,
         "value": "VALUE1"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "038"
   },
   {
     "id": "Glacia_3",
@@ -7407,9 +7666,19 @@
         "when": "start",
         "burst": 3,
         "key": "chain",
-        "value": 1
+        "value": 1,
+        "duration": 2
+      },
+      {
+        "key": "retention",
+        "value": "VALUE3",
+        "duration": "VALUE2",
+        "when": "end",
+        "to": "enemy"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "034"
   },
   {
     "id": "Ventana_1",
@@ -7518,7 +7787,8 @@
         "when": "start",
         "burst": 3,
         "key": "prop",
-        "value": 100
+        "value": 100,
+        "duration": 2
       },
       {
         "to": "enemy",
@@ -7530,7 +7800,9 @@
         "alt": "VALUE2",
         "test": "isUnderTarget"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "054"
   },
   {
     "id": "Ventana_2",
@@ -7619,7 +7891,8 @@
         "to": "self",
         "when": "start",
         "key": "atk",
-        "value": "VALUE1"
+        "value": "VALUE1",
+        "duration": 4
       },
       {
         "to": "enemy",
@@ -7632,7 +7905,9 @@
         "alt": "VALUE3",
         "test": "isUnderTarget"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "007"
   },
   {
     "id": "Ventana_3",
@@ -7722,7 +7997,8 @@
         "if": "isUnderTarget",
         "key": "vuln",
         "filter": "light",
-        "value": "VALUE2"
+        "value": "VALUE2",
+        "duration": "VALUE1"
       },
       {
         "to": "enemy",
@@ -7732,10 +8008,13 @@
         "hits": 1,
         "value": "VALUE3"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "007"
   },
   {
     "id": "Diana_1",
+    "aura": true,
     "hero": "Diana",
     "name": "Adventurer of the Unknown",
     "element": "wind",
@@ -7801,9 +8080,10 @@
         "plus": false
       },
       {
-        "label": "Область действия",
+        "label": "Range Increase",
         "delta": {},
-        "plus": false
+        "plus": false,
+        "range": "058"
       }
     ],
     "burst": [
@@ -7838,19 +8118,26 @@
         "when": "start",
         "group": "Diana_1_modifier",
         "key": "prop",
-        "value": "VALUE1"
+        "value": "VALUE1",
+        "duration": 8,
+        "area": true
       },
       {
         "to": "team",
         "when": "start",
         "group": "Diana_1_modifier",
         "key": "cr",
-        "value": "VALUE2"
+        "value": "VALUE2",
+        "duration": 8,
+        "area": true
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "031"
   },
   {
     "id": "Diana_2",
+    "aura": true,
     "hero": "Diana",
     "name": "Anti-dystopia",
     "element": "wind",
@@ -7910,9 +8197,10 @@
         "plus": false
       },
       {
-        "label": "Область действия",
+        "label": "Range Increase",
         "delta": {},
-        "plus": false
+        "plus": false,
+        "range": "050"
       }
     ],
     "burst": [],
@@ -7922,9 +8210,13 @@
         "when": "start",
         "key": "guard",
         "from": "power",
-        "value": "VALUE1"
+        "value": "VALUE1",
+        "duration": 2,
+        "area": true
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "032"
   },
   {
     "id": "Diana_3",
@@ -8001,9 +8293,12 @@
         "summoned": true,
         "value": "SUMMON",
         "stacking": true,
-        "max": 4
+        "max": 4,
+        "duration": 4
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "007"
   },
   {
     "id": "Zenith_1",
@@ -8118,16 +8413,20 @@
         "to": "enemy",
         "when": "first",
         "key": "focus",
-        "value": 1
+        "value": 1,
+        "duration": 2
       },
       {
         "to": "enemy",
         "when": "first",
         "key": "vuln",
         "filter": "all",
-        "value": "VALUE1"
+        "value": "VALUE1",
+        "duration": 4
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "007"
   },
   {
     "id": "Zenith_2",
@@ -8217,15 +8516,19 @@
         "to": "enemy",
         "when": "first",
         "key": "focus",
-        "value": 1
+        "value": 1,
+        "duration": 2
       },
       {
         "to": "enemy",
         "when": "first",
         "key": "step",
-        "value": "VALUE1"
+        "value": "VALUE1",
+        "duration": "VALUE2"
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "007"
   },
   {
     "id": "Yuri_1",
@@ -8309,7 +8612,8 @@
         "key": "atk",
         "stacking": true,
         "value": "VALUE2",
-        "max": 2
+        "max": 2,
+        "duration": 6
       },
       {
         "to": "enemy",
@@ -8325,7 +8629,9 @@
         "key": "dispel",
         "value": 1
       }
-    ]
+    ],
+    "target": "front",
+    "range": "033"
   },
   {
     "id": "Yuri_2",
@@ -8414,7 +8720,8 @@
           "VALUE1": 200,
           "SP": 2
         },
-        "plus": false
+        "plus": false,
+        "range": "064"
       },
       {
         "label": "DMG +200%",
@@ -8441,7 +8748,8 @@
         "stacking": true,
         "value": "VALUE2",
         "count": "VALUE3",
-        "max": 3
+        "max": 3,
+        "duration": 6
       },
       {
         "to": "enemy",
@@ -8451,7 +8759,9 @@
         "hits": 1,
         "value": "VALUE1"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "025"
   },
   {
     "id": "Dalvi_1",
@@ -8538,7 +8848,8 @@
         "dot": "bleed",
         "stacking": true,
         "value": "VALUE2",
-        "max": 99
+        "max": 99,
+        "duration": 4
       },
       {
         "to": "enemy",
@@ -8548,7 +8859,9 @@
         "hits": 2,
         "value": "VALUE1"
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "053"
   },
   {
     "id": "Dalvi_2",
@@ -8649,9 +8962,12 @@
         "dot": "bleed",
         "stacking": true,
         "value": "VALUE2",
-        "max": 99
+        "max": 99,
+        "duration": "VALUE3"
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "011"
   },
   {
     "id": "Dalvi_3",
@@ -8771,7 +9087,9 @@
         "key": "cleanBleed",
         "value": 1
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "011"
   },
   {
     "id": "Nartas_1",
@@ -8859,7 +9177,9 @@
         "alt": "VALUE2",
         "test": "targetIsATK"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "047"
   },
   {
     "id": "Granhildr_2",
@@ -8936,9 +9256,12 @@
         "when": "start",
         "key": "guard",
         "from": "casterHP",
-        "value": "VALUE1"
+        "value": "VALUE1",
+        "duration": 4
       }
-    ]
+    ],
+    "target": "front",
+    "range": "007"
   },
   {
     "id": "Granhildr_1",
@@ -9027,7 +9350,9 @@
         "test": "counter",
         "maxCounter": "VALUE1"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "007"
   },
   {
     "id": "Granhildr_3",
@@ -9114,7 +9439,9 @@
         "value": "VALUE1",
         "guard": "VALUE2"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "010"
   },
   {
     "id": "Granhildr_4",
@@ -9208,7 +9535,8 @@
         "to": "self",
         "when": "start",
         "key": "cd",
-        "value": "VALUE2"
+        "value": "VALUE2",
+        "duration": "VALUE3"
       },
       {
         "to": "enemy",
@@ -9218,8 +9546,18 @@
         "hits": 1,
         "value": "VALUE1",
         "guard": 0
+      },
+      {
+        "key": "extendSelf",
+        "value": "VALUE4",
+        "when": "start",
+        "to": "self",
+        "if": "buffCountThreshold",
+        "threshold": 5
       }
-    ]
+    ],
+    "target": "front",
+    "range": "015"
   },
   {
     "id": "Refithea_2",
@@ -9288,9 +9626,10 @@
         "plus": false
       },
       {
-        "label": "Область действия",
+        "label": "Range Increase",
         "delta": {},
-        "plus": false
+        "plus": false,
+        "range": "011"
       }
     ],
     "burst": [],
@@ -9299,22 +9638,30 @@
         "to": "team",
         "when": "start",
         "key": "chain",
-        "value": 1
+        "value": 1,
+        "duration": 2,
+        "area": true
       },
       {
         "to": "team",
         "when": "start",
         "key": "prop",
-        "value": "VALUE1"
+        "value": "VALUE1",
+        "duration": 2,
+        "area": true
       },
       {
         "to": "team",
         "when": "start",
         "key": "guard",
         "from": "ownHP",
-        "value": "VALUE2"
+        "value": "VALUE2",
+        "duration": 2,
+        "area": true
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "004"
   },
   {
     "id": "Refithea_1",
@@ -9427,7 +9774,9 @@
         "to": "team",
         "when": "start",
         "key": "cd",
-        "value": "VALUE1"
+        "value": "VALUE1",
+        "duration": 6,
+        "area": true
       }
     ],
     "resource": [
@@ -9435,7 +9784,9 @@
         "kind": "gain",
         "n": "VALUE2"
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "011"
   },
   {
     "id": "Refithea_3",
@@ -9496,9 +9847,10 @@
     ],
     "potential": [
       {
-        "label": "Область действия",
+        "label": "Range Increase",
         "delta": {},
-        "plus": false
+        "plus": false,
+        "range": "011"
       },
       {
         "label": "Property DMG buff +5%, Conditional Property DMG buff +10%",
@@ -9525,15 +9877,20 @@
         "key": "prop",
         "value": "VALUE2",
         "alt": "VALUE1",
-        "test": "targetIsLight"
+        "test": "targetIsLight",
+        "duration": "VALUE3",
+        "area": true
       }
     ],
     "resource": [
       {
         "kind": "discount",
-        "n": 1
+        "n": 1,
+        "duration": "VALUE3"
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "004"
   },
   {
     "id": "Loen_1",
@@ -9596,9 +9953,10 @@
         "plus": false
       },
       {
-        "label": "Область действия",
+        "label": "Range Increase",
         "delta": {},
-        "plus": false
+        "plus": false,
+        "range": "011"
       }
     ],
     "burst": [
@@ -9640,9 +9998,12 @@
         "when": "start",
         "burst": 1,
         "key": "amp",
-        "value": 100
+        "value": 100,
+        "duration": 4
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "004"
   },
   {
     "id": "Loen_2",
@@ -9724,7 +10085,8 @@
         "to": "self",
         "when": "start",
         "key": "matk",
-        "value": "VALUE1"
+        "value": "VALUE1",
+        "duration": 4
       },
       {
         "to": "enemy",
@@ -9734,7 +10096,9 @@
         "hits": 2,
         "value": "VALUE2"
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "025"
   },
   {
     "id": "Loen_3",
@@ -9797,9 +10161,10 @@
         "plus": false
       },
       {
-        "label": "Область действия",
+        "label": "Range Increase",
         "delta": {},
-        "plus": false
+        "plus": false,
+        "range": "032"
       }
     ],
     "burst": [],
@@ -9814,7 +10179,9 @@
         "per": "VALUE1",
         "test": "perTarget"
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "011"
   },
   {
     "id": "Roxy_1",
@@ -9902,7 +10269,9 @@
         "alt": "VALUE2",
         "value": "VALUE1"
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "032"
   },
   {
     "id": "Roxy_2",
@@ -9965,9 +10334,10 @@
         "plus": false
       },
       {
-        "label": "Область действия",
+        "label": "Range Increase",
         "delta": {},
-        "plus": false
+        "plus": false,
+        "range": "053"
       }
     ],
     "burst": [],
@@ -9984,9 +10354,12 @@
         "to": "enemy",
         "when": "first",
         "key": "status",
-        "value": 1
+        "value": 1,
+        "duration": 2
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "014"
   },
   {
     "id": "Eris_1",
@@ -10075,7 +10448,9 @@
         "value": "VALUE1",
         "threshold": 7
       }
-    ]
+    ],
+    "target": "front",
+    "range": "044"
   },
   {
     "id": "Eris_2",
@@ -10144,9 +10519,10 @@
         "plus": false
       },
       {
-        "label": "Область действия",
+        "label": "Range Increase",
         "delta": {},
-        "plus": false
+        "plus": false,
+        "range": "015"
       }
     ],
     "burst": [],
@@ -10165,9 +10541,12 @@
         "main": true,
         "key": "vuln",
         "filter": "physical",
-        "value": "VALUE2"
+        "value": "VALUE2",
+        "duration": 4
       }
-    ]
+    ],
+    "target": "front",
+    "range": "054"
   },
   {
     "id": "Venaka_1",
@@ -10230,9 +10609,10 @@
         "plus": false
       },
       {
-        "label": "Область действия",
+        "label": "Range Increase",
         "delta": {},
-        "plus": false
+        "plus": false,
+        "range": "031"
       }
     ],
     "burst": [
@@ -10267,7 +10647,8 @@
         "when": "start",
         "burst": 1,
         "key": "matk",
-        "value": 100
+        "value": 100,
+        "duration": 4
       },
       {
         "to": "enemy",
@@ -10281,9 +10662,12 @@
         "to": "enemy",
         "when": "start",
         "key": "downMDEF",
-        "value": 50
+        "value": 50,
+        "duration": 4
       }
-    ]
+    ],
+    "target": "front",
+    "range": "004"
   },
   {
     "id": "Venaka_2",
@@ -10366,7 +10750,8 @@
         "when": "start",
         "key": "vuln",
         "filter": "wind",
-        "value": "VALUE1"
+        "value": "VALUE1",
+        "duration": 4
       },
       {
         "to": "enemy",
@@ -10376,7 +10761,9 @@
         "hits": 1,
         "value": "VALUE2"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "060"
   },
   {
     "id": "Venaka_3",
@@ -10495,15 +10882,24 @@
         "to": "self",
         "when": "start",
         "key": "cd",
-        "value": "VALUE2"
+        "value": "VALUE2",
+        "duration": "VALUE1"
       }
     ],
     "resource": [
       {
         "kind": "end",
-        "n": "VALUE4"
+        "n": "VALUE4",
+        "duration": "VALUE1"
+      },
+      {
+        "kind": "costDown",
+        "n": "VALUE3",
+        "duration": "VALUE1"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "007"
   },
   {
     "id": "Nebris_1",
@@ -10572,9 +10968,10 @@
         "plus": false
       },
       {
-        "label": "Область действия",
+        "label": "Range Increase",
         "delta": {},
-        "plus": false
+        "plus": false,
+        "range": "015"
       }
     ],
     "burst": [],
@@ -10584,14 +10981,16 @@
         "when": "start",
         "if": "noStatBuffs",
         "key": "atk",
-        "value": 50
+        "value": 50,
+        "duration": "VALUE1"
       },
       {
         "to": "self",
         "when": "start",
         "if": "hasStatBuffs",
         "key": "prop",
-        "value": 50
+        "value": 50,
+        "duration": 2
       },
       {
         "to": "enemy",
@@ -10601,7 +11000,9 @@
         "hits": 2,
         "value": "VALUE2"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "010"
   },
   {
     "id": "Nebris_2",
@@ -10690,14 +11091,16 @@
         "when": "start",
         "if": "hasAugmentationBuffs",
         "key": "cd",
-        "value": "VALUE2"
+        "value": "VALUE2",
+        "duration": 6
       },
       {
         "to": "self",
         "when": "start",
         "if": "noAugmentationBuffs",
         "key": "amp",
-        "value": "VALUE1"
+        "value": "VALUE1",
+        "duration": 6
       },
       {
         "to": "enemy",
@@ -10707,7 +11110,9 @@
         "hits": 2,
         "value": "VALUE3"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "047"
   },
   {
     "id": "Nebris_3",
@@ -10820,7 +11225,9 @@
         "per": "VALUE2",
         "test": "perBuff"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "015"
   },
   {
     "id": "SacredJustia_1",
@@ -10889,9 +11296,10 @@
         "plus": false
       },
       {
-        "label": "Область действия",
+        "label": "Range Increase",
         "delta": {},
-        "plus": false
+        "plus": false,
+        "range": "032"
       }
     ],
     "burst": [
@@ -10931,7 +11339,9 @@
         "per": "VALUE2",
         "test": "perTarget"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "011"
   },
   {
     "id": "SacredJustia_2",
@@ -11049,7 +11459,8 @@
         "value": 0,
         "per": "VALUE2",
         "test": "perTarget",
-        "max": 99
+        "max": 99,
+        "duration": "VALUE1"
       },
       {
         "to": "enemy",
@@ -11058,6 +11469,15 @@
         "type": "normal",
         "hits": 1,
         "value": "VALUE3"
+      }
+    ],
+    "target": "front",
+    "range": "060",
+    "resource": [
+      {
+        "kind": "costTargets",
+        "n": 1,
+        "duration": "VALUE1"
       }
     ]
   },
@@ -11159,9 +11579,12 @@
         "filter": "magic",
         "value": "VALUE2",
         "alt": "VALUE3",
-        "test": "isMainTarget"
+        "test": "isMainTarget",
+        "duration": 4
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "011"
   },
   {
     "id": "Levia_2",
@@ -11231,9 +11654,10 @@
         "plus": false
       },
       {
-        "label": "Область действия",
+        "label": "Range Increase",
         "delta": {},
-        "plus": false
+        "plus": false,
+        "range": "031"
       }
     ],
     "burst": [
@@ -11280,9 +11704,12 @@
         "burst": 1,
         "key": "vuln",
         "filter": "magic",
-        "value": 50
+        "value": 50,
+        "duration": 4
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "004"
   },
   {
     "id": "Levia_3",
@@ -11376,7 +11803,9 @@
         "key": "cleanVuln",
         "value": 1
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "011"
   },
   {
     "id": "Morpeah_1",
@@ -11455,7 +11884,9 @@
         "hits": 2,
         "type": "normal"
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "007"
   },
   {
     "id": "Morpeah_2",
@@ -11541,9 +11972,12 @@
         "to": "enemy",
         "when": "end",
         "summoned": true,
-        "value": 30
+        "value": 30,
+        "duration": 4
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "007"
   },
   {
     "id": "Morpeah_3",
@@ -11659,16 +12093,20 @@
         "when": "end",
         "main": true,
         "key": "focus",
-        "value": 1
+        "value": 1,
+        "duration": 2
       },
       {
         "to": "enemy",
         "when": "end",
         "key": "vuln",
         "filter": "summon",
-        "value": "VALUE2"
+        "value": "VALUE2",
+        "duration": 2
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "011"
   },
   {
     "id": "Michaela_1",
@@ -11743,9 +12181,10 @@
         "plus": false
       },
       {
-        "label": "Область действия",
+        "label": "Range Increase",
         "delta": {},
-        "plus": false
+        "plus": false,
+        "range": "041"
       }
     ],
     "burst": [
@@ -11779,7 +12218,8 @@
         "to": "self",
         "when": "start",
         "key": "matk",
-        "value": "VALUE3"
+        "value": "VALUE3",
+        "duration": "VALUE2"
       },
       {
         "to": "enemy",
@@ -11789,7 +12229,9 @@
         "hits": 1,
         "value": "VALUE1"
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "053"
   },
   {
     "id": "Michaela_2",
@@ -11875,7 +12317,9 @@
         "kind": "use",
         "n": 6
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "022"
   },
   {
     "id": "Michaela_3",
@@ -11963,7 +12407,8 @@
         "to": "self",
         "when": "start",
         "key": "cd",
-        "value": "VALUE2"
+        "value": "VALUE2",
+        "duration": "VALUE1"
       },
       {
         "to": "enemy",
@@ -11973,7 +12418,9 @@
         "hits": 1,
         "value": "VALUE3"
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "011"
   },
   {
     "id": "Yomi_1",
@@ -12053,7 +12500,9 @@
         "hits": 4,
         "value": "VALUE1"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "011"
   },
   {
     "id": "Yozakura_1",
@@ -12139,7 +12588,9 @@
         "hits": 3,
         "value": "VALUE2"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "054"
   },
   {
     "id": "Hikage_1",
@@ -12219,7 +12670,9 @@
         "hits": 12,
         "value": "VALUE1"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "007"
   },
   {
     "id": "Yumi_1",
@@ -12288,9 +12741,10 @@
         "plus": false
       },
       {
-        "label": "Область действия",
+        "label": "Range Increase",
         "delta": {},
-        "plus": false
+        "plus": false,
+        "range": "047"
       }
     ],
     "burst": [],
@@ -12312,9 +12766,12 @@
         "dot": "frostbite",
         "stacking": true,
         "value": "VALUE2",
-        "max": 99
+        "max": 99,
+        "duration": 3
       }
-    ]
+    ],
+    "target": "front",
+    "range": "005"
   },
   {
     "id": "Luvencia_1",
@@ -12404,7 +12861,9 @@
         "value": "VALUE1",
         "per": 5
       }
-    ]
+    ],
+    "target": "front",
+    "range": "034"
   },
   {
     "id": "Luvencia_2",
@@ -12518,7 +12977,9 @@
         "value": "VALUE1",
         "threshold": 3
       }
-    ]
+    ],
+    "target": "front",
+    "range": "015"
   },
   {
     "id": "Luvencia_3",
@@ -12632,7 +13093,8 @@
         "when": "start",
         "if": "stateStackAtLeast",
         "key": "step",
-        "value": "VALUE3"
+        "value": "VALUE3",
+        "duration": 2
       },
       {
         "to": "enemy",
@@ -12649,9 +13111,12 @@
         "key": "atk",
         "stacking": true,
         "value": "VALUE2",
-        "max": 60
+        "max": 60,
+        "duration": 3
       }
-    ]
+    ],
+    "target": "front",
+    "range": "063"
   },
   {
     "id": "Liberta_1",
@@ -12766,9 +13231,12 @@
         "key": "amp",
         "limit": "over",
         "value": "VALUE2",
-        "threshold": 10
+        "threshold": 10,
+        "duration": "VALUE1"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "all"
   },
   {
     "id": "Liberta_2",
@@ -12850,13 +13318,15 @@
         "to": "team",
         "when": "start",
         "key": "atk",
-        "value": "VALUE1"
+        "value": "VALUE1",
+        "duration": 4
       },
       {
         "to": "team",
         "when": "start",
         "key": "cr",
-        "value": "VALUE2"
+        "value": "VALUE2",
+        "duration": 4
       }
     ],
     "resource": [
@@ -12864,7 +13334,9 @@
         "kind": "gain",
         "n": 3
       }
-    ]
+    ],
+    "target": "front",
+    "range": "all"
   },
   {
     "id": "Liberta_3",
@@ -12946,7 +13418,8 @@
         "to": "self",
         "when": "start",
         "key": "cr",
-        "value": "VALUE2"
+        "value": "VALUE2",
+        "duration": 1
       },
       {
         "to": "enemy",
@@ -12957,7 +13430,9 @@
         "value": "VALUE1",
         "guard": 0
       }
-    ]
+    ],
+    "target": "front",
+    "range": "010"
   },
   {
     "id": "Blade_1",
@@ -13059,7 +13534,9 @@
         "test": "counter",
         "maxCounter": "VALUE2"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "010"
   },
   {
     "id": "Blade_2",
@@ -13128,9 +13605,10 @@
         "plus": false
       },
       {
-        "label": "Область действия",
+        "label": "Range Increase",
         "delta": {},
-        "plus": false
+        "plus": false,
+        "range": "060"
       }
     ],
     "burst": [
@@ -13173,7 +13651,8 @@
         "main": true,
         "key": "vuln",
         "filter": "physical",
-        "value": "VALUE2"
+        "value": "VALUE2",
+        "duration": 4
       },
       {
         "to": "enemy",
@@ -13181,9 +13660,12 @@
         "burst": 1,
         "key": "vuln",
         "filter": "physical",
-        "value": 75
+        "value": 75,
+        "duration": 4
       }
-    ]
+    ],
+    "target": "front",
+    "range": "015"
   },
   {
     "id": "Blade_3",
@@ -13271,7 +13753,9 @@
         "per": "VALUE2",
         "test": "perDebuff"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "066"
   },
   {
     "id": "Wilhelmina_1",
@@ -13351,7 +13835,9 @@
         "hits": 12,
         "value": "VALUE1"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "007"
   },
   {
     "id": "Wilhelmina_2",
@@ -13433,7 +13919,8 @@
         "to": "self",
         "when": "start",
         "key": "chain",
-        "value": 1
+        "value": 1,
+        "duration": "VALUE2"
       },
       {
         "to": "enemy",
@@ -13443,7 +13930,9 @@
         "hits": 9,
         "value": "VALUE1"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "024"
   },
   {
     "id": "Wilhelmina_3",
@@ -13562,7 +14051,8 @@
         "to": "self",
         "when": "start",
         "key": "prop",
-        "value": "VALUE2"
+        "value": "VALUE2",
+        "duration": "VALUE1"
       },
       {
         "to": "enemy",
@@ -13572,7 +14062,9 @@
         "hits": "HIT1",
         "value": "VALUE3"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "005"
   },
   {
     "id": "GoblinSlayer_1",
@@ -13664,7 +14156,9 @@
         "kind": "gain",
         "n": 6
       }
-    ]
+    ],
+    "target": "front",
+    "range": "015"
   },
   {
     "id": "Priestess_1",
@@ -13747,7 +14241,8 @@
         "when": "start",
         "key": "vuln",
         "filter": "magic",
-        "value": "VALUE1"
+        "value": "VALUE1",
+        "duration": 2
       },
       {
         "to": "enemy",
@@ -13757,7 +14252,9 @@
         "hits": 1,
         "value": "VALUE2"
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "011"
   },
   {
     "id": "HighElfArcher_1",
@@ -13820,9 +14317,10 @@
         "plus": false
       },
       {
-        "label": "Область действия",
+        "label": "Range Increase",
         "delta": {},
-        "plus": false
+        "plus": false,
+        "range": "025"
       }
     ],
     "burst": [],
@@ -13831,7 +14329,8 @@
         "to": "self",
         "when": "start",
         "key": "cr",
-        "value": 100
+        "value": 100,
+        "duration": 2
       },
       {
         "to": "enemy",
@@ -13841,7 +14340,9 @@
         "hits": 4,
         "value": "VALUE1"
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "052"
   },
   {
     "id": "SwordMaiden_1",
@@ -13921,7 +14422,9 @@
         "hits": 5,
         "value": "VALUE1"
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "011"
   },
   {
     "id": "Olivier_1",
@@ -13983,9 +14486,10 @@
         "plus": false
       },
       {
-        "label": "Область действия",
+        "label": "Range Increase",
         "delta": {},
-        "plus": false
+        "plus": false,
+        "range": "063"
       },
       {
         "label": "Additional Skill damage +8%",
@@ -14007,7 +14511,9 @@
         "per": "VALUE2",
         "test": "perCostSp"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "051"
   },
   {
     "id": "Olivier_2",
@@ -14133,7 +14639,9 @@
         "kind": "hits",
         "n": "VALUE3"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "034"
   },
   {
     "id": "Olivier_3",
@@ -14221,9 +14729,12 @@
         "to": "self",
         "when": "start",
         "key": "matk",
-        "value": "VALUE2"
+        "value": "VALUE2",
+        "duration": "VALUE3"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "007"
   },
   {
     "id": "Olivier_4",
@@ -14306,7 +14817,8 @@
         "when": "start",
         "domain": true,
         "key": "matk",
-        "value": "VALUE1"
+        "value": "VALUE1",
+        "duration": 10
       },
       {
         "to": "enemy",
@@ -14316,7 +14828,9 @@
         "hits": 6,
         "value": "VALUE2"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "005"
   },
   {
     "id": "Sonya_1",
@@ -14410,7 +14924,8 @@
         "altFilter": "dark",
         "value": "VALUE1",
         "alt": "VALUE2",
-        "test": "chainOver6"
+        "test": "chainOver6",
+        "duration": 4
       },
       {
         "to": "enemy",
@@ -14420,7 +14935,9 @@
         "hits": 1,
         "value": "VALUE3"
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "004"
   },
   {
     "id": "Sonya_2",
@@ -14519,9 +15036,12 @@
         "type": "normal",
         "hits": 1,
         "value": "VALUE3",
-        "test": "nightmare"
+        "test": "nightmare",
+        "duration": "VALUE2"
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "011"
   },
   {
     "id": "Tyr_1",
@@ -14631,8 +15151,15 @@
         "kind": "hits",
         "n": 1,
         "burst": 2
+      },
+      {
+        "kind": "costUp",
+        "n": 2,
+        "duration": 6
       }
-    ]
+    ],
+    "target": "front",
+    "range": "034"
   },
   {
     "id": "Tyr_2",
@@ -14720,6 +15247,15 @@
         "per": "VALUE2",
         "test": "perCostSp"
       }
+    ],
+    "target": "front",
+    "range": "070",
+    "resource": [
+      {
+        "kind": "costUp",
+        "n": 2,
+        "duration": 8
+      }
     ]
   },
   {
@@ -14803,7 +15339,8 @@
           "VALUE1": 200,
           "SP": 2
         },
-        "plus": false
+        "plus": false,
+        "range": "065"
       },
       {
         "label": "DMG +300%,Main Target DMG +300%",
@@ -14835,7 +15372,9 @@
         "alt": "VALUE2",
         "value": "VALUE1"
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "022"
   },
   {
     "id": "Darian_2",
@@ -14965,7 +15504,16 @@
         "dot": "frostbite",
         "stacking": true,
         "value": "VALUE3",
-        "max": 7
+        "max": 7,
+        "duration": 5
+      }
+    ],
+    "target": "skip",
+    "range": "065",
+    "resource": [
+      {
+        "kind": "cdTargets",
+        "n": 2
       }
     ]
   },
@@ -15049,21 +15597,26 @@
         "to": "team",
         "when": "start",
         "key": "matk",
-        "value": "VALUE1"
+        "value": "VALUE1",
+        "duration": 4
       },
       {
         "to": "team",
         "when": "start",
         "key": "matk",
-        "value": "VALUE2"
+        "value": "VALUE2",
+        "duration": 2
       }
     ],
     "resource": [
       {
         "kind": "end",
-        "n": 1
+        "n": 1,
+        "duration": 4
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "all"
   },
   {
     "id": "Granadair_2",
@@ -15151,7 +15704,9 @@
         "to": "team",
         "when": "start",
         "key": "amp",
-        "value": "VALUE1"
+        "value": "VALUE1",
+        "duration": "VALUE2",
+        "area": true
       },
       {
         "to": "team",
@@ -15161,9 +15716,13 @@
         "value": 0,
         "per": 10,
         "test": "perDebuff",
-        "max": 15
+        "max": 15,
+        "duration": "VALUE3",
+        "area": true
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "050"
   },
   {
     "id": "Palette_1",
@@ -15212,9 +15771,10 @@
     ],
     "potential": [
       {
-        "label": "Область действия",
+        "label": "Range Increase",
         "delta": {},
-        "plus": false
+        "plus": false,
+        "range": "011"
       },
       {
         "label": "Skill damage +50%",
@@ -15240,8 +15800,16 @@
         "type": "normal",
         "hits": 1,
         "value": "VALUE1"
+      },
+      {
+        "key": "extendEnemy",
+        "value": 2,
+        "when": "first",
+        "to": "enemy"
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "033"
   },
   {
     "id": "Palette_2",
@@ -15366,9 +15934,12 @@
         "when": "start",
         "burst": 1,
         "key": "downMDEF",
-        "value": 50
+        "value": 50,
+        "duration": 4
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "011"
   },
   {
     "id": "Mamonir_1",
@@ -15423,9 +15994,10 @@
     ],
     "potential": [
       {
-        "label": "Область действия",
+        "label": "Range Increase",
         "delta": {},
-        "plus": false
+        "plus": false,
+        "range": "060"
       },
       {
         "label": "Crit DMG +20%",
@@ -15457,9 +16029,12 @@
         "to": "self",
         "when": "start",
         "key": "cd",
-        "value": "VALUE2"
+        "value": "VALUE2",
+        "duration": 6
       }
-    ]
+    ],
+    "target": "front",
+    "range": "015"
   },
   {
     "id": "Mamonir_2",
@@ -15575,9 +16150,12 @@
         "stacking": true,
         "filter": "all",
         "value": "VALUE1",
-        "max": 8
+        "max": 8,
+        "duration": "VALUE2"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "007"
   },
   {
     "id": "Mamonir_3",
@@ -15701,7 +16279,9 @@
         "value": "VALUE3",
         "guard": 0
       }
-    ]
+    ],
+    "target": "front",
+    "range": "064"
   },
   {
     "id": "Ikaruga_1",
@@ -15785,7 +16365,8 @@
         "key": "atk",
         "stacking": true,
         "value": "VALUE2",
-        "max": 3
+        "max": 3,
+        "duration": -1
       },
       {
         "to": "enemy",
@@ -15795,7 +16376,9 @@
         "hits": 6,
         "value": "VALUE1"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "064"
   },
   {
     "id": "Nekyndalia_1",
@@ -15870,9 +16453,10 @@
         "plus": false
       },
       {
-        "label": "Область действия",
+        "label": "Range Increase",
         "delta": {},
-        "plus": false
+        "plus": false,
+        "range": "067"
       }
     ],
     "burst": [
@@ -15906,7 +16490,8 @@
         "when": "first",
         "burst": 1,
         "key": "step",
-        "value": 3
+        "value": 3,
+        "duration": 4
       },
       {
         "to": "enemy",
@@ -15920,9 +16505,12 @@
         "key": "ignoreEvade",
         "when": "start",
         "to": "enemy",
-        "value": 1
+        "value": 1,
+        "duration": "VALUE2"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "005"
   },
   {
     "id": "Nekyndalia_2",
@@ -15991,9 +16579,10 @@
         "plus": false
       },
       {
-        "label": "Область действия",
+        "label": "Range Increase",
         "delta": {},
-        "plus": false
+        "plus": false,
+        "range": "060"
       }
     ],
     "burst": [
@@ -16033,7 +16622,8 @@
         "per": 2,
         "test": "perMarkTarget",
         "max": 10,
-        "mult": 1
+        "mult": 1,
+        "duration": 2
       },
       {
         "to": "enemy",
@@ -16043,7 +16633,9 @@
         "hits": "HIT1",
         "value": "VALUE1"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "066"
   },
   {
     "id": "Aquila_1",
@@ -16159,7 +16751,8 @@
         "key": "atk",
         "stacking": true,
         "value": "VALUE2",
-        "max": 99
+        "max": 99,
+        "duration": 4
       },
       {
         "to": "self",
@@ -16167,7 +16760,16 @@
         "burst": 3,
         "key": "guard",
         "from": "power",
-        "value": 200
+        "value": 200,
+        "duration": 4
+      }
+    ],
+    "target": "skip",
+    "range": "069",
+    "resource": [
+      {
+        "kind": "cdTaken",
+        "n": 2
       }
     ]
   },
@@ -16247,11 +16849,12 @@
     ],
     "burst": [
       {
-        "label": "Область действия",
+        "label": "Range Increase",
         "delta": {
           "SP": 1
         },
-        "plus": false
+        "plus": false,
+        "range": "032"
       },
       {
         "label": "[Bonus] Reduce your DEF and Magic Resistance by 50% for 2 turns and apply 200% Augmentation to self for 4 turns.",
@@ -16274,14 +16877,16 @@
         "to": "self",
         "when": "start",
         "key": "prop",
-        "value": 100
+        "value": 100,
+        "duration": "VALUE2"
       },
       {
         "to": "self",
         "when": "start",
         "burst": 2,
         "key": "amp",
-        "value": 200
+        "value": 200,
+        "duration": 4
       },
       {
         "to": "enemy",
@@ -16291,7 +16896,9 @@
         "hits": 2,
         "value": "VALUE1"
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "011"
   },
   {
     "id": "KyoukaUzen_1",
@@ -16395,6 +17002,15 @@
         "hits": 1,
         "value": "VALUE1"
       }
+    ],
+    "target": "front",
+    "range": "066",
+    "resource": [
+      {
+        "kind": "cdTargets",
+        "n": 2,
+        "burst": 1
+      }
     ]
   },
   {
@@ -16472,7 +17088,8 @@
           "VALUE1": 100,
           "SP": 2
         },
-        "plus": false
+        "plus": false,
+        "range": "032"
       },
       {
         "label": "DMG +50%",
@@ -16500,7 +17117,9 @@
         "hits": 3,
         "value": "VALUE1"
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "011"
   },
   {
     "id": "RenYamashiro_1",
@@ -16584,11 +17203,12 @@
     ],
     "burst": [
       {
-        "label": "Область действия",
+        "label": "Range Increase",
         "delta": {
           "SP": 1
         },
-        "plus": false
+        "plus": false,
+        "range": "067"
       },
       {
         "label": "DMG +150%",
@@ -16616,7 +17236,9 @@
         "hits": 1,
         "value": "VALUE3"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "005"
   },
   {
     "id": "Valze_1",
@@ -16750,7 +17372,8 @@
         "filter": "dot",
         "value": 5,
         "count": "VALUE2",
-        "max": 20
+        "max": 20,
+        "duration": 6
       },
       {
         "to": "self",
@@ -16758,7 +17381,8 @@
         "burst": 2,
         "if": "hitTargetUnderDot",
         "key": "amp",
-        "value": 50
+        "value": 50,
+        "duration": 2
       },
       {
         "to": "enemy",
@@ -16768,9 +17392,12 @@
         "hits": 1,
         "dot": "bleed",
         "perHit": true,
-        "value": "VALUE4"
+        "value": "VALUE4",
+        "duration": "VALUE3"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "071"
   },
   {
     "id": "Valze_2",
@@ -16839,9 +17466,10 @@
         "plus": false
       },
       {
-        "label": "Область действия",
+        "label": "Range Increase",
         "delta": {},
-        "plus": false
+        "plus": false,
+        "range": "071"
       }
     ],
     "burst": [
@@ -16888,7 +17516,8 @@
         "filter": "dot",
         "value": 5,
         "test": "perHitTargetDot",
-        "max": 40
+        "max": 40,
+        "duration": 6
       },
       {
         "to": "enemy",
@@ -16898,9 +17527,12 @@
         "hits": 1,
         "dot": "bleed",
         "perHit": true,
-        "value": "VALUE2"
+        "value": "VALUE2",
+        "duration": 6
       }
-    ]
+    ],
+    "target": "front",
+    "range": "066"
   },
   {
     "id": "Lisianne_1",
@@ -16962,9 +17594,12 @@
         "plus": true,
         "key": "guard",
         "from": "power",
-        "value": 150
+        "value": 150,
+        "duration": 4
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "all"
   },
   {
     "id": "Bernie_1",
@@ -17040,7 +17675,8 @@
         "to": "enemy",
         "when": "first",
         "key": "status",
-        "value": 1
+        "value": 1,
+        "duration": 2
       }
     ],
     "resource": [
@@ -17048,7 +17684,9 @@
         "kind": "hits",
         "n": "VALUE1"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "007"
   },
   {
     "id": "Layla_1",
@@ -17120,7 +17758,9 @@
         "kind": "hits",
         "n": 1
       }
-    ]
+    ],
+    "target": "front",
+    "range": "033"
   },
   {
     "id": "Lucrezia_1",
@@ -17202,7 +17842,8 @@
         "to": "enemy",
         "when": "first",
         "key": "status",
-        "value": 1
+        "value": 1,
+        "duration": "VALUE2"
       }
     ],
     "resource": [
@@ -17210,7 +17851,9 @@
         "kind": "hits",
         "n": "VALUE1"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "004"
   },
   {
     "id": "Samay_1",
@@ -17280,9 +17923,12 @@
         "to": "enemy",
         "when": "first",
         "key": "downMDEF",
-        "value": 50
+        "value": 50,
+        "duration": 4
       }
-    ]
+    ],
+    "target": "front",
+    "range": "054"
   },
   {
     "id": "Samay_2",
@@ -17344,15 +17990,19 @@
         "to": "team",
         "when": "start",
         "key": "atk",
-        "value": "VALUE1"
+        "value": "VALUE1",
+        "duration": 2
       },
       {
         "to": "team",
         "when": "start",
         "key": "matk",
-        "value": "VALUE1"
+        "value": "VALUE1",
+        "duration": 2
       }
-    ]
+    ],
+    "target": "front",
+    "range": "all"
   },
   {
     "id": "Kry_1",
@@ -17422,9 +18072,12 @@
         "to": "enemy",
         "when": "first",
         "key": "downDEF",
-        "value": 50
+        "value": 50,
+        "duration": 4
       }
-    ]
+    ],
+    "target": "front",
+    "range": "033"
   },
   {
     "id": "Kry_2",
@@ -17473,9 +18126,10 @@
     ],
     "potential": [
       {
-        "label": "Область действия",
+        "label": "Range Increase",
         "delta": {},
-        "plus": false
+        "plus": false,
+        "range": "001"
       }
     ],
     "burst": [],
@@ -17503,7 +18157,8 @@
         "type": "normal",
         "hits": 1,
         "dot": "bleed",
-        "value": "VALUE1"
+        "value": "VALUE1",
+        "duration": 6
       }
     ],
     "resource": [
@@ -17511,7 +18166,9 @@
         "kind": "gain",
         "n": 3
       }
-    ]
+    ],
+    "target": "front",
+    "range": "046"
   },
   {
     "id": "Jayden_1",
@@ -17580,7 +18237,9 @@
       }
     ],
     "burst": [],
-    "effects": []
+    "effects": [],
+    "target": "skip",
+    "range": "007"
   },
   {
     "id": "Jayden_2",
@@ -17629,9 +18288,10 @@
     ],
     "potential": [
       {
-        "label": "Область действия",
+        "label": "Range Increase",
         "delta": {},
-        "plus": false
+        "plus": false,
+        "range": "011"
       }
     ],
     "burst": [],
@@ -17644,7 +18304,9 @@
         "hits": 3,
         "value": "VALUE1"
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "004"
   },
   {
     "id": "Andrew_1",
@@ -17710,7 +18372,9 @@
         "hits": 2,
         "value": "VALUE1"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "007"
   },
   {
     "id": "Andrew_2",
@@ -17767,7 +18431,9 @@
       }
     ],
     "burst": [],
-    "effects": []
+    "effects": [],
+    "target": "front",
+    "range": "007"
   },
   {
     "id": "Elpis_1",
@@ -17835,15 +18501,19 @@
         "to": "team",
         "when": "start",
         "key": "matk",
-        "value": "VALUE1"
+        "value": "VALUE1",
+        "duration": 6
       },
       {
         "to": "team",
         "when": "start",
         "key": "cr",
-        "value": "VALUE2"
+        "value": "VALUE2",
+        "duration": 6
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "all"
   },
   {
     "id": "Fred_1",
@@ -17930,7 +18600,8 @@
         "type": "normal",
         "hits": 1,
         "dot": "bleed",
-        "value": 50
+        "value": 50,
+        "duration": 6
       }
     ],
     "resource": [
@@ -17938,7 +18609,9 @@
         "kind": "gain",
         "n": "VALUE1"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "007"
   },
   {
     "id": "Gynt_1",
@@ -18008,9 +18681,12 @@
         "to": "enemy",
         "when": "first",
         "key": "downATK",
-        "value": 50
+        "value": 50,
+        "duration": 4
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "021"
   },
   {
     "id": "Remnunt_1",
@@ -18080,9 +18756,12 @@
         "to": "enemy",
         "when": "first",
         "key": "downATK",
-        "value": 50
+        "value": 50,
+        "duration": 4
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "046"
   },
   {
     "id": "Maria_1",
@@ -18148,7 +18827,9 @@
         "hits": 2,
         "value": "VALUE1"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "005"
   },
   {
     "id": "Arines_1",
@@ -18216,15 +18897,19 @@
         "to": "team",
         "when": "start",
         "key": "atk",
-        "value": "VALUE1"
+        "value": "VALUE1",
+        "duration": 6
       },
       {
         "to": "team",
         "when": "start",
         "key": "cr",
-        "value": "VALUE2"
+        "value": "VALUE2",
+        "duration": 6
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "all"
   },
   {
     "id": "Emma_1",
@@ -18284,16 +18969,20 @@
         "to": "self",
         "when": "start",
         "key": "atk",
-        "value": "VALUE1"
+        "value": "VALUE1",
+        "duration": 6
       },
       {
         "to": "self",
         "when": "start",
         "plus": true,
         "key": "cr",
-        "value": 30
+        "value": 30,
+        "duration": 6
       }
-    ]
+    ],
+    "target": "front",
+    "range": "007"
   },
   {
     "id": "Emma_2",
@@ -18380,7 +19069,8 @@
         "type": "normal",
         "hits": 1,
         "dot": "bleed",
-        "value": "VALUE2"
+        "value": "VALUE2",
+        "duration": 6
       }
     ],
     "resource": [
@@ -18388,7 +19078,9 @@
         "kind": "gain",
         "n": 3
       }
-    ]
+    ],
+    "target": "front",
+    "range": "007"
   },
   {
     "id": "Ingrid_1",
@@ -18454,7 +19146,9 @@
         "hits": 3,
         "value": "VALUE1"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "014"
   },
   {
     "id": "Cynthia_1",
@@ -18527,9 +19221,12 @@
         "type": "normal",
         "hits": 1,
         "dot": "frostbite",
-        "value": "VALUE1"
+        "value": "VALUE1",
+        "duration": -1
       }
-    ]
+    ],
+    "target": "front",
+    "range": "033"
   },
   {
     "id": "Julie_1",
@@ -18586,7 +19283,9 @@
       }
     ],
     "burst": [],
-    "effects": []
+    "effects": [],
+    "target": "front",
+    "range": "all"
   },
   {
     "id": "Carlson_1",
@@ -18649,7 +19348,9 @@
       }
     ],
     "burst": [],
-    "effects": []
+    "effects": [],
+    "target": "front",
+    "range": "007"
   },
   {
     "id": "Lydia_1",
@@ -18715,7 +19416,9 @@
         "hits": 1,
         "value": "VALUE1"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "014"
   },
   {
     "id": "Rigenette_1",
@@ -18791,9 +19494,12 @@
         "to": "enemy",
         "when": "first",
         "key": "focus",
-        "value": 1
+        "value": 1,
+        "duration": "VALUE2"
       }
-    ]
+    ],
+    "target": "skip",
+    "range": "007"
   },
   {
     "id": "Beatrice_1",
@@ -18859,7 +19565,9 @@
         "hits": 2,
         "value": "VALUE1"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "007"
   },
   {
     "id": "Wiggle_1",
@@ -18925,7 +19633,9 @@
         "hits": 1,
         "value": "VALUE1"
       }
-    ]
+    ],
+    "target": "front",
+    "range": "004"
   },
   {
     "id": "Wiggle_2",
@@ -18998,8 +19708,11 @@
         "type": "normal",
         "hits": 1,
         "dot": "burn",
-        "value": "VALUE1"
+        "value": "VALUE1",
+        "duration": 3
       }
-    ]
+    ],
+    "target": "front",
+    "range": "004"
   }
 ]

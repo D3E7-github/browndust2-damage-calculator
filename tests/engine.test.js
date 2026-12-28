@@ -169,3 +169,129 @@ test('Costume values and team remain unchanged by repeated calculations', () => 
   assert.deepEqual(s, copy);
   assert.equal(resolve(db.Helena_2, s.team[0]).sp, 1);
 });
+
+test('Every costume supports ten turns on both grids without mutating its plan', () => {
+  const { newFormation } = require('../src/engine.js');
+  for (const c of list) {
+    const s = setup(c.id);
+    s.team[0].burst = c.burst.length;
+    s.plan.turns = 10;
+    s.mods.sp = 200;
+    for (const guild of [false, true]) {
+      s.formation = { ...newFormation(guild), enabled: true };
+      const snapshot = structuredClone(s);
+      const r = run(s);
+      assert.equal(r.turns.length, 10, c.id);
+      assert.ok([r.avg, r.max, r.min, r.bossHP, r.remaining].every(Number.isFinite), c.id);
+      assert.equal(
+        r.avg,
+        r.turns.reduce((n, t) => n + t.avg, 0),
+        c.id,
+      );
+      assert.deepEqual(s, snapshot);
+    }
+  }
+});
+test('Order determines the actual recipient of buffs and SP, while cooldown follows the costume', () => {
+  const s = setup('Helena_2', 'Loen_1');
+  s.plan.turns = 4;
+  s.plan.frames = [{ order: [1, 0] }, { order: [0, 1] }, { order: [1, 0] }, { order: [0, 1] }];
+  s.plan.moves[0] = ['auto', 'off', 'off', 'off'];
+  s.plan.moves[1] = ['auto', 'Loen_2', 'Loen_1', 'Loen_1'];
+  const r = run(s);
+  assert.deepEqual(
+    r.turns.map((t) => t.party[1].s.id),
+    ['Loen_1', 'Loen_2', 'Loen_1', 'Loen_1'],
+  );
+  assert.deepEqual(
+    r.turns.map((t) => t.party[1].s.mode),
+    ['skill', 'skill', 'skill', 'basic'],
+  );
+  assert.deepEqual(
+    r.turns.map((t) => t.party[1].rows[0].power),
+    [1000, 3150, 2000, 1000],
+  );
+  assert.match(r.turns[3].party[1].reason, /Cooldown/);
+  assert.equal(r.party[1].avg, r.avg);
+  s.mods.sp = 1;
+  const first = run(s).turns[0];
+  assert.deepEqual(
+    first.party.map((a) => a.s.mode),
+    ['skill', 'basic'],
+  );
+  assert.equal(first.remaining, 1);
+  assert.match(first.party[1].reason, /SP/);
+  s.plan.strict = false;
+  assert.equal(run(s).turns[0].party[1].s.mode, 'skill');
+});
+test('Per-turn targeting accounts for lanes, independent weak points, and each cell’s chain', () => {
+  const s = setup('Kry_1', 'Loen_1');
+  s.team.forEach((x) => (x.mode = 'basic'));
+  s.plan.turns = 3;
+  s.formation.enabled = true;
+  s.formation.cells = [0, 100, -1, -1, 200, -1, -1, -1, -1, -1, -1, -1];
+  s.plan.frames = [
+    { positions: [0, 1], order: [0, 1], aim: [-1, -1] },
+    { positions: [4, 0], order: [1, 0], aim: [-1, 4] },
+    { positions: [0, 4], order: [0, 1], aim: [1, -1] },
+  ];
+  const r = run(s);
+  assert.deepEqual(
+    r.turns.map((t) => t.party.map((a) => a.area.main)),
+    [
+      [0, 1],
+      [4, 4],
+      [1, 4],
+    ],
+  );
+  assert.deepEqual(
+    r.turns.map((t) => t.party.map((a) => a.min)),
+    [
+      [1000, 2000],
+      [3300, 3000],
+      [2000, 3000],
+    ],
+  );
+  assert.deepEqual(
+    r.turns.map((t) => t.chains),
+    [
+      [1, 1, 0],
+      [0, 0, 2],
+      [0, 1, 1],
+    ],
+  );
+  assert.equal(r.bossHP, s.enemy.hp - r.avg);
+});
+test('Aura follows new positions, while already cast ordinary buffs follow the recipients', () => {
+  const s = setup('Diana_1', 'Teresse_2', 'Loen_1');
+  s.enemy.element = 'wind';
+  s.team[2].mode = 'basic';
+  s.plan.turns = 3;
+  s.formation.enabled = true;
+  s.plan.frames = [
+    [0, 1, 2],
+    [0, 1, 11],
+    [0, 1, 3],
+  ].map((positions) => ({ positions, aim: [-1, -1, -1], order: [0, 1, 2] }));
+  s.plan.moves[0] = s.plan.moves[1] = ['auto', 'off', 'off'];
+  const series = run(s).turns.map((t) => t.party[2].rows[0]);
+  assert.deepEqual(
+    series.map((x) => x.elem),
+    [270, 50, 270],
+  );
+  assert.ok(series[0].power > 1000);
+  assert.equal(series[1].power, series[0].power);
+  assert.equal(series[2].power, 1000);
+});
+test('DoT lasts for its phase duration and credits the caster even when skipping', () => {
+  const s = setup('Liatris_1');
+  s.plan.turns = 4;
+  s.plan.moves[0] = ['auto', 'off', 'off', 'off'];
+  const r = run(s);
+  assert.deepEqual(
+    r.turns.map((t) => t.rows.filter((h) => h.label.includes('Burn')).map((h) => h.phase)),
+    [[0, 1], [2, 3], [4], []],
+  );
+  assert.ok(r.turns[1].party[0].avg > 0);
+  assert.equal(r.turns[3].avg, 0);
+});

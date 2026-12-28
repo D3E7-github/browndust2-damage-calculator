@@ -1,56 +1,60 @@
 'use strict';
 // Each slot describes one action. Catalog records contain no executable code.
+
 const ELEMENTS = {
-  fire: 'Огонь',
-  water: 'Вода',
-  wind: 'Ветер',
-  light: 'Свет',
-  dark: 'Тьма',
-  none: 'Нейтральная',
+  fire: 'Fire',
+  water: 'Water',
+  wind: 'Wind',
+  light: 'Light',
+  dark: 'Dark',
+  none: 'Neutral',
 };
 const STRONG = { fire: 'wind', wind: 'water', water: 'fire', light: 'dark', dark: 'light' };
 const TYPES = {
-  normal: 'Обычный',
-  fixed: 'Фиксированный',
-  pure: 'Чистый',
-  hp: 'От HP цели',
-  hpShield: 'От HP и щита',
-  constant: 'Константа',
+  normal: 'Normal DMG',
+  fixed: 'Fixed DMG',
+  pure: 'Pure DMG',
+  hp: 'Enemy Max HP',
+  hpShield: 'Max HP + Energy Guard',
+  constant: 'Constant DMG',
 };
 const KEYS = {
-  ignoreEvade: 'Отмена уклонения',
-  hit: 'Удар',
-  dot: 'Периодический урон',
+  ignoreEvade: 'Ignore Evasion',
+  hit: 'Hit',
+  dot: 'DoT',
   atk: 'ATK',
   matk: 'MATK',
-  cr: 'Шанс крита',
-  cd: 'Крит. урон',
-  prop: 'Урон стихии',
-  amp: 'Усиление урона',
-  vuln: 'Уязвимость',
-  downDEF: 'Снижение DEF',
-  downMDEF: 'Снижение M.RES',
-  chain: 'Цепи за удар',
-  step: 'Урон за цепь',
-  guard: 'Энергощит',
-  downATK: 'Снижение ATK',
-  downMATK: 'Снижение MATK',
-  focus: 'Фокус',
-  dispel: 'Снятие барьера',
-  cleanVuln: 'Снятие уязвимости',
-  cleanBleed: 'Снятие кровотечения',
-  mark: 'Кошмар',
-  collision: 'Столкновение',
-  counter: 'Контратака',
-  status: 'Дебафф',
-  summon: 'Призыв',
+  cr: 'Crit Rate',
+  cd: 'Crit DMG',
+  prop: 'Property DMG',
+  amp: 'Augmentation',
+  vuln: 'Vulnerability',
+  downDEF: 'DEF Reduction',
+  downMDEF: 'Magic Resistance Reduction',
+  chain: 'Chain Reinforcement',
+  step: 'Chain DMG',
+  guard: 'Energy Guard',
+  downATK: 'ATK Reduction',
+  downMATK: 'MATK Reduction',
+  focus: 'Concentrated Fire',
+  dispel: 'Remove Barrier',
+  cleanVuln: 'Remove Vulnerability',
+  cleanBleed: 'Remove Bleed',
+  mark: 'Nightmare',
+  collision: 'Knockback',
+  counter: 'Counter',
+  status: 'Debuff',
+  summon: 'Summon',
+  retention: 'Chain Retention',
+  extendEnemy: 'Extend Debuffs',
+  extendSelf: 'Extend Buffs',
 };
 const FILTERS = {
-  all: 'Все',
-  physical: 'Физический',
-  magic: 'Магический',
+  all: 'All',
+  physical: 'Physical',
+  magic: 'Magic',
   dot: 'DoT',
-  summon: 'Призыв',
+  summon: 'Summon',
   ...ELEMENTS,
 };
 const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
@@ -145,6 +149,8 @@ function defaults(data) {
       sp: 15,
     },
     profiles: {},
+    formation: newFormation(),
+    plan: newPlan(),
   };
 }
 function resolve(c, s) {
@@ -179,6 +185,7 @@ function resolve(c, s) {
       'mult',
       'fallback',
       'maxCounter',
+      'duration',
     ]) {
       if (typeof e[k] === 'string') e[k] = v[e[k]] ?? 0;
     }
@@ -190,7 +197,11 @@ function resolve(c, s) {
   });
   const resource = (c.resource || [])
     .filter((r) => (!r.plus || pots.some((x) => x.plus)) && !(r.burst > s.burst))
-    .map((r) => ({ ...r, n: typeof r.n === 'string' ? v[r.n] : r.n }));
+    .map((r) => ({
+      ...r,
+      duration: typeof r.duration === 'string' ? v[r.duration] : r.duration,
+      n: typeof r.n === 'string' ? v[r.n] : r.n,
+    }));
   return {
     resource,
     sp: Math.max(0, v.SP) + (s.id === 'Diana_3' && s.summon ? 1 : 0),
@@ -198,30 +209,208 @@ function resolve(c, s) {
     effects,
   };
 }
-function runBattle(state, data) {
-  const { enemy: b, mods: g } = state;
-  const party = state.team.map(
-    (s, i) =>
-      s && {
-        s,
-        i,
-        c: data[s.id],
-        ...resolve(data[s.id], s),
-        ...blankTotals(),
-        rows: [],
-        events: [],
-        warnings: [],
-      },
+// Row-major cells. The ally field faces right. X = 0 on the boss is the front column.
+const PATTERNS = typeof module === 'undefined' ? gameRanges : require('./ranges.json');
+function newFormation(guild = false) {
+  return {
+    enabled: false,
+    guild,
+    positions: guild ? [7, 12, 11, 13, 17] : [1, 5, 4, 6, 9],
+    aim: [-1, -1, -1, -1, -1],
+    cells: guild
+      ? [100, -1, -1, -1, 0, -1, 0, 0, 0, -1, 0, 0, 100, 100, -1, -1, 0, 0, 0, -1, 100, -1, -1, -1, 0]
+      : [-1, -1, 100, 0, 0, 200, 100, 0, -1, -1, 100, 0],
+  };
+}
+function newPlan() {
+  return {
+    turns: 1,
+    stride: 2,
+    regen: 6,
+    basic: 1,
+    strict: true,
+    frames: [],
+    moves: Array.from({ length: 5 }, () => []),
+  };
+}
+// Visual order maps to stable team slots. Effects and cooldowns follow their owners.
+function frameFor(state, turn) {
+  return (
+    state.plan?.frames?.[turn] ?? {
+      order: state.team.map((_, i) => i),
+      positions: state.formation?.positions,
+      aim: state.formation?.aim,
+    }
   );
-  const order = party.filter((a) => a && a.s.mode !== 'off');
-  const result = {
+}
+function cellName(index, width) {
+  return String.fromCharCode(65 + (index % width)) + (1 + Math.floor(index / width));
+}
+function shapeCells(code, anchor, width, height) {
+  return PATTERNS[code].flatMap(([dx, dy]) => {
+    const x = (anchor % width) + dx,
+      y = Math.floor(anchor / width) + dy;
+    return x >= 0 && x < width && y >= 0 && y < height ? [y * width + x] : [];
+  });
+}
+function targetsFor(state) {
+  const f = state.formation;
+  return f?.enabled
+    ? f.cells.flatMap((v, i) => (v >= 0 ? [i] : []))
+    : Array.from({ length: state.enemy.targets }, (_, i) => i);
+}
+function rangeCode(c, s) {
+  if (s.mode !== 'skill') return '007';
+  let code = c.range || '007';
+  c.potential.forEach((v, i) => {
+    if (s.pots[i] && v.range) code = v.range;
+  });
+  for (const v of c.burst.slice(0, s.burst)) if (v.range) code = v.range;
+  return code;
+}
+function targeting(state, a, cells, forced = -1) {
+  const { s, c, i, effects } = a,
+    f = state.formation;
+  if (!f?.enabled) {
+    const hits = cells.slice(0, s.coverage || cells.length);
+    return { hits, main: state.enemy.main ? hits[0] : -1, allies: null };
+  }
+  const w = f.guild ? 5 : 4,
+    h = f.guild ? 5 : 3,
+    pos = f.positions[i];
+  const code = rangeCode(c, s);
+  const allies = shapeCells(code, pos, w, h);
+  const isOffensive = effects.some((e) => e.to === 'enemy' || e.key === 'counter');
+  if (!isOffensive) return { hits: [], main: -1, allies };
+  const lane = Math.floor(pos / w);
+  const diff = (u) => Math.abs(lane - Math.floor(u / w));
+  const nearest = cells.slice().sort((x, y) => diff(x) - diff(y) || x - y)[0];
+  const row = cells.filter((x) => Math.floor(x / w) === Math.floor(nearest / w));
+  const auto = row[c.target === 'skip' && row.length > 1 ? 1 : 0];
+  const main = cells.includes(f.aim[i]) ? f.aim[i] : cells.includes(forced) ? forced : auto;
+  const area = shapeCells(code, main, w, h);
+  const hits = cells.filter((k) => area.includes(k));
+  return { hits, main, allies };
+}
+function inRange(state, source, slot) {
+  const f = state.formation;
+  if (!f?.enabled) return true;
+  if (source.c.aura) {
+    const w = f.guild ? 5 : 4,
+      h = f.guild ? 5 : 3;
+    return shapeCells(rangeCode(source.c, source.s), f.positions[source.i], w, h).includes(f.positions[slot]);
+  }
+  return source.area.allies.includes(source.castPositions[slot]);
+}
+function plannedSlot(state, data, i, turn) {
+  const base = state.team[i];
+  if (!base) return null;
+  const id = state.plan?.moves[i]?.[turn];
+  if (!id || id === 'auto') return base;
+  if (id === 'basic' || id === 'off') return { ...base, mode: id, extraSP: 0 };
+  if (id === base.id) return { ...base, mode: 'skill' };
+  const c = data[id];
+  if (!c || c.hero !== data[base.id].hero) return base;
+  const profile = state.profiles[id];
+  return profile
+    ? { ...profile, mode: 'skill' }
+    : {
+        ...newSlot(c),
+        power: base.power,
+        hp: base.hp,
+        cr: base.cr,
+        cd: base.cd,
+        prop: base.prop,
+        guard: base.guard,
+        amp: base.amp,
+      };
+}
+function actor(s, i, data) {
+  if (!s) return null;
+  const c = data[s.id];
+  return { s, i, c, ...resolve(c, s), ...blankTotals(), rows: [], events: [], warnings: [] };
+}
+function runBattle(state, data) {
+  const { team, enemy, mods } = state;
+  const plan = state.plan || newPlan(),
+    cells = targetsFor(state);
+  const session = {
+    cells,
+    plan,
+    time: 0,
+    round: 0,
+    sp: mods.sp,
+    ready: new Map(),
+    resources: [],
+    fields: new Map(),
+    focus: -1,
+    focusUntil: 0,
+  };
+  const party = team.map((s, i) => actor(s, i, data));
+  const summary = {
     ...blankTotals(),
     party,
+    turns: [],
     rows: [],
-    chains: [],
     sp: 0,
     restored: 0,
-    remaining: g.sp,
+    shortfall: 0,
+    warnings: [],
+    cells,
+  };
+  for (let turn = 0; turn < plan.turns; turn++) {
+    session.round = turn;
+    session.time = turn * plan.stride;
+    if (turn) session.sp += plan.regen;
+    const r = runTurn(state, data, session);
+    session.sp = r.remaining;
+    summary.turns.push(r);
+    addTo(summary, r);
+    for (const a of r.party.filter(Boolean)) {
+      const p = party[a.i];
+      addTo(p, a);
+      p.rows.push(...a.rows);
+      p.events.push(...a.events);
+      p.warnings = [...new Set([...p.warnings, ...a.warnings])];
+      if (!turn) {
+        p.cost = a.cost;
+        p.gain = a.gain;
+        p.area = a.area;
+      }
+    }
+    summary.rows.push(...r.rows);
+    summary.warnings = [...new Set([...summary.warnings, ...r.warnings])];
+    summary.sp += r.sp;
+    summary.restored += r.restored;
+    summary.shortfall = Math.max(summary.shortfall, r.shortfall);
+    summary.remaining = r.remaining;
+    summary.chains = r.chains;
+    summary.health = r.health;
+    summary.bossHP = r.bossHP;
+  }
+  return summary;
+}
+const lasts = (time, duration) => (duration < 0 ? Infinity : time + Math.max(1, duration || 1));
+function runTurn(state, data, session) {
+  const { enemy: b, mods: g } = state;
+  const { round, time, plan, cells, ready } = session;
+  const party = state.team.map((_, i) => actor(plannedSlot(state, data, i, round), i, data));
+  const frame = frameFor(state, round);
+  state = { ...state, formation: { ...state.formation, positions: frame.positions, aim: frame.aim } };
+  const order = frame.order.map((i) => party[i]).filter((a) => a && a.s.mode !== 'off');
+  const result = {
+    ...blankTotals(),
+    round,
+    time,
+    party,
+    order: frame.order,
+    rows: [],
+    chains: [],
+    cells,
+    start: session.sp,
+    sp: 0,
+    restored: 0,
+    remaining: session.sp,
     shortfall: 0,
     health: [],
     warnings: [],
@@ -232,21 +421,64 @@ function runBattle(state, data) {
       result.warnings.push(a.c.hero + ' · ' + msg);
     }
   };
-  // SP estimates keep casts in the requested order, even when resources run out.
-  let discount = 0,
-    deferred = 0;
+  const multi = plan.turns > 1;
+  let focusCell = session.focusUntil > time ? session.focus : -1;
+  session.resources = session.resources.filter((r) => r.until > time);
+  // SP & cooldown checks use the effective range and the actual action chosen for this turn.
   for (const a of order) {
-    const hits = sum(a.effects, (e) => (e.key === 'hit' ? e.hits : 0));
-    const targets = Math.min(a.s.coverage || b.targets, b.targets);
-    a.cost = Math.max(0, a.sp - discount) + a.s.extraSP;
-    a.gain = 0;
+    a.requested = a.s.id;
+    a.castPositions = frame.positions;
+    a.area = targeting(state, a, cells, focusCell);
+    const costModifiers = session.resources.filter((r) => r.owners.includes(a.i) && r.kind !== 'end');
+    const offset = sum(costModifiers, (r) => r.delta);
+    const skillCost = a.s.mode === 'skill' ? Math.max(0, a.sp + offset) + a.s.extraSP : 0;
+    const cost = skillCost + sum(a.resource, (r) => (r.kind === 'use' ? r.n : 0));
+    const wait = Math.max(0, (ready.get(a.c.id) || 0) - time);
+    a.reason = '';
+    a.available = result.remaining;
+    if (multi && a.s.mode === 'skill' && (wait || result.remaining < cost)) {
+      a.reason = wait ? 'Cooldown · ' + wait : 'SP · ' + result.remaining + ' / ' + cost;
+      if (plan.strict) {
+        const basic = { ...a.s, mode: 'basic', extraSP: 0 };
+        Object.assign(a, { s: basic }, resolve(a.c, basic));
+        a.area = targeting(state, a, cells, focusCell);
+      }
+    }
+    const skill = a.s.mode === 'skill';
+    a.cost = skill ? cost : 0;
+    a.gain = multi && !skill ? plan.basic : 0;
+    const targets = a.area.hits.length,
+      hits = sum(a.effects, (e) => (e.key === 'hit' ? e.hits : 0));
+    let reduction = 0;
     for (const r of a.resource) {
-      if (r.kind === 'discount') discount += r.n;
-      else if (r.kind === 'use') a.cost += r.n;
-      else if (r.kind === 'end') deferred += r.n;
-      else
+      if (r.kind === 'use') continue;
+      if (r.kind === 'cdNext') {
+        const next = order[order.indexOf(a) + 1];
+        if (next)
+          for (const id of ready.keys())
+            if (data[id].hero === next.c.hero) ready.set(id, ready.get(id) - r.n);
+      } else if (r.kind === 'cdTargets') reduction += r.n * targets;
+      else if (r.kind === 'cdTaken') reduction += r.n * a.s.taken;
+      else if (['discount', 'costTargets', 'costUp', 'costDown', 'end'].includes(r.kind)) {
+        const owners =
+          r.kind === 'discount'
+            ? party
+                .filter((x) => x && inRange(state, a, x.i) && !a.s.exclude.includes(x.c.hero))
+                .map((x) => x.i)
+            : [a.i];
+        const delta = r.kind === 'costUp' ? r.n : r.kind === 'costTargets' ? -r.n * targets : -r.n;
+        session.resources = session.resources.filter((v) => v.id !== a.c.id || v.kind !== r.kind);
+        session.resources.push({ ...r, owners, delta, id: a.c.id, until: lasts(time, r.duration) });
+      } else
         a.gain +=
           r.n * (r.kind === 'hits' ? Math.max(1, hits) * targets : r.kind === 'taken' ? a.s.taken : 1);
+    }
+    if (skill) ready.set(a.c.id, time + Math.max(0, a.cd - reduction) + 1);
+    a.cooldown = skill ? Math.max(0, a.cd - reduction) : 0;
+    const focus = a.effects.find((e) => e.key === 'focus');
+    if (focus && a.area.main >= 0) {
+      session.focus = focusCell = a.area.main;
+      session.focusUntil = lasts(time, focus.duration);
     }
     result.sp += a.cost;
     result.remaining -= a.cost;
@@ -254,23 +486,29 @@ function runBattle(state, data) {
     result.remaining += a.gain;
     result.restored += a.gain;
   }
+  const deferred = sum(session.resources, (r) => (r.kind === 'end' ? r.n : 0));
   result.restored += deferred;
   result.remaining += deferred;
-  // Separate target states allow main/secondary effects to diverge without a map.
-  for (let target = 0; target < b.targets; target++) {
-    const main = target === 0 && b.main;
-    let manualVuln = true,
-      chain = b.chain,
-      barrier = b.barrier,
-      focus = b.focus,
-      guard = b.guard,
-      bleed = b.bleed;
-    let active = [],
-      dots = [],
-      marks = [],
-      lost = 0,
+  // Every boss part has its own debuffs, chain and DoT clock.
+  for (let target = 0; target < cells.length; target++) {
+    const cell = cells[target],
+      prev = session.fields.get(cell);
+    const weakPoint = state.formation?.enabled ? state.formation.cells[cell] : b.weak;
+    let main = false,
+      now = time;
+    let manualVuln = prev?.manualVuln ?? true,
+      chain = round ? prev?.retained || 0 : b.chain,
+      barrier = prev?.barrier ?? b.barrier,
+      guard = prev?.guard ?? b.guard;
+    let active = (prev?.active || []).filter((z) => z.until > time),
+      dots = (prev?.dots || []).filter((z) => z.until > time),
+      marks = (prev?.marks || []).filter((z) => z.until > time),
+      lost = prev?.lost || 0,
       otherDot = b.dot,
       extraDebuffs = b.debuffs;
+    let bleed = (prev?.bleedBase ?? b.bleed) + sum(dots, (d) => (d.e.dot === 'bleed' ? d.stacks : 0));
+    let bleedBase = prev?.bleedBase ?? b.bleed;
+    const focus = () => b.focus || active.some((z) => z.key === 'focus');
     const hasDot = () => bleed > 0 || otherDot || dots.length > 0;
     const isVulnerable = () =>
       (manualVuln && g.vuln + g.mag + g.phys + g.dot > 0) || active.some((z) => z.key === 'vuln');
@@ -280,8 +518,8 @@ function runBattle(state, data) {
       groups(active.filter((z) => z.to === 'enemy')) +
       dots.length +
       Number(otherDot) +
-      Number(focus) +
-      Number(b.bleed > 0);
+      Number(focus()) +
+      Number(bleedBase > 0);
     const matches = (z, a, dot) =>
       !z.filter ||
       z.filter === 'all' ||
@@ -292,9 +530,13 @@ function runBattle(state, data) {
     function buffs(a, dot = false) {
       return active.filter(
         (z) =>
+          (z.since ?? 0) <= now &&
+          z.until > now &&
           (z.to === 'enemy' ||
-            (z.to === 'team' && !z.source.s.exclude.includes(a.c.hero)) ||
-            z.owner === a) &&
+            (z.to === 'team' &&
+              (!z.area || inRange(state, z.source, a.i)) &&
+              !z.source.s.exclude.includes(a.c.hero)) ||
+            z.owner === a.i) &&
           (!z.onlyLight || a.c.element === 'light') &&
           matches(z, a, dot) &&
           (!z.limit || (z.limit === 'under' ? chain <= z.threshold : chain >= z.threshold)),
@@ -318,7 +560,7 @@ function runBattle(state, data) {
         case 'chainOver6':
           return chain + gain(a) >= 6;
         case 'isUnderTarget':
-          return focus;
+          return focus();
         case 'targetIsATK':
           return !b.magic;
         case 'debuffCountThreshold':
@@ -348,9 +590,9 @@ function runBattle(state, data) {
       const s = a.s,
         n = e.value;
       if (e.alt != null && !e.reduce) return check(e.test, a, e) ? e.alt : n;
-      if (e.reduce) return (main ? e.alt : n) - e.per * Math.min(s.coverage || b.targets, b.targets);
+      if (e.reduce) return (main ? e.alt : n) - e.per * a.area.hits.length;
       const units = {
-        perTarget: s.coverage ? Math.min(b.targets, s.coverage) : b.targets,
+        perTarget: a.area.hits.length,
         perBuff: countBuffs(a),
         perDebuff: e.to === 'team' ? s.clean : debuffs(),
         perMarkTarget: s.marks,
@@ -380,10 +622,11 @@ function runBattle(state, data) {
         );
       return n;
     }
-    function apply(a, when) {
+    function apply(a, when, allyOnly = false) {
       for (const e of a.effects) {
         if (
           e.when !== when ||
+          (allyOnly && e.to === 'enemy') ||
           ['hit', 'dot', 'mark', 'collision', 'counter', 'summon'].includes(e.key) ||
           (e.main && !main) ||
           (e.if && !check(e.if, a, e))
@@ -393,8 +636,19 @@ function runBattle(state, data) {
           barrier = guard = 0;
           continue;
         }
-        if (e.key === 'focus') {
-          focus = true;
+        if (e.key === 'extendEnemy' || e.key === 'extendSelf') {
+          if (e.key === 'extendEnemy') {
+            for (const z of active)
+              if (z.to === 'enemy' && (!e.own || z.source.i === a.i)) z.until += e.value;
+            for (const d of [...dots, ...marks]) if (!e.own || d.a.i === a.i) d.until += e.value;
+          } else {
+            for (const z of buffs(a))
+              if (z.to !== 'enemy') {
+                if (z.to === 'team')
+                  active.push({ ...z, owner: a.i, to: 'self', since: z.until, until: z.until + e.value });
+                else z.until += e.value;
+              }
+          }
           continue;
         }
         if (e.key === 'cleanVuln') {
@@ -403,7 +657,7 @@ function runBattle(state, data) {
           continue;
         }
         if (e.key === 'cleanBleed') {
-          bleed = 0;
+          bleedBase = bleed = 0;
           dots = dots.filter((d) => d.e.dot !== 'bleed');
           continue;
         }
@@ -418,7 +672,12 @@ function runBattle(state, data) {
         if (e.key === 'guard' && e.from !== 'ownHP')
           n = floor((n * (e.from === 'power' ? atk(a, buffs(a)) : a.s.hp)) / 100);
         if (e.domain) active = active.filter((z) => !z.domain || z.source === a);
-        const z = { ...e, n, filter, source: a, owner };
+        const same = (z) => z.source.c.id === a.c.id && z.index === e.index && z.owner === owner?.i;
+        const old = active.find(same);
+        if (e.stacking && old && !e.per && e.when !== 'gain')
+          n = Math.min(e.max * e.value, old.n + n - e.value * a.s.stacks);
+        active = active.filter((z) => !same(z));
+        const z = { ...e, n, filter, source: a, owner: owner?.i, until: lasts(time, e.duration) };
         if (e.test === 'targetIsLight') active.push({ ...z, n: e.alt - n, onlyLight: true });
         active.push(z);
         if (target === 0) a.events.push({ key: e.key, n, to: e.to, when, filter });
@@ -479,7 +738,7 @@ function runBattle(state, data) {
         let v = floor(base * boost(isCrit ? cd : 0) * boost(-res) * boost(-barrier) * boost(amp + vuln));
         v = floor(v * boost(elem));
         v = v * boost(chain * step);
-        if (b.weak) v = floor(v * boost(b.weak));
+        if (weakPoint) v = floor(v * boost(weakPoint));
         return base > 0 ? Math.max(1, floor(v * boost(g.final))) : 0;
       }
       const min = damage(false),
@@ -517,6 +776,10 @@ function runBattle(state, data) {
       });
       const row = {
         target,
+        cell,
+        weakPoint,
+        round,
+        phase: now,
         label,
         hero: c.hero,
         i: a.i,
@@ -547,9 +810,9 @@ function runBattle(state, data) {
             (z.key === 'chain' || (z.key === 'guard' && z.from !== 'ownHP') ? '' : '%'),
         ),
       };
-      a.rows.push(row);
+      party[a.i].rows.push(row);
       result.rows.push(row);
-      addTo(a, row);
+      addTo(party[a.i], row);
       addTo(result, row);
       const absorbed = Math.min(avg, guard);
       guard -= absorbed;
@@ -557,11 +820,12 @@ function runBattle(state, data) {
     }
     for (const a of order) {
       const { s, effects } = a;
-      if (s.coverage && target >= s.coverage) continue;
-      if (effects.some((e) => e.key === 'collision') && target > 0) {
-        if (target === 1 && b.collision) {
+      main = a.area.main === cell;
+      const connects = a.area.hits.includes(cell);
+      if (effects.some((e) => e.key === 'collision') && !main) {
+        if (!state.formation?.enabled && target === 1 && b.collision) {
           const collision = effects.find((e) => e.key === 'collision');
-          strike(a, collision, 'Столкновение', collision.value);
+          strike(a, collision, 'Knockback', collision.value);
         }
         continue;
       }
@@ -575,47 +839,103 @@ function runBattle(state, data) {
         buffs(a).some((z) => ['atk', 'matk', 'cr', 'cd', 'prop'].includes(z.key))
       );
       a.ampAtStart = !!(s.amp || g.amp || total(buffs(a), 'amp'));
-      apply(a, 'start');
-      apply(a, 'react');
-      apply(a, 'gain');
-      if (effects.some((e) => e.summoned))
-        warn(a, 'Призыв действует сразу после вызова с параметрами владельца.');
+      apply(a, 'start', !connects);
+      apply(a, 'react', !connects);
+      apply(a, 'gain', !connects);
+      if (effects.some((e) => e.summoned)) warn(a, 'Summon действует сразу с параметрами владельца.');
       if (effects.some((e) => e.key === 'counter' || e.when === 'react'))
         warn(a, 'Реакции зависят от заданного числа входящих атак.');
       if (effects.some((e) => e.key === 'collision'))
-        warn(a, 'Столкновение учитывается на второй цели при включённом столкновении.');
+        warn(a, 'Knockback DMG доступен в режиме простых целей при включённом столкновении.');
       if (effects.some((e) => ['perCostSp', 'perStatWeakeningTarget', 'perMarkTarget'].includes(e.test)))
-        warn(a, 'Проверьте счётчики в условиях навыка.');
+        warn(a, 'Проверьте дополнительные условия Skill.');
+      if (!connects) {
+        apply(a, 'end', true);
+        continue;
+      }
       let hits = 0;
       for (const e of effects.filter((e) => e.key === 'hit')) {
         for (let i = 0; i < e.hits; i++) {
           const inc = gain(a);
-          strike(a, e, 'Удар ' + ++hits, Math.max(0, amount(a, e)));
-          for (const m of marks) strike(m.a, m.e, 'Кошмар', m.e.value);
+          strike(a, e, 'Hit ' + ++hits, Math.max(0, amount(a, e)));
+          for (const m of marks) strike(m.a, m.e, 'Nightmare', m.e.value);
           chain += inc;
           if (hits === 1) apply(a, 'first');
           apply(a, 'each');
           for (const z of active)
-            if (z.source === a && z.when === 'gain') z.n = Math.min(z.max * z.value, z.n + inc * z.value);
+            if (z.source.i === a.i && z.when === 'gain') z.n = Math.min(z.max * z.value, z.n + inc * z.value);
         }
       }
       for (const e of effects) {
         if (e.key === 'dot') {
-          const stacks = e.stacking ? Math.min(e.max || 99, s.stacks + hits) : e.perHit ? hits : e.hits || 1;
-          dots.push({ a, e, stacks });
+          const same = (d) => d.a.c.id === a.c.id && d.e.index === e.index;
+          const old = dots.find(same);
+          dots = dots.filter((d) => !same(d));
+          if (old && old.e.dot === 'bleed') bleed -= old.stacks;
+          const stacks = e.stacking
+            ? Math.min(e.max || 99, (old?.stacks ?? s.stacks) + hits)
+            : e.perHit
+              ? hits
+              : e.hits || 1;
+          dots.push({ a, e, stacks, until: lasts(time, e.duration) });
           if (e.dot === 'bleed') bleed += stacks;
         }
-        if (e.key === 'mark') marks.push({ a, e });
+        if (e.key === 'mark') {
+          marks = marks.filter((m) => m.a.c.id !== a.c.id);
+          marks.push({ a, e, until: lasts(time, e.duration) });
+        }
         if (e.key === 'counter')
-          for (let j = 0; j < Math.min(s.taken, e.maxCounter ?? 40); j++) strike(a, e, 'Контратака', e.value);
+          for (let j = 0; j < Math.min(s.taken, e.maxCounter ?? 40); j++) strike(a, e, 'Counter', e.value);
       }
       apply(a, 'end');
     }
-    for (let i = 1; i <= g.ticks; i++)
-      for (const d of dots) strike(d.a, d.e, 'DoT ' + i + ' × ' + d.stacks, d.e.value * d.stacks);
-    result.chains.push(chain);
+
+    const lastChain = chain;
+    const retained = active.some((z) => z.key === 'retention')
+      ? Math.min(chain, total(active, 'retention'))
+      : 0;
+    const ticks = multi ? plan.stride : g.ticks;
+    for (let i = 0; i < ticks; i++) {
+      if (multi) now = time + i;
+      if (i && multi) chain = retained;
+      for (const d of dots)
+        if (now < d.until)
+          strike(
+            d.a,
+            d.e,
+            (d.e.dot ? d.e.dot[0].toUpperCase() + d.e.dot.slice(1) : 'DoT') + ' × ' + d.stacks,
+            d.e.value * d.stacks,
+          );
+    }
+
+    session.fields.set(cell, { manualVuln, barrier, guard, active, dots, marks, lost, retained, bleedBase });
+    result.chains.push(lastChain);
     result.health.push(Math.max(0, b.hp + guard - lost));
   }
+  session.damage = (session.damage || 0) + result.avg;
+  result.bossHP = Math.max(
+    0,
+    b.hp -
+      session.damage +
+      Math.min(
+        b.guard,
+        sum([...session.fields.values()], (v) => v.guard),
+      ),
+  );
   return result;
 }
-if (typeof module !== 'undefined') module.exports = { runBattle, newSlot, defaults, resolve };
+if (typeof module !== 'undefined')
+  module.exports = {
+    runBattle,
+    newSlot,
+    defaults,
+    resolve,
+    targetsFor,
+    targeting,
+    newFormation,
+    newPlan,
+    frameFor,
+    rangeCode,
+    cellName,
+    plannedSlot,
+  };
