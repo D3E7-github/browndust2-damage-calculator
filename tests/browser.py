@@ -185,6 +185,7 @@ with sync_playwright() as pw, TemporaryDirectory() as folder:
         for panel in ['board','plan','hero','enemy','mods']:
             click('tab:'+panel)
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),(width,panel)
+            if panel=='hero': click('calc')
     click('tab:hero')
     click('remove:4')
     assert loc('.dropMember').count()==4
