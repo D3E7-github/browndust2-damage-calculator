@@ -1,0 +1,171 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { defaults, resolve, newSlot, runBattle } = require('../src/engine.js');
+const list = require('../src/catalog.json');
+const db = Object.fromEntries(list.map((c) => [c.id, c]));
+function setup(...ids) {
+  const s = defaults(db);
+  s.team = ids.map((id) => ({ ...newSlot(db[id]), power: 1000, cr: 0, cd: 100 }));
+  Object.assign(s.enemy, { def: 0, mres: 0, element: 'none' });
+  return s;
+}
+const run = (s) => runBattle(s, db);
+test('Catalog IDs, upgrade values and all six levels are usable', () => {
+  assert.equal(new Set(list.map((x) => x.id)).size, list.length);
+  for (const c of list) {
+    assert.equal(c.levels.length, 6);
+    for (let lvl = 0; lvl < 6; lvl++)
+      for (const maxed of [true, false]) {
+        const st = setup(c.id),
+          u = st.team[0];
+        Object.assign(u, {
+          lvl,
+          pots: c.potential.map(() => maxed),
+          burst: maxed ? c.burst.length : 0,
+          taken: 3,
+          received: 500,
+        });
+        st.enemy.targets = 2;
+        st.enemy.collision = true;
+        for (const effect of c.effects) {
+          for (const k of [
+            'value',
+            'alt',
+            'guard',
+            'hits',
+            'per',
+            'count',
+            'threshold',
+            'mult',
+            'fallback',
+            'maxCounter',
+          ]) {
+            if (typeof effect[k] === 'string')
+              assert.ok(Number.isFinite(c.levels[lvl][effect[k]]), c.id + ' ' + k);
+          }
+        }
+        const r = run(st);
+        for (const v of [r.avg, r.min, r.max, r.remaining, ...r.health]) assert.ok(Number.isFinite(v), c.id);
+        assert.ok(r.max >= r.min && r.avg >= 0, c.id);
+        assert.ok(
+          r.rows.every((h) => h.max >= h.min && h.avg >= 0),
+          c.id,
+        );
+      }
+  }
+});
+test('Expected damage interpolates crit and evasion, one basic attack', () => {
+  const s = setup('Kry_1');
+  Object.assign(s.team[0], { mode: 'basic', cr: 50 });
+  Object.assign(s.enemy, { def: 50, evade: 20 });
+  const r = run(s);
+  assert.deepEqual([r.min, r.max, r.avg, r.sp], [500, 1000, 600, 0]);
+});
+test('Order, magic attack buff, aura coverage and element', () => {
+  const s = setup('Helena_2', 'Diana_1', 'Loen_1');
+  s.enemy.element = 'wind';
+  const h = run(s).rows[0];
+  assert.deepEqual([h.power, h.elem, h.crit, h.min], [2150, 270, 80, 79550]);
+  s.team[1].exclude = ['Loen'];
+  assert.equal(run(s).rows[0].elem, 50);
+  s.team.reverse();
+  assert.equal(run(s).min, 15000);
+  s.enemy.element = 'water';
+  assert.equal(run(s).min, 5000);
+});
+test('After-first-hit vulnerability affects only later physical hits', () => {
+  const s = setup('Rafina_3', 'Loen_1');
+  assert.deepEqual(
+    run(s).rows.map((h) => h.min),
+    [1400, 3080, 3360, 13000],
+  );
+});
+test('Magic defense is reduced before first hit, SP refunds follow hit count', () => {
+  const s = setup('Eclipse_2');
+  s.enemy.mres = 60;
+  const r = run(s);
+  assert.deepEqual(
+    r.rows.map((x) => x.min),
+    [1320, 1452, 1584],
+  );
+  assert.equal(r.restored, 3);
+  assert.equal(r.remaining, s.mods.sp);
+});
+test('Fixed damage, attack stacking, barrier and crit immunity', () => {
+  const s = setup('Lathel_3', 'Justia_1');
+  Object.assign(s.enemy, { def: 90, barrier: 20 });
+  s.team[1].cr = 100;
+  s.mods.vuln = 100;
+  const r = run(s);
+  assert.equal(r.avg, 13000);
+  assert.equal(r.min, r.max);
+});
+test('Focus switches damage type and removes mitigation for pure', () => {
+  const s = setup('Ventana_2');
+  s.enemy.def = 70;
+  assert.equal(run(s).min, 5400);
+  s.enemy.focus = true;
+  const h = run(s).rows[0];
+  assert.equal(h.type, 'pure');
+  assert.equal(h.max, 36000);
+});
+test('Chain conditions distinguish current chain from resulting chain', () => {
+  const s = setup('Teresse_3', 'Hikage_1');
+  const r = run(s);
+  assert.deepEqual(
+    r.rows.slice(5, 7).map((h) => h.amp),
+    [200, 0],
+  );
+  const e = setup('Eris_1');
+  e.enemy.chain = 6;
+  assert.equal(run(e).rows[0].coef, 1100);
+  e.enemy.chain = 7;
+  assert.equal(run(e).rows[0].coef, 650);
+});
+test('Every third hit and main vs secondary target', () => {
+  const s = setup('Luvencia_2');
+  assert.deepEqual(
+    run(s)
+      .rows.slice(0, 4)
+      .map((h) => h.coef),
+    [80, 80, 160, 80],
+  );
+  const t = setup('Luvencia_1');
+  t.enemy.targets = 2;
+  const r = run(t);
+  assert.equal(r.rows[0].coef, 150);
+  assert.equal(r.rows[8].coef, 70);
+});
+test('Target HP cap, DoT stacks and disabled ticks', () => {
+  const s = setup('Angelica_2');
+  assert.equal(run(s).rows[0].min, 14500);
+  const x = setup('Liatris_1');
+  const r = run(x);
+  assert.equal(r.rows[5].min, 3375);
+  assert.equal(r.chains[0], 5);
+  x.mods.ticks = 0;
+  assert.equal(run(x).rows.length, 5);
+});
+test('Manual override, potential, burst, summon and skipped actions', () => {
+  const s = setup('Loen_1');
+  const u = s.team[0];
+  u.pots.fill(false);
+  assert.equal(run(s).min, 8500);
+  u.burst = 1;
+  assert.equal(run(s).min, 17000);
+  u.changes[0] = { value: 100 };
+  assert.equal(run(s).min, 2000);
+  u.mode = 'off';
+  assert.equal(run(s).avg, 0);
+  const m = setup('Morpeah_1');
+  assert.equal(run(m).rows.length, 2);
+  m.team[0].summon = false;
+  assert.equal(run(m).rows.length, 0);
+});
+test('Costume values and team remain unchanged by repeated calculations', () => {
+  const s = defaults(db),
+    copy = structuredClone(s);
+  assert.equal(run(s).avg, run(s).avg);
+  assert.deepEqual(s, copy);
+  assert.equal(resolve(db.Helena_2, s.team[0]).sp, 1);
+});
