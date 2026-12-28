@@ -222,7 +222,7 @@ test('Order determines the actual recipient of buffs and SP, while cooldown foll
   assert.equal(first.remaining, 1);
   assert.match(first.party[1].reason, /SP/);
   s.plan.strict = false;
-  assert.equal(run(s).turns[0].party[1].s.mode, 'skill');
+  assert.equal(run(s).turns[0].party[1].s.mode, 'basic');
 });
 test('Per-turn targeting accounts for lanes, independent weak points, and each cell’s chain', () => {
   const s = setup('Kry_1', 'Loen_1');
@@ -296,49 +296,18 @@ test('DoT lasts for its phase duration and credits the caster even when skipping
   assert.equal(r.turns[3].avg, 0);
 });
 
-test('Full Range fits every offensive pattern, including upgrades, on an independent 9×9 boss', () => {
-  const { PRACTICE_CENTER, rangeCode, newFormation } = require('../src/engine.js');
-  const patterns = require('../src/ranges.json');
-  for (const c of list) {
-    for (const maxed of [false, true]) {
-      const s = setup(c.id);
-      s.formation = { ...newFormation(maxed), enabled: true, practice: true };
-      const u = s.team[0];
-      u.pots.fill(maxed);
-      u.burst = maxed ? c.burst.length : 0;
-      const a = run(s).turns[0].party[0];
-      assert.deepEqual(
-        a.area.allies,
-        run({ ...s, formation: { ...s.formation, practice: false } }).turns[0].party[0].area.allies,
-      );
-      if (!a.effects.some((e) => e.to === 'enemy' || e.key === 'counter')) continue;
-      assert.equal(a.area.main, PRACTICE_CENTER, c.id);
-      assert.equal(a.area.hits.length, patterns[rangeCode(c, u)].length, c.id);
-    }
+test('SP caps at every phase and cooldowns expire per costume', () => {
+  const s = defaults(db);
+  s.mods.sp = 200;
+  Object.assign(s.plan, { turns: 10, regen: 99, basic: 99, strict: false });
+  const turns = run(s).turns;
+  for (const t of turns) {
+    assert.equal(t.start, 20);
+    assert.ok(t.remaining >= 0 && t.remaining <= 20);
+    assert.ok(t.party.every((a) => a.available <= 20));
+    assert.equal(t.remaining, t.start - t.sp + t.restored);
   }
-});
-test('Practice field has its own weak points, action aim, and cell coordinates', () => {
-  const s = setup('Liatris_2');
-  s.plan.turns = 2;
-  s.plan.strict = false;
-  s.plan.frames = [
-    { order: [0], positions: [0], aim: [4], practiceAim: [-1] },
-    { order: [0], positions: [0], aim: [4], practiceAim: [0] },
-  ];
-  s.formation.enabled = s.formation.practice = true;
-  s.formation.practiceCells[40] = 150;
-  const r = run(s);
-  assert.deepEqual(r.turns[0].party[0].area.hits, [37, 38, 39, 40, 41, 42, 43]);
-  assert.deepEqual(r.turns[1].party[0].area.hits, [0, 1, 2, 3]);
-  assert.equal(r.rows.find((x) => x.cell === 40).weakPoint, 150);
-  s.formation.practice = false;
-  const normal = run(s);
-  assert.equal(normal.turns[0].party[0].area.main, 4);
-  assert.equal(normal.cells.length, 8);
-});
-test('All covers the full practice board even when manually targeting an edge', () => {
-  const s = setup('Eleaneer_3');
-  s.formation.enabled = s.formation.practice = true;
-  s.formation.practiceAim[0] = 0;
-  assert.equal(run(s).turns[0].party[0].area.hits.length, 81);
+  assert.equal(turns[1].party[0].cooldowns.Helena_2, 2);
+  assert.equal(turns[1].party[0].s.mode, 'basic');
+  assert.equal(turns[2].party[0].s.mode, 'skill');
 });

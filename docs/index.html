@@ -385,8 +385,7 @@ h3 svg,
 }
 .order,
 .element,
-.grade,
-.move {
+.grade {
   position: absolute;
   display: flex;
   align-items: center;
@@ -466,30 +465,12 @@ small {
   padding: 0 6px;
   border-radius: 5px;
 }
-.move {
-  top: 11px;
-  inset-inline: 20%;
-  margin: auto;
-  width: max-content;
-  background: #0f1123df;
-  border-radius: 8px;
-  opacity: 0;
-  transition: 0.2s;
-}
-.member:hover .move,
-.member:focus-within .move {
-  opacity: 1;
-}
 .mini {
   width: 30px;
   height: 30px;
   color: #b9bfd7;
   border-radius: 7px;
   flex: none;
-}
-.move .mini {
-  width: 26px;
-  height: 26px;
 }
 .empty {
   border: 1px dashed #73788e;
@@ -1232,9 +1213,6 @@ body:has(dialog[open]) {
   .order {
     left: 6px;
   }
-  .move {
-    display: none;
-  }
 }
 @media (max-width: 700px) {
   .wrap {
@@ -1552,19 +1530,11 @@ dialog.searchDialog.tiny[open] {
   background: #572a3c;
 }
 .member .element {
-  left: 44px;
+  left: 10px;
   right: auto;
 }
-.member .move {
-  top: 46px;
-  pointer-events: none;
-}
-.member:hover .move,
-.member:focus-within .move {
-  pointer-events: auto;
-}
 .tabs {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .tabs button {
   font-size: 13px;
@@ -1626,7 +1596,7 @@ dialog.searchDialog.tiny[open] {
   border-color: var(--gold);
   color: var(--gold);
 }
-.unit[draggable='true'] {
+.unit[data-occupied='true'] {
   cursor: grab;
   background: radial-gradient(var(--shade), #191c2e);
   border-color: var(--shade);
@@ -1878,7 +1848,7 @@ dialog.searchDialog.tiny[open] {
 }
 @media (max-width: 900px) {
   .member .element {
-    left: 32px;
+    left: 7px;
   }
   .member .dropMember {
     top: 5px;
@@ -2133,53 +2103,7 @@ html {
     scroll-padding-top: 52px;
   }
 }
-.bossModes {
-  margin-bottom: 12px;
-}
-.bossModes .on {
-  color: var(--gold);
-}
-.mapSettings .select {
-  min-width: 0;
-}
-.mapSettings .link {
-  gap: 5px;
-}
-.boards.practice {
-  grid-template-columns: minmax(0, 0.54fr) minmax(0, 1fr);
-  gap: 16px;
-}
-.practice .mapLabel {
-  gap: 6px;
-  flex-wrap: wrap;
-}
-.practice .board {
-  gap: 3px;
-}
-.practice .boss {
-  border-radius: 5px;
-  line-height: 1.2;
-  aspect-ratio: 1;
-}
-.practice .boss.covered {
-  background: #1b454b;
-  color: #b1efe3;
-}
-.practice .boss.weak {
-  background: #60402c;
-  color: #ffe1a6;
-}
-.practice .boss.mainTarget {
-  border-color: white;
-  box-shadow: inset 0 0 0 1px white;
-}
-.practice .boss small {
-  font-size: clamp(9px, 26cqw, 12px);
-}
-.practice .boss b {
-  font-size: clamp(7px, 25cqw, 12px);
-}
-.practice .boss.longNumber b {
+.boss.longNumber b {
   font-size: clamp(6px, 19cqw, 12px);
 }
 .practice .boss small + svg:not(:last-child),
@@ -2447,6 +2371,202 @@ abbr[data-term]:focus-visible {
     width: 83px;
   }
 }
+
+/* Team setup and combat are separate views. */
+#squad:empty,
+#turnNav:empty,
+.teamSetup #actions [data-a='order'],
+body:not(.teamSetup) .backToBattle {
+  display: none;
+}
+.member,
+.unit {
+  user-select: none;
+  -webkit-user-select: none;
+}
+.member img,
+.unit > * {
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+.profileDefault {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: end;
+  min-height: 43px;
+  font-size: 13px;
+}
+.profileLine {
+  width: 100%;
+  margin-bottom: 9px;
+  padding: 12px;
+  gap: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #121628;
+  text-align: left;
+  justify-content: flex-start;
+}
+.profileLine.selected {
+  background: #332c2c;
+  border-color: #caa565;
+}
+.profileLine .avatar {
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+}
+.profileLine span {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  gap: 4px;
+}
+.profileLine em {
+  margin-left: auto;
+  color: var(--gold);
+  font-size: 12px;
+  font-style: normal;
+}
+.profileLine:hover {
+  border-color: var(--gold);
+}
+.teamSetup .primary.wide {
+  margin-top: 8px;
+}
+.actionPortrait {
+  position: relative;
+  display: block;
+  width: 52px;
+  height: 52px;
+}
+.actionPortrait .avatar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 11px;
+  object-fit: cover;
+}
+.actionPortrait:hover .avatar {
+  border-color: var(--gold);
+}
+.actionPortrait span {
+  position: absolute;
+  left: -4px;
+  bottom: -3px;
+  border-radius: 5px;
+  font-size: 11px;
+  color: var(--gold);
+  background: #141728;
+  border: 1px solid #62617c;
+  padding: 0 4px;
+  min-width: 18px;
+}
+.actionLine {
+  grid-template-columns: 52px minmax(0, 1.05fr) minmax(0, 2.1fr) minmax(0, 0.92fr);
+  gap: 13px;
+}
+.actionLine select {
+  font-size: 13px;
+}
+.actionLine option:disabled {
+  color: #9996ab;
+}
+.actionLine .fallback {
+  color: #ebc18e;
+}
+.actChoice {
+  min-width: 0;
+}
+#turnActions .turnTools {
+  margin: 12px 0 4px;
+  justify-content: space-between;
+}
+.actor small {
+  margin-top: 4px;
+}
+.unit[data-occupied='true'] {
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+.board.placing .unit:not(.moving) {
+  border-style: dashed;
+  border-color: #61c8b9;
+}
+.board.placing .unit.moving {
+  opacity: 0.34;
+}
+.board.placing .unit.landing {
+  border: 2px solid #ffd387;
+  background-color: #534638;
+  box-shadow: 0 0 0 2px #ffc16655;
+}
+.moveToken {
+  position: fixed;
+  z-index: 90;
+  pointer-events: none;
+  transform: translate(-50%, calc(-100% - 10px));
+  display: grid;
+  align-items: center;
+  grid-template-columns: 36px 1fr;
+  gap: 0 8px;
+  padding: 8px 11px;
+  background: #1a2036;
+  border-radius: 12px;
+  border: 1px solid var(--gold);
+  box-shadow: 0 8px 24px #0809189c;
+}
+.moveToken .avatar {
+  width: 36px;
+  height: 36px;
+  grid-row: span 2;
+}
+.moveToken small {
+  font-size: 11px;
+  color: var(--gold);
+}
+.moveToken b {
+  font-size: 13px;
+}
+@media (max-width: 1110px) {
+  .actionLine {
+    grid-template-columns: 43px minmax(0, 0.9fr) minmax(0, 1.8fr) minmax(0, 0.88fr);
+    gap: 10px;
+  }
+  .actionPortrait {
+    width: 43px;
+    height: 43px;
+  }
+  .actionLine select {
+    font-size: 12px;
+  }
+}
+@media (max-width: 690px) {
+  .actionLine {
+    grid-template-columns: 42px minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .actionLine .actChoice {
+    grid-column: 1/-1;
+  }
+  .profileDefault {
+    min-height: 24px;
+  }
+  .teamSetup .levels {
+    gap: 4px;
+  }
+  nav button {
+    gap: 4px;
+  }
+}
+@media (max-width: 410px) {
+  nav button svg {
+    display: none;
+  }
+  .teamSetup h1 {
+    font-size: 18px;
+  }
+}
 </style>
 </head>
 <body>
@@ -2681,26 +2801,15 @@ function resolve(c, s) {
   };
 }
 // Row-major cells. The ally field faces right. X = 0 on the boss is the front column.
+const MAX_SP = 20;
+const MAX_TARGETS = 81; // The manual target count remains independent of the board.
 const PATTERNS = typeof module === 'undefined' ? gameRanges : require('./ranges.json');
-// Full Range is a separate practice board. The ally grid always uses the selected game mode.
-const PRACTICE_WIDTH = 9;
-const PRACTICE_CELLS = PRACTICE_WIDTH ** 2;
-const PRACTICE_CENTER = Math.floor(PRACTICE_CELLS / 2);
-const autoTargets = () => Array(5).fill(-1);
-function bossBoard(f, setup = f) {
-  return f.practice
-    ? { width: PRACTICE_WIDTH, height: PRACTICE_WIDTH, cells: f.practiceCells, aim: setup.practiceAim }
-    : { width: f.guild ? 5 : 4, height: f.guild ? 5 : 3, cells: f.cells, aim: setup.aim };
-}
 function newFormation(guild = false) {
   return {
     enabled: false,
     guild,
     positions: guild ? [7, 12, 11, 13, 17] : [1, 5, 4, 6, 9],
-    aim: autoTargets(),
-    practice: false,
-    practiceAim: autoTargets(),
-    practiceCells: Array(PRACTICE_CELLS).fill(0),
+    aim: [-1, -1, -1, -1, -1],
     cells: guild
       ? [100, -1, -1, -1, 0, -1, 0, 0, 0, -1, 0, 0, 100, 100, -1, -1, 0, 0, 0, -1, 100, -1, -1, -1, 0]
       : [-1, -1, 100, 0, 0, 200, 100, 0, -1, -1, 100, 0],
@@ -2712,7 +2821,6 @@ function newPlan() {
     stride: 2,
     regen: 6,
     basic: 1,
-    strict: true,
     frames: [],
     moves: Array.from({ length: 5 }, () => []),
   };
@@ -2724,7 +2832,6 @@ function frameFor(state, turn) {
       order: state.team.map((_, i) => i),
       positions: state.formation?.positions,
       aim: state.formation?.aim,
-      practiceAim: state.formation?.practiceAim,
     }
   );
 }
@@ -2732,7 +2839,6 @@ function cellName(index, width) {
   return String.fromCharCode(65 + (index % width)) + (1 + Math.floor(index / width));
 }
 function shapeCells(code, anchor, width, height) {
-  if (code === 'all') return Array.from({ length: width * height }, (_, i) => i);
   return PATTERNS[code].flatMap(([dx, dy]) => {
     const x = (anchor % width) + dx,
       y = Math.floor(anchor / width) + dy;
@@ -2742,7 +2848,7 @@ function shapeCells(code, anchor, width, height) {
 function targetsFor(state) {
   const f = state.formation;
   return f?.enabled
-    ? bossBoard(f).cells.flatMap((v, i) => (v >= 0 ? [i] : []))
+    ? f.cells.flatMap((v, i) => (v >= 0 ? [i] : []))
     : Array.from({ length: state.enemy.targets }, (_, i) => i);
 }
 function rangeCode(c, s) {
@@ -2768,24 +2874,13 @@ function targeting(state, a, cells, forced = -1) {
   const allies = shapeCells(code, pos, w, h);
   const isOffensive = effects.some((e) => e.to === 'enemy' || e.key === 'counter');
   if (!isOffensive) return { hits: [], main: -1, allies };
-  const board = bossBoard(f);
   const lane = Math.floor(pos / w);
   const diff = (u) => Math.abs(lane - Math.floor(u / w));
-  let main = cells.includes(board.aim[i]) ? board.aim[i] : forced;
-  if (!cells.includes(main)) {
-    if (f.practice) {
-      // If the centre was erased, aim at the closest remaining part.
-      const mid = Math.floor(PRACTICE_WIDTH / 2);
-      const distance = (k) =>
-        Math.abs((k % PRACTICE_WIDTH) - mid) + Math.abs(Math.floor(k / PRACTICE_WIDTH) - mid);
-      main = cells.reduce((best, k) => (distance(k) < distance(best) ? k : best));
-    } else {
-      const nearest = cells.slice().sort((x, y) => diff(x) - diff(y) || x - y)[0];
-      const row = cells.filter((x) => Math.floor(x / w) === Math.floor(nearest / w));
-      main = row[c.target === 'skip' && row.length > 1 ? 1 : 0];
-    }
-  }
-  const area = shapeCells(code, main, board.width, board.height);
+  const nearest = cells.slice().sort((x, y) => diff(x) - diff(y) || x - y)[0];
+  const row = cells.filter((x) => Math.floor(x / w) === Math.floor(nearest / w));
+  const auto = row[c.target === 'skip' && row.length > 1 ? 1 : 0];
+  const main = cells.includes(f.aim[i]) ? f.aim[i] : cells.includes(forced) ? forced : auto;
+  const area = shapeCells(code, main, w, h);
   const hits = cells.filter((k) => area.includes(k));
   return { hits, main, allies };
 }
@@ -2805,9 +2900,14 @@ function plannedSlot(state, data, i, turn) {
   const id = state.plan?.moves[i]?.[turn];
   if (!id || id === 'auto') return base;
   if (id === 'basic' || id === 'off') return { ...base, mode: id, extraSP: 0 };
-  if (id === base.id) return { ...base, mode: 'skill' };
   const c = data[id];
   if (!c || c.hero !== data[base.id].hero) return base;
+  return costumeSlot(state, data, i, id);
+}
+function costumeSlot(state, data, i, id) {
+  const base = state.team[i];
+  if (id === base.id) return { ...base, mode: 'skill' };
+  const c = data[id];
   const profile = state.profiles[id];
   return profile
     ? { ...profile, mode: 'skill' }
@@ -2836,7 +2936,7 @@ function runBattle(state, data) {
     plan,
     time: 0,
     round: 0,
-    sp: mods.sp,
+    sp: clamp(mods.sp, 0, MAX_SP),
     ready: new Map(),
     resources: [],
     fields: new Map(),
@@ -2858,7 +2958,7 @@ function runBattle(state, data) {
   for (let turn = 0; turn < plan.turns; turn++) {
     session.round = turn;
     session.time = turn * plan.stride;
-    if (turn) session.sp += plan.regen;
+    if (turn) session.sp = clamp(session.sp + plan.regen, 0, MAX_SP);
     const r = runTurn(state, data, session);
     session.sp = r.remaining;
     summary.turns.push(r);
@@ -2893,16 +2993,9 @@ function runTurn(state, data, session) {
   const { round, time, plan, cells, ready } = session;
   const party = state.team.map((_, i) => actor(plannedSlot(state, data, i, round), i, data));
   const frame = frameFor(state, round);
-  state = {
-    ...state,
-    formation: {
-      ...state.formation,
-      positions: frame.positions,
-      aim: frame.aim,
-      practiceAim: frame.practiceAim ?? state.formation?.practiceAim,
-    },
-  };
-  const order = frame.order.map((i) => party[i]).filter((a) => a && a.s.mode !== 'off');
+  state = { ...state, formation: { ...state.formation, positions: frame.positions, aim: frame.aim } };
+  const participants = frame.order.map((i) => party[i]).filter(Boolean);
+  const order = participants.filter((a) => a.s.mode !== 'off');
   const result = {
     ...blankTotals(),
     round,
@@ -2930,7 +3023,18 @@ function runTurn(state, data, session) {
   let focusCell = session.focusUntil > time ? session.focus : -1;
   session.resources = session.resources.filter((r) => r.until > time);
   // SP & cooldown checks use the effective range and the actual action chosen for this turn.
-  for (const a of order) {
+  // Capture legal choices at this exact point, including earlier cooldown reductions.
+  for (const a of participants) {
+    a.cooldowns = Object.fromEntries(
+      [...ready]
+        .filter(([id, at]) => data[id].hero === a.c.hero && at > time)
+        .map(([id, at]) => [id, at - time]),
+    );
+    a.available = result.remaining;
+    if (a.s.mode === 'off') {
+      a.cost = a.gain = 0;
+      continue;
+    }
     a.requested = a.s.id;
     a.castPositions = frame.positions;
     a.area = targeting(state, a, cells, focusCell);
@@ -2938,20 +3042,17 @@ function runTurn(state, data, session) {
     const offset = sum(costModifiers, (r) => r.delta);
     const skillCost = a.s.mode === 'skill' ? Math.max(0, a.sp + offset) + a.s.extraSP : 0;
     const cost = skillCost + sum(a.resource, (r) => (r.kind === 'use' ? r.n : 0));
-    const wait = Math.max(0, (ready.get(a.c.id) || 0) - time);
+    const wait = a.cooldowns[a.c.id] || 0;
     a.reason = '';
-    a.available = result.remaining;
-    if (multi && a.s.mode === 'skill' && (wait || result.remaining < cost)) {
-      a.reason = wait ? 'Cooldown · ' + wait : 'SP · ' + result.remaining + ' / ' + cost;
-      if (plan.strict) {
-        const basic = { ...a.s, mode: 'basic', extraSP: 0 };
-        Object.assign(a, { s: basic }, resolve(a.c, basic));
-        a.area = targeting(state, a, cells, focusCell);
-      }
+    if (a.s.mode === 'skill' && (wait || result.remaining < cost)) {
+      a.reason = wait ? 'Cooldown · ' + wait + ' Turns' : 'SP · ' + result.remaining + ' / ' + cost;
+      const basic = { ...a.s, mode: 'basic', extraSP: 0 };
+      Object.assign(a, { s: basic }, resolve(a.c, basic));
+      a.area = targeting(state, a, cells, focusCell);
     }
     const skill = a.s.mode === 'skill';
     a.cost = skill ? cost : 0;
-    a.gain = multi && !skill ? plan.basic : 0;
+    a.gain = skill ? 0 : plan.basic;
     const targets = a.area.hits.length,
       hits = sum(a.effects, (e) => (e.key === 'hit' ? e.hits : 0));
     let reduction = 0;
@@ -2988,18 +3089,22 @@ function runTurn(state, data, session) {
     result.sp += a.cost;
     result.remaining -= a.cost;
     result.shortfall = Math.max(result.shortfall, -result.remaining);
+    a.gain = clamp(a.gain, 0, MAX_SP - result.remaining);
     result.remaining += a.gain;
     result.restored += a.gain;
   }
-  const deferred = sum(session.resources, (r) => (r.kind === 'end' ? r.n : 0));
+  const deferred = clamp(
+    sum(session.resources, (r) => (r.kind === 'end' ? r.n : 0)),
+    0,
+    MAX_SP - result.remaining,
+  );
   result.restored += deferred;
   result.remaining += deferred;
   // Every boss part has its own debuffs, chain and DoT clock.
-  const boss = state.formation?.enabled ? bossBoard(state.formation) : null;
   for (let target = 0; target < cells.length; target++) {
     const cell = cells[target],
       prev = session.fields.get(cell);
-    const weakPoint = boss ? boss.cells[cell] : b.weak;
+    const weakPoint = state.formation?.enabled ? state.formation.cells[cell] : b.weak;
     let main = false,
       now = time;
     let manualVuln = prev?.manualVuln ?? true,
@@ -3433,15 +3538,12 @@ function runTurn(state, data, session) {
 if (typeof module !== 'undefined')
   module.exports = {
     runBattle,
+    MAX_SP,
+    costumeSlot,
     newSlot,
     defaults,
     resolve,
     targetsFor,
-    bossBoard,
-    shapeCells,
-    PRACTICE_WIDTH,
-    PRACTICE_CELLS,
-    PRACTICE_CENTER,
     targeting,
     newFormation,
     newPlan,
@@ -3663,10 +3765,6 @@ const glossary = {
   DPS: ['Атакующий персонаж', 'Костюм наносит урон, в том числе периодический или ответный.'],
   Defense: ['Защита', 'Костюмы с барьером, щитом, провокацией, уклонением или самолечением.'],
   Revive: ['Воскрешение', 'Возвращает выбывшего союзника. Используется для поиска костюмов.'],
-  'Full Range': [
-    'Полный охват',
-    'На тренировочном поле 9 × 9 основной целью по умолчанию служит центральная клетка. Счётчик показывает число задетых частей и полную площадь навыка.',
-  ],
   'Fiend Hunt': [
     'Охота на чудовище',
     'Режим боя с боссом из нескольких частей. Для него предусмотрен шаблон поля 4 × 3.',
@@ -3685,13 +3783,13 @@ const glossary = {
   ],
   SP: [
     'Очки навыков',
-    'Общий ресурс отряда. Стоимость списывается в порядке действий. Возврат может позволить следующему герою применить навык.',
-    'Остаток = SP в начале − расход + возврат',
+    'Общий ресурс отряда. Лимит 20 SP. Стоимость списывается в порядке действий. Возврат может позволить следующему герою применить навык.',
+    'После действия = min(20, SP до действия − расход + возврат)',
   ],
   'SP Recovery': [
     'Восстановление очков навыков',
     'Прибавляется перед каждым новым ходом отряда, начиная со второго.',
-    'Начало хода = остаток прошлого хода + SP Recovery',
+    'Начало хода = min(20, остаток прошлого хода + SP Recovery)',
   ],
   'Start SP': ['Начальные очки навыков', 'Запас очков, доступный отряду до первого действия.'],
   Cooldown: [
@@ -4029,30 +4127,24 @@ let selectedTurn = 0,
 function frame(t = selectedTurn) {
   return (st.plan.frames[t] ??= structuredClone(frameFor(st, t)));
 }
+// Opening a profile must never change a turn's selected action.
+let profileId = null;
 function selectedProfile(i = st.pick) {
   const base = st.team[i];
   if (!base) return null;
-  const planned = plannedSlot(st, db, i, selectedTurn);
-  if (planned.id === base.id) return base;
-  return (st.profiles[planned.id] ??= planned);
+  if (tab !== 'hero' || !profileId || profileId === base.id || db[profileId]?.hero !== db[base.id].hero)
+    return base;
+  return (st.profiles[profileId] ??= costumeSlot(st, db, i, profileId));
 }
 function editActor() {
-  const a = actor(plannedSlot(st, db, st.pick, selectedTurn), st.pick, db);
-  if (!a) return null;
-  const actual = battle.turns[selectedTurn].party[st.pick];
-  a.warnings = actual.warnings.slice();
-  if (actual.reason)
-    a.warnings.push(actual.reason + (st.plan.strict ? ' → Basic Attack' : ' · ограничение отключено'));
-  return a;
+  const s = selectedProfile();
+  return s ? actor({ ...s, mode: 'skill' }, st.pick, db) : null;
 }
 function resetSlot(i) {
   st.plan.moves[i] = [];
-  for (const entry of [st.formation, ...st.plan.frames])
-    if (entry) {
-      entry.aim[i] = -1;
-      entry.practiceAim[i] = -1;
-    }
+  for (const entry of [st.formation, ...st.plan.frames]) if (entry) entry.aim[i] = -1;
 }
+// Old saves retain the original game board underneath the retired practice field.
 // Only the result list scrolls. A phone keyboard can shrink the visible viewport
 // without changing the layout viewport used by <dialog>.
 function fitSearch() {
@@ -4079,26 +4171,12 @@ function validateStrategy(state, data, assert) {
   const f = state.formation,
     p = state.plan;
   const between = (v, max, min = 0) => Number.isInteger(v) && v >= min && v <= max;
+  delete f.practice;
+  delete f.practiceCells;
+  delete f.practiceAim;
+  delete p.strict;
+  state.mods.sp = clamp(state.mods.sp, 0, MAX_SP);
   const size = f.guild ? 25 : 12;
-  f.practice ??= false;
-  f.practiceCells ??= Array(PRACTICE_CELLS).fill(0);
-  assert(
-    typeof f.practice === 'boolean' &&
-      Array.isArray(f.practiceCells) &&
-      f.practiceCells.length === PRACTICE_CELLS,
-  );
-  assert(f.practiceCells.every((v) => between(v, 10000, -1)) && f.practiceCells.some((v) => v >= 0));
-  const checkPracticeAim = (entry) => {
-    entry.practiceAim ??= autoTargets();
-    assert(
-      Array.isArray(entry.practiceAim) &&
-        entry.practiceAim.length === 5 &&
-        entry.practiceAim.every(
-          (k) => k === -1 || (between(k, PRACTICE_CELLS - 1) && f.practiceCells[k] >= 0),
-        ),
-    );
-  };
-  checkPracticeAim(f);
   assert(typeof f.enabled === 'boolean' && typeof f.guild === 'boolean');
   for (const key of ['positions', 'aim', 'cells'])
     assert(Array.isArray(f[key]) && f[key].length === (key === 'cells' ? size : 5));
@@ -4106,17 +4184,13 @@ function validateStrategy(state, data, assert) {
   assert(f.cells.every((v) => between(v, 10000, -1)) && f.cells.some((v) => v >= 0));
   assert(f.aim.every((v) => v === -1 || (between(v, size - 1) && f.cells[v] >= 0)));
   assert(
-    between(p.turns, 10, 1) &&
-      [1, 2].includes(p.stride) &&
-      between(p.regen, 999) &&
-      between(p.basic, 99) &&
-      typeof p.strict === 'boolean',
+    between(p.turns, 10, 1) && [1, 2].includes(p.stride) && between(p.regen, 999) && between(p.basic, 99),
   );
   p.frames ??= [];
   assert(Array.isArray(p.frames) && p.frames.length <= 10);
   for (const entry of p.frames) {
     if (entry == null) continue;
-    checkPracticeAim(entry);
+    delete entry.practiceAim;
     for (const k of ['order', 'positions', 'aim']) assert(Array.isArray(entry[k]) && entry[k].length === 5);
     assert(new Set(entry.order).size === 5 && entry.order.every((i) => between(i, 4)));
     assert(new Set(entry.positions).size === 5 && entry.positions.every((i) => between(i, size - 1)));
@@ -4173,18 +4247,44 @@ function turnStrip() {
 }
 function timeline() {
   const p = st.plan;
-  return (
-    head('clock', 'Число ходов', btn('clearPlan', icon('reset', 14) + 'Сбросить действия', 'link')) +
-    group('turns', Object.fromEntries(range(10).map((i) => [i + 1, i + 1])), p.turns) +
-    `<div class="grid turnSetup">
-      ${field('mods.sp', 'Start SP', st.mods.sp, 0, 999, '')}
+  return `<div id="turnActions">${turnActions()}</div>
+    ${fold(
+      'SP и длительность хода',
+      `<div class="grid turnSetup">
+      ${field('mods.sp', 'Start SP', st.mods.sp, 0, MAX_SP, '')}
       ${field('plan.regen', 'SP Recovery', p.regen, 0, 999, '')}
       ${field('plan.basic', 'SP / Basic Attack', p.basic, 0, 99, '')}
-    </div><div class="stepOptions">${select('plan.stride', { 2: 'Шаг 2 · отряд и босс', 1: 'Шаг 1 · только отряд' }, p.stride, 'Игровые Turns между ходами')}
-      ${tick('plan.strict', 'Basic Attack при Cooldown или нехватке SP', p.strict)}</div>
-      <p class="note">${p.turns === 1 ? 'Для одного хода сохраняется расчёт всех действий без ограничения по SP. Выберите от 2 до 10 ходов для проверки Cooldown и SP.' : 'Для каждого хода задайте порядок, позиции и Costume. Auto повторяет исходное действие персонажа.'}</p>
-      <div id="turnActions">${turnActions()}</div>`
-  );
+    </div><div class="stepOptions">${select('plan.stride', { 2: 'Шаг 2 · отряд и босс', 1: 'Шаг 1 · только отряд' }, p.stride, 'Игровые Turns между ходами')}</div>
+    <p class="note">Максимум 20 SP. При нехватке SP или активном Cooldown срабатывает Basic Attack.</p>`,
+      'spRules',
+    )}
+    <div class="row end">${btn('clearPlan', icon('reset', 14) + 'Сбросить действия', 'link')}</div>`;
+}
+function actionControl(i, a) {
+  const base = st.team[i],
+    c = db[base.id],
+    requested = st.plan.moves[i][selectedTurn] || 'auto';
+  const chosen = a.reason ? 'basic' : requested;
+  function choice(key, label, id) {
+    const wait = id && a.cooldowns[id];
+    const text = wait ? label + ' · Cooldown ' + wait + ' T' : label;
+    return `<option value="${esc(key)}" ${wait ? 'disabled' : ''} ${chosen === key ? 'selected' : ''}>${esc(text)}</option>`;
+  }
+  const opts = [
+    choice(
+      'auto',
+      'Auto · ' + (base.mode === 'skill' ? c.name : base.mode === 'basic' ? 'Basic Attack' : 'Пропуск'),
+      base.mode === 'skill' ? base.id : null,
+    ),
+    choice('basic', 'Basic Attack'),
+    choice('off', 'Пропустить'),
+  ];
+  for (const other of Object.values(db))
+    if (other.hero === c.hero) {
+      const profile = costumeSlot(st, db, i, other.id);
+      opts.push(choice(other.id, other.name + ' +' + profile.lvl, other.id));
+    }
+  return `<div class="select"><select data-key="play.${i}" aria-label="Ход ${selectedTurn + 1} · ${esc(c.hero)}">${opts.join('')}</select>${icon('down', 15)}</div>`;
 }
 function turnActions() {
   const p = st.plan,
@@ -4194,34 +4294,20 @@ function turnActions() {
     .map((i) => {
       const a = t.party[i];
       if (!a) return '';
-      const base = st.team[i],
-        c = db[base.id],
-        opts = {
-          auto:
-            'Auto · ' + (base.mode === 'skill' ? c.name : base.mode === 'basic' ? 'Basic Attack' : 'Пропуск'),
-          basic: 'Basic Attack',
-          off: 'Пропустить',
-        };
-      for (const entry of Object.values(db))
-        if (entry.hero === c.hero) {
-          const lvl = entry.id === base.id ? base.lvl : (st.profiles[entry.id]?.lvl ?? 5);
-          opts[entry.id] = entry.name + ' +' + lvl;
-        }
-      const what = p.strict ? 'Basic Attack' : 'Без замены';
-      return `<div class="actionLine ${a.c.element}">
-      ${portrait(a.c)}
+      return `<div class="actionLine ${a.c.element}" data-actor="${i}">
+      ${btn('settings:' + i, portrait(a.c) + '<span>' + (t.order.indexOf(i) + 1) + '</span>', 'actionPortrait', 'Настроить ' + a.c.hero)}
       <div class="actor"><b>${esc(a.c.hero)}</b><small>${a.cost ? '−' + a.cost : '0'} SP${a.gain ? ' · +' + a.gain : ''}</small></div>
-      <div class="actChoice">${select('play.' + i, opts, p.moves[i][selectedTurn] || 'auto', 'Ход ' + (selectedTurn + 1) + ' · ' + esc(c.hero))}
-        ${a.reason ? '<small class="fallback">' + esc(a.reason) + ' → ' + esc(what) + '</small>' : ''}</div>
+      <div class="actChoice">${actionControl(i, a)}
+        ${a.reason ? '<small class="fallback">' + esc(a.c.name) + ' · ' + esc(a.reason) + ' → Basic Attack</small>' : ''}</div>
       <strong>${num(a.avg)}</strong></div>`;
     })
     .join('');
-  return `${turnStrip()}<div class="section"><h3>Ход ${selectedTurn + 1} <small>Turn ${t.time + 1}</small></h3>${btn('turnLog:' + selectedTurn, 'Разбор ' + icon('right', 14), 'link')}</div>
+  return `<div class="section"><h3>Ход ${selectedTurn + 1} <small>Turn ${t.time + 1}</small></h3>${btn('turnLog:' + selectedTurn, 'Разбор ' + icon('right', 14), 'link')}</div>
     <div class="turnNumbers"><div><small>DMG за ход</small><b>${num(t.avg)}</b></div><div><small>Суммарный DMG</small><b>${num(accumulated)}</b></div><div><small>SP до / после</small><b class="${t.shortfall ? 'gold' : ''}">${t.start} → ${t.remaining}</b></div></div>
     <div class="turnTools">${btn('order', icon('swap', 16) + 'Порядок', 'link')}${btn('tab:board', icon('layers', 16) + 'Расстановка', 'link')}</div>
     ${items || '<p class="note">Добавьте персонажей в отряд.</p>'}
-    <p class="note">Новый Costume получает +5 и параметры исходной карточки. Уровень и характеристики меняются во вкладке «Персонаж» для всех ходов с этим Costume.</p>
-    ${selectedTurn ? btn('copyTurn', icon('layers', 16) + 'Скопировать предыдущий ход', 'outline wide') : ''}`;
+    <p class="note">Auto использует основной Costume. Нажмите на портрет, чтобы настроить героя. Лимит отряда — 20 SP.</p>
+    ${st.team.some((s) => !s) ? btn('add:' + st.team.indexOf(null), icon('plus', 15) + 'Добавить персонажа', 'outline wide') : ''}`;
 }
 function turnReport() {
   const turns = battle.turns;
@@ -4240,8 +4326,7 @@ function turnReport() {
 function boardEditor() {
   const f = { ...st.formation, ...frame() },
     w = f.guild ? 5 : 4,
-    board = bossBoard(f),
-    cell = (k) => cellName(k, board.width);
+    cell = (k) => cellName(k, w);
   const t = battle.turns[selectedTurn],
     a = t.party[st.pick],
     area = f.enabled ? a?.area : null;
@@ -4256,11 +4341,11 @@ function boardEditor() {
         f.enabled &&
         a?.effects.some((e) => e.to === 'team' && (!e.area || area?.allies.includes(k))) &&
         (!s || !a.s.exclude.includes(c.hero));
-      return `<button type="button" class="tile unit ${c?.element || ''}${classFor(s && i === st.pick, 'selected')}${classFor(covered, 'covered')}" data-a="unit:${k}" data-cell="${k}" draggable="${!!s}" aria-label="${cellName(k, w)} · ${s ? esc(c.hero) : 'Переместить сюда'}">
-      ${s ? portrait(c) + '<span>' + (f.order.indexOf(i) + 1) + '</span>' : cellName(k, w)}</button>`;
+      return `<button type="button" class="tile unit ${c?.element || ''}${classFor(s && i === st.pick, 'selected')}${classFor(covered, 'covered')}" data-a="unit:${k}" data-cell="${k}" draggable="false" data-occupied="${!!s}" aria-label="${cell(k)} · ${s ? esc(c.hero) : 'Переместить сюда'}">
+      ${s ? portrait(c) + '<span>' + (f.order.indexOf(i) + 1) + '</span>' : cell(k)}</button>`;
     })
     .join('');
-  const boss = board.cells
+  const boss = f.cells
     .map((v, k) => {
       const main = area?.main === k;
       const cls =
@@ -4283,10 +4368,7 @@ function boardEditor() {
       );
     })
     .join('');
-  const active = board.cells.filter((v) => v >= 0).length;
-  const code = a && rangeCode(a.c, a.s);
-  const attack = a?.effects.some((e) => e.to === 'enemy' || e.key === 'counter');
-  const possible = attack ? PATTERNS[code].length : 0;
+  const active = f.cells.filter((v) => v >= 0).length;
   const friendly = a?.effects.some((e) => e.to === 'team');
   const units = friendly
     ? st.team
@@ -4299,17 +4381,13 @@ function boardEditor() {
         .map((s) => db[s.id].hero)
     : [];
   return `${head('target', 'Расстановка' + (st.plan.turns > 1 ? ' · ' + (selectedTurn + 1) : ''), tick('formation.enabled', 'Считать по клеткам', f.enabled))}
-    <div class="bossModes">
-      ${group('arena', { normal: f.guild ? 'Guild Raid · 5 × 5' : 'Fiend Hunt · 4 × 3', practice: 'Full Range · 9 × 9' }, f.practice ? 'practice' : 'normal')}
-    </div>
-    <div class="mapSettings">${select('pattern', { '': 'Шаблон босса', ...(!f.practice ? { standard: 'Fiend Hunt · 4 × 3', guild: 'Guild Raid · 5 × 5' } : {}), full: 'Все клетки', single: 'Одна клетка' }, '', 'Шаблон поля')}
-    ${attack && a.s.mode === 'skill' ? btn('fitSkill', icon('target', 15) + 'Под Skill', 'link', 'Оставить на поле 9 × 9 только клетки выбранного Skill') : ''}
-    ${btn('boardReset', icon('reset', 15) + 'Сбросить', 'link', 'Вернуть шаблон босса')}</div>
-    <p class="note">${f.practice ? 'На поле 9 × 9 Auto целится в центр. «Под Skill» оставит только клетки выбранного Range на всех ходах. Обычное поле хранится отдельно.' : 'Выберите героя и нажмите на пустую клетку или перетащите его. Full Range открывает отдельное поле на 81 клетку. «Под Skill» заполняет на нём только Range героя.'}</p>
+    <div class="mapSettings">${select('pattern', { '': 'Выбрать шаблон', standard: 'Fiend Hunt · 4 × 3', guild: 'Guild Raid · 5 × 5', full: 'Все клетки', single: 'Одна клетка' }, '', 'Шаблон поля')}
+    ${btn('boardReset', icon('reset', 15) + 'Вернуть шаблон', 'link')}</div>
+    <p class="note">Выберите героя и нажмите на пустую клетку. Чтобы поменять героев местами, перетащите одного на другого. Клетки босса общие для всех ходов. Main Target можно менять каждый ход.</p>
     ${st.plan.turns > 1 ? turnStrip() : ''}
-    <div class="boards ${f.practice ? 'practice' : f.guild ? 'guild' : ''}" style="--width:${w}">
+    <div class="boards ${f.guild ? 'guild' : ''}" style="--width:${w}">
       <div><div class="mapLabel">Отряд <small>→</small></div><div class="board">${friends}</div></div>
-      <div><div class="mapLabel">Босс <small>${active} Parts</small>${possible && f.enabled ? '<small class="coverage ' + (area?.hits.length === possible ? 'mint' : 'gold') + '">Range ' + (area?.hits.length || 0) + ' / ' + possible + '</small>' : ''}</div><div class="board" style="--width:${board.width}">${boss}</div></div>
+      <div><div class="mapLabel">Босс <small>${active} Parts</small></div><div class="board">${boss}</div></div>
     </div>
     <div class="mapLegend"><span class="mint">◇ Range</span><span class="gold">◆ Weak Point</span><span>${icon('target', 14)} Main Target</span></div>
     <div class="brushes">${group('brush', { weak: 'Weak Point', normal: 'Normal', empty: 'Убрать', aim: 'Main Target' }, paint)}</div>
@@ -4318,15 +4396,12 @@ function boardEditor() {
     ${
       a
         ? `<div class="skill mapReadout"><div class="section"><b>${esc(a.c.hero)} · ${a.s.mode === 'skill' ? esc(a.c.name) : a.s.mode === 'basic' ? 'Basic Attack' : 'Пропуск'}</b>
-      ${btn('autoAim', board.aim[st.pick] >= 0 ? 'Auto Target ' + icon('reset', 13) : f.practice ? 'Auto · Центр' : a.c.target === 'skip' ? 'Auto · Skip' : 'Auto · Front', 'link')}</div>
-      <div class="note">${a.reason ? '<span class="fallback">' + esc(a.reason) + (st.plan.strict ? ' → Basic Attack' : ' · без замены') + '</span>' : ''}${
+      ${btn('autoAim', f.aim[st.pick] >= 0 ? 'Auto Target ' + icon('reset', 13) : a.c.target === 'skip' ? 'Auto · Skip' : 'Auto · Front', 'link')}</div>
+      <div class="note">${a.reason ? '<span class="fallback">' + esc(a.reason) + ' → Basic Attack' + '</span>' : ''}${
         !f.enabled
           ? 'Сейчас используются простые цели. Включите расчёт по клеткам или измените поле.'
           : [
-              area?.hits.length
-                ? 'Range · ' +
-                  (area.hits.length > 20 ? area.hits.length + ' Parts' : area.hits.map(cell).join(', '))
-                : '',
+              area?.hits.length ? 'Range · ' + area.hits.map(cell).join(', ') : '',
               friendly ? 'Buff · ' + esc(units.join(', ') || '—') : '',
               'DMG · ' + num(a.avg),
             ]
@@ -4335,7 +4410,7 @@ function boardEditor() {
       }</div></div>`
         : ''
     }
-    ${f.enabled ? fold('DMG по частям босса', t.cells.map((k, i) => `<div class="partLine"><b>${cell(k)}</b><span>${board.cells[k] ? '+' + board.cells[k] + '%' : 'Normal'}</span><small>Chain ${t.chains[i]}</small><b>${num(sum(t.rows, (x) => (x.cell === k ? x.avg : 0)))}</b></div>`).join(''), 'parts') : ''}`;
+    ${f.enabled ? fold('DMG по частям босса', t.cells.map((k, i) => `<div class="partLine"><b>${cell(k)}</b><span>${f.cells[k] ? '+' + f.cells[k] + '%' : 'Normal'}</span><small>Chain ${t.chains[i]}</small><b>${num(sum(t.rows, (x) => (x.cell === k ? x.avg : 0)))}</b></div>`).join(''), 'parts') : ''}`;
 }
 function placeUnit(i, k) {
   const f = frame();
@@ -4345,28 +4420,7 @@ function placeUnit(i, k) {
   st.pick = i;
   st.formation.enabled = true;
 }
-function applyPracticePattern(value) {
-  const f = st.formation;
-  f.enabled = f.practice = true;
-  const cells = f.practiceCells;
-  if (value === 'fit') {
-    const a = battle.turns[selectedTurn].party[st.pick];
-    const included = new Set(
-      shapeCells(rangeCode(a.c, a.s), PRACTICE_CENTER, PRACTICE_WIDTH, PRACTICE_WIDTH),
-    );
-    for (let i = 0; i < cells.length; i++) cells[i] = included.has(i) ? Math.max(0, cells[i]) : -1;
-    frame().practiceAim[st.pick] = PRACTICE_CENTER;
-  } else {
-    cells.fill(value === 'single' ? -1 : 0);
-    cells[PRACTICE_CENTER] = 0;
-  }
-  for (const entry of [f, ...st.plan.frames])
-    if (entry)
-      entry.practiceAim = entry.practiceAim.map((i) => (value !== 'reset' && cells[i] >= 0 ? i : -1));
-}
 function setPattern(value) {
-  if (!value) return;
-  if (st.formation.practice) return applyPracticePattern(value);
   const f = st.formation;
   const guild = value === 'guild' || (value !== 'standard' && f.guild);
   const preset = newFormation(guild);
@@ -4402,13 +4456,6 @@ function handleStrategy(cmd, arg) {
     p = st.plan,
     f = st.formation;
   switch (cmd) {
-    case 'arena':
-      f.practice = arg === 'practice';
-      f.enabled = true;
-      break;
-    case 'fitSkill':
-      applyPracticePattern('fit');
-      break;
     case 'turns':
       setTurns(i);
       break;
@@ -4442,16 +4489,17 @@ function handleStrategy(cmd, arg) {
       break;
     }
     case 'boardReset':
-      setPattern(f.practice ? 'reset' : f.guild ? 'guild' : 'standard');
+      setPattern(f.guild ? 'guild' : 'standard');
       break;
     case 'autoAim':
-      bossBoard(f, frame()).aim[st.pick] = -1;
+      frame().aim[st.pick] = -1;
       break;
     case 'brush':
       paint = arg;
       break;
     case 'zone': {
-      const { aim, cells } = bossBoard(f, frame());
+      const { aim } = frame(),
+        { cells } = f;
       if (paint === 'aim') {
         if (!current() || cells[i] < 0) {
           message('Выберите героя и доступную часть босса');
@@ -4467,7 +4515,7 @@ function handleStrategy(cmd, arg) {
         if (cells[i] === -1)
           for (const e of [f, ...p.frames])
             if (e) {
-              const targets = bossBoard(f, e).aim;
+              const targets = e.aim;
               targets.forEach((v, k) => {
                 if (v === i) targets[k] = -1;
               });
@@ -4493,36 +4541,86 @@ function strategyUpdate(group, key, value) {
   else if (group === 'pattern') setPattern(value);
   else if (group === 'formation') st.formation.enabled = value;
   else if (group === 'play') {
-    st.plan.moves[+key][selectedTurn] = value;
-    selectedProfile(+key);
-  } else if (group === 'plan' && ['strict', 'stride'].includes(key))
-    st.plan[key] = key === 'stride' ? Number(value) : value;
+    const i = Number(key),
+      base = st.team[i],
+      id = value === 'auto' ? base.id : value;
+    const wait = battle.turns[selectedTurn].party[i].cooldowns[id];
+    if (wait && !(value === 'auto' && base.mode !== 'skill')) {
+      message('Cooldown · ' + wait + ' Turns');
+    } else {
+      st.plan.moves[i][selectedTurn] = value;
+      if (db[value] && value !== base.id) st.profiles[value] ??= costumeSlot(st, db, i, value);
+    }
+  } else if (group === 'plan' && key === 'stride') st.plan.stride = Number(value);
   else return false;
   render();
   return true;
 }
-document.addEventListener('dragstart', (e) => {
-  const k = e.target.closest('.unit')?.dataset.cell;
-  if (k == null) return;
-  const i = frame().positions.indexOf(+k);
-  if (st.team[i]) {
-    allyDrag = i;
-    e.dataTransfer.setData('text/plain', String(i));
-  }
-});
-document.addEventListener('dragover', (e) => {
-  if (allyDrag != null && e.target.closest('.unit')) e.preventDefault();
-});
-document.addEventListener('drop', (e) => {
-  const k = e.target.closest('.unit')?.dataset.cell;
-  if (allyDrag != null && k != null) {
-    e.preventDefault();
-    placeUnit(allyDrag, +k);
-    render();
-  }
+
+// Move the board piece as a whole, with identical behaviour for touch, pen and mouse.
+function cancelUnitMove() {
+  const m = allyDrag;
+  if (!m) return;
   allyDrag = null;
+  m.tile.classList.remove('moving');
+  m.board.classList.remove('placing');
+  m.target?.classList.remove('landing');
+  m.token?.remove();
+  if (m.tile.hasPointerCapture(m.pointer)) m.tile.releasePointerCapture(m.pointer);
+}
+document.addEventListener('pointerdown', (e) => {
+  const tile = e.target.closest('.unit[data-occupied="true"]');
+  if (!tile || !e.isPrimary || e.button !== 0 || allyDrag) return;
+  const slot = frame().positions.indexOf(Number(tile.dataset.cell));
+  if (!st.team[slot]) return;
+  allyDrag = { tile, slot, board: tile.closest('.board'), x: e.clientX, y: e.clientY, pointer: e.pointerId };
+  tile.setPointerCapture(e.pointerId);
 });
-document.addEventListener('dragend', () => (allyDrag = null));
+document.addEventListener('pointermove', (e) => {
+  const m = allyDrag;
+  if (!m || m.pointer !== e.pointerId) return;
+  if (!m.token) {
+    if (Math.hypot(e.clientX - m.x, e.clientY - m.y) < 5) return;
+    const c = battle.turns[selectedTurn].party[m.slot].c;
+    m.token = document.createElement('div');
+    m.token.className = 'moveToken ' + c.element;
+    m.token.setAttribute('aria-hidden', 'true');
+    m.token.innerHTML = portrait(c) + '<b>' + esc(c.hero) + '</b><small></small>';
+    document.body.append(m.token);
+    m.tile.classList.add('moving');
+    m.board.classList.add('placing');
+  }
+  m.token.style.left = clamp(e.clientX, 70, innerWidth - 70) + 'px';
+  m.token.style.top = clamp(e.clientY, 70, innerHeight - 10) + 'px';
+  const tile = document.elementFromPoint(e.clientX, e.clientY)?.closest('.unit');
+  m.target?.classList.remove('landing');
+  m.target = tile && tile !== m.tile && m.board.contains(tile) ? tile : null;
+  m.target?.classList.add('landing');
+  const to = Number(m.target?.dataset.cell);
+  const other = st.team[frame().positions.indexOf(to)];
+  m.token.querySelector('small').textContent = !m.target
+    ? 'Выберите клетку'
+    : other
+      ? 'Обмен · ' + db[other.id].hero
+      : 'На ' + cellName(to, st.formation.guild ? 5 : 4);
+});
+document.addEventListener('pointerup', (e) => {
+  const m = allyDrag;
+  if (!m || m.pointer !== e.pointerId) return;
+  cancelUnitMove();
+  if (!m.token) return;
+  if (m.target && m.tile.isConnected) placeUnit(m.slot, Number(m.target.dataset.cell));
+  // Replace the source node before the synthetic click following pointerup.
+  render();
+});
+for (const evt of ['pointercancel', 'lostpointercapture'])
+  document.addEventListener(evt, (e) => {
+    if (e.pointerId === allyDrag?.pointer) cancelUnitMove();
+  });
+window.addEventListener('blur', cancelUnitMove);
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') cancelUnitMove();
+});
 
 'use strict';
 const $ = (id) => document.getElementById(id);
@@ -4606,10 +4704,10 @@ let db,
   st,
   saved = [],
   custom = [],
-  tab = 'hero',
+  tab = 'plan',
   view = 'team',
   battle,
-  drag = null,
+  returnTab = 'plan',
   timer;
 const builtin = Object.fromEntries(catalog.map((c) => [c.id, c]));
 function rebuild() {
@@ -4665,20 +4763,60 @@ function sigil() {
   <g opacity=".9" transform="rotate(32)" stroke-width="2"><path d="M0-81 9-51 6 28H-6L-9-51ZM0-64V22M-34 19-16 27 0 24 16 27 34 19 24 33 0 38-24 33ZM-4 38V62L0 71 4 62V38M0 22 8 31 0 40-8 31Z"/></g></svg>`;
 }
 function drawTeam() {
-  $('turnNav').innerHTML = turnNavigation();
-  $('squad').innerHTML = frame()
-    .order.map((slot, i) => {
-      const s = plannedSlot(st, db, slot, selectedTurn);
-      if (!s) return btn('add:' + i, icon('plus', 29) + 'Добавить', 'member empty');
-      const c = db[s.id];
-      return `<div class="member ${c.element} ${st.pick === slot ? 'chosen' : ''} ${s.mode === 'off' ? 'muted' : ''}" draggable="true" data-slot="${i}">
-      ${portrait(c, 'face')}<button class="pick" data-a="pick:${slot}" aria-pressed="${st.pick === slot}" aria-label="${esc(c.hero + ' ' + c.name)}">
-      <span class="order">${i + 1}</span><span class="element" title="${ELEMENTS[c.element]}">${icon(c.element, 19)}</span>
-      <span class="who"><b>${esc(c.hero)}</b><small>${esc(c.name)}</small></span><span class="grade">${s.mode === 'skill' ? '+' + s.lvl : s.mode === 'basic' ? 'ATK' : '—'}</span></button>
-      ${btn('remove:' + slot, icon('x', 16), 'dropMember', 'Убрать ' + c.hero + ' из отряда')}
-      <div class="move">${i ? mini('back:' + i, 'left', 'Раньше') : ''}${mini('order', 'grip', 'Порядок действий')}${i < 4 ? mini('forward:' + i, 'right', 'Позже') : ''}</div></div>`;
+  const setup = tab === 'hero';
+  document.body.classList.toggle('teamSetup', setup);
+  document.querySelector('h1').textContent = setup ? 'Настройки отряда' : 'Калькулятор урона';
+  for (const item of $('nav').children)
+    item.classList.toggle('active', item.dataset.a === (setup ? 'tab:hero' : 'calc'));
+  $('turnNav').innerHTML = setup ? '' : turnNavigation();
+  $('squad').innerHTML = setup
+    ? st.team
+        .map((s, i) => {
+          if (!s) return btn('add:' + i, icon('plus', 29) + 'Добавить', 'member empty');
+          const chosen = st.pick === i,
+            profile = chosen ? current() : s,
+            c = db[profile.id];
+          return `<div class="member ${c.element} ${chosen ? 'chosen' : ''}" draggable="false">
+      ${portrait(c, 'face')}<button class="pick" data-a="pick:${i}" aria-pressed="${chosen}" aria-label="${esc(c.hero + ' ' + c.name)}">
+      <span class="element" title="${ELEMENTS[c.element]}">${icon(c.element, 19)}</span>
+      <span class="who"><b>${esc(c.hero)}</b><small>${esc(c.name)}</small></span><span class="grade">+${profile.lvl}</span></button>
+      ${btn('remove:' + i, icon('x', 16), 'dropMember', 'Убрать ' + c.hero + ' из отряда')}</div>`;
+        })
+        .join('')
+    : '';
+}
+function profileList() {
+  const s = current(),
+    base = st.team[st.pick];
+  if (!s)
+    return `<div class="panel contribution">${head('hero', 'Состав отряда')}<p class="note">Выберите свободное место и добавьте персонажа.</p></div>`;
+  const all = Object.values(db).filter((c) => c.hero === db[base.id].hero);
+  const items = all
+    .map((c) => {
+      const p = costumeSlot(st, db, st.pick, c.id);
+      const skill = resolve(c, p);
+      return btn(
+        'profile:' + c.id,
+        portrait(c) +
+          '<span><b>' +
+          esc(c.name) +
+          ' +' +
+          p.lvl +
+          '</b><small>' +
+          skill.sp +
+          ' SP · ' +
+          skill.cd +
+          ' CD</small></span>' +
+          (c.id === base.id ? '<em>Auto</em>' : ''),
+        'profileLine ' + c.element + (s.id === c.id ? ' selected' : ''),
+      );
     })
     .join('');
+  return `<div class="panel contribution">${head('layers', esc(db[s.id].hero) + ' · Costume')}
+    ${items}
+    <p class="note">Выберите Costume для редактирования. Его характеристики общие для всех ходов. Auto использует основной Costume, пока он доступен.</p>
+
+    ${btn('calc', icon('left', 16) + 'Вернуться к бою', 'primary wide')}</div>`;
 }
 function field(key, label, val, min = 0, max = 10000, suffix = '%', ic = '', step = 1) {
   return `<label class="field"><span>${ic ? icon(ic, 15) : ''}${label}</span><span class="input"><input type="number" inputmode="decimal" step="${step}" min="${min}" max="${max}" data-key="${key}" value="${val}">${suffix ? '<em>' + suffix + '</em>' : ''}</span></label>`;
@@ -4781,7 +4919,7 @@ function heroEditor() {
   const a = editActor(),
     s = a?.s,
     c = a?.c;
-  if (!s) return btn('add:' + frame().order.indexOf(st.pick), 'Выбрать персонажа', 'primary');
+  if (!s) return btn('add:' + st.pick, 'Выбрать персонажа', 'primary');
   const stats = [
     ['power', c.magic ? 'MATK' : 'ATK', 0, 1000000, '', c.magic ? 'magic' : 'sword'],
     ['cr', 'Crit Rate', 0, 100, '%', 'target', 0.1],
@@ -4794,7 +4932,7 @@ function heroEditor() {
     ['guard', 'Energy Guard', 0, 1e8, ''],
     ['pierce', 'Penetration'],
     ['bonusChain', 'Extra Chain / Hit', 0, 50, ''],
-    ...(st.formation.enabled ? [] : [['coverage', 'Целей (0 = все)', 0, PRACTICE_CELLS, '']]),
+    ...(st.formation.enabled ? [] : [['coverage', 'Целей (0 = все)', 0, MAX_TARGETS, '']]),
     ['stacks', 'Initial Stacks', 0, 999, ''],
     ['buffs', 'Other Buffs', 0, 999, ''],
     ['taken', 'Hits Taken', 0, 40, ''],
@@ -4805,17 +4943,17 @@ function heroEditor() {
     ['clean', 'Removed Debuffs', 0, 99, ''],
   ];
   return `<div class="selectors">
-    <div><div class="label">Персонаж${st.plan.turns > 1 ? ' · все ходы' : ''}</div>${btn('choose', portrait(c) + '<span>' + esc(c.hero) + '</span>' + icon('down', 16), 'picker ' + c.element)}</div>
-    <div><div class="label">Costume${st.plan.turns > 1 ? ' · ход ' + (selectedTurn + 1) : ''}</div>${btn('costumes', '<span>' + esc(c.name) + '</span>' + icon('down', 16), 'picker')}</div></div>
+    <div><div class="label">Персонаж</div>${btn('choose', portrait(c) + '<span>' + esc(c.hero) + '</span>' + icon('down', 16), 'picker ' + c.element)}</div>
+    <div><div class="label">Costume</div>${btn('costumes', '<span>' + esc(c.name) + '</span>' + icon('down', 16), 'picker')}</div></div>
     <div class="levels"><div><div class="label">Costume Level</div>${group('lvl', grades(6), s.lvl)}</div>
-    <div><div class="label">Действие</div>${select('s.mode', { skill: 'Skill', basic: 'Basic Attack', off: 'Пропустить' }, s.mode, 'Действие')}</div></div>
+    <div class="profileDefault">${st.team[st.pick].id === s.id && st.team[st.pick].mode === 'skill' ? '<span class="gold">Основной · Auto</span>' : btn('makeDefault', 'Сделать основным', 'outline')}</div></div>
     <hr>${head('stats', 'Характеристики', btn('base', icon('reset', 14) + 'Базовые', 'link', 'Взять базовые параметры максимального уровня без экипировки'))}
     <div class="grid stats">${fields('s', s, stats)}</div>
     <p class="note">Укажите значения с экипировкой до применения Buff. Наведите курсор на термин или коснитесь его для пояснения.${st.plan.turns > 1 ? ' Параметры этого Costume общие для всех ходов.' : ''}</p>
     ${s.mode === 'skill' ? skillEditor(a) : ''}
     ${fold('Условия Skill и дополнительные параметры', '<div class="grid">' + fields('s', s, extras) + '</div><p class="note">Укажите дополнительные Stacks и эффекты, которые не учитываются автоматически.</p>', 'extra')}
     ${a.effects.some((e) => e.to === 'team') ? fold('Кого затрагивают Buff и Aura', '<div class="checks">' + st.team.map((x, i) => (x ? tick('ally.' + i, db[x.id].hero, !s.exclude.includes(db[x.id].hero)) : '')).join('') + '</div>', 'aura') : ''}
-    <div class="row end">${!builtin[c.id] ? btn('changeCustom', icon('edit') + 'Изменить костюм', 'ghost') : ''}${btn('order', icon('swap') + 'Порядок', 'ghost')}${btn('remove', icon('trash', 15) + 'Убрать из отряда', 'ghost')}</div>`;
+    <div class="row end">${!builtin[c.id] ? btn('changeCustom', icon('edit') + 'Изменить костюм', 'ghost') : ''}${btn('remove', icon('trash', 15) + 'Убрать из отряда', 'ghost')}</div>`;
 }
 function enemyEditor() {
   const b = st.enemy;
@@ -4838,7 +4976,7 @@ function enemyEditor() {
     ...(st.formation.enabled
       ? []
       : [
-          ['targets', 'Число целей', 1, PRACTICE_CELLS, ''],
+          ['targets', 'Число целей', 1, MAX_TARGETS, ''],
           ['weak', 'Weak Point DMG'],
         ]),
     ['barrier', 'Barrier', 0, 100],
@@ -4883,7 +5021,7 @@ function modsEditor() {
       ['disadvantage', 'Property Penalty', 0, 100],
       ['hpCap', 'HP Cap', 1, 1e12, ''],
       ['atkCap', 'ATK Cap', 1, 1e10, ''],
-      ['sp', 'Доступно SP', 0, 999, ''],
+      ['sp', 'Start SP', 0, MAX_SP, ''],
     ]) +
     '</div><p class="note">DoT Ticks задаются вручную для одного хода. В серии DoT действует до окончания Duration.</p>'
   );
@@ -4891,23 +5029,31 @@ function modsEditor() {
 function drawEditor() {
   const opened = Array.from(document.querySelectorAll('#editor details[open]'), (e) => e.id);
   $('editor').innerHTML =
-    '<div class="tabs">' +
-    [
-      ['hero', 'hero', 'Персонаж'],
-      ['board', 'layers', 'Поле'],
-      ['plan', 'clock', 'Ходы'],
-      ['enemy', 'target', 'Противник'],
-      ['mods', 'sliders', 'Эффекты'],
-    ]
-      .map(([k, ic, t]) => btn('tab:' + k, icon(ic) + t, tab === k ? 'active' : ''))
-      .join('') +
-    '</div><div class="body">' +
-    { hero: heroEditor, enemy: enemyEditor, mods: modsEditor, board: boardEditor, plan: timeline }[tab]() +
-    '</div>';
+    tab === 'hero'
+      ? '<div class="body">' + heroEditor() + '</div>'
+      : '<div class="tabs">' +
+        [
+          ['plan', 'clock', 'Ходы'],
+          ['board', 'layers', 'Поле'],
+          ['enemy', 'target', 'Противник'],
+          ['mods', 'sliders', 'Эффекты'],
+        ]
+          .map(([k, ic, t]) => btn('tab:' + k, icon(ic) + t, tab === k ? 'active' : ''))
+          .join('') +
+        '</div><div class="body">' +
+        { hero: heroEditor, enemy: enemyEditor, mods: modsEditor, board: boardEditor, plan: timeline }[
+          tab
+        ]() +
+        '</div>';
   markTerms($('editor'));
   for (const id of opened) if ($(id)) $(id).open = true;
 }
 function drawResult() {
+  if (tab === 'hero') {
+    $('result').innerHTML = profileList();
+    markTerms($('result'));
+    return;
+  }
   const r = battle,
     b = st.enemy,
     g = st.mods;
@@ -4940,7 +5086,7 @@ function drawResult() {
     <div class="section"><h3>${icon('blades', 20)}Средний DMG${multi ? ' · ' + r.turns.length + ' T' : ''}</h3>${select('view', options, view === 'team' ? 'team' : 'p' + view, 'DMG персонажа или отряда')}</div>
     <div class="damage" style="--digits:${num(p.avg).length}">${num(p.avg)}</div>
     <div class="bounds">${stats.map(([k, t]) => `<div><small>${t}</small><b>${num(p[k])}</b></div>`).join('')}</div>
-    <div class="metrics"><span>${icon('sword', 16)}${p.rows.filter((x) => x.label.startsWith('Hit ')).length} Hits</span><span>${icon('chain', 16)}${multi || st.formation.enabled ? 'Max ' : ''}Chain ${chainMax}</span><span class="${r.shortfall > 0 ? 'warn' : ''}">${icon('bolt', 16)}${multi ? 'SP ' + r.remaining : r.sp + ' / ' + g.sp + ' SP'}</span></div></div>`;
+    <div class="metrics"><span>${icon('sword', 16)}${p.rows.filter((x) => x.label.startsWith('Hit ')).length} Hits</span><span>${icon('chain', 16)}${multi || st.formation.enabled ? 'Max ' : ''}Chain ${chainMax}</span><span class="${r.shortfall > 0 ? 'warn' : ''}">${icon('bolt', 16)}${r.remaining + ' / ' + MAX_SP + ' SP'}</span></div></div>`;
   $('result').innerHTML =
     summary +
     turnReport() +
@@ -4961,7 +5107,7 @@ function render() {
   drawResult();
   persist();
   const strip = $('squad'),
-    selected = strip.children[frame().order.indexOf(st.pick)];
+    selected = strip.children[st.pick];
   if (selected && strip.scrollWidth > strip.clientWidth) {
     const x = selected.getBoundingClientRect(),
       r = strip.getBoundingClientRect();
@@ -5001,7 +5147,7 @@ function log(turn = selectedTurn, page = 0) {
         .map(
           (
             h,
-          ) => `<details><summary><span>${esc(h.hero)} · ${h.label} <small>${st.formation.enabled ? cellName(h.cell, bossBoard(st.formation).width) : 'Цель ' + (h.target + 1)} · Turn ${h.phase + 1} · Chain ${h.chain}</small></span><b>${num(h.avg)}</b>${icon('down', 15)}</summary>
+          ) => `<details><summary><span>${esc(h.hero)} · ${h.label} <small>${st.formation.enabled ? cellName(h.cell, st.formation.guild ? 5 : 4) : 'Цель ' + (h.target + 1)} · Turn ${h.phase + 1} · Chain ${h.chain}</small></span><b>${num(h.avg)}</b>${icon('down', 15)}</summary>
       <div class="inner"><div class="kv">${[
         ['Тип', TYPES[h.type]],
         ['База', h.type === 'constant' ? num(h.base) : num(h.power) + ' × ' + h.coef + '% → ' + num(h.base)],
@@ -5172,7 +5318,7 @@ function picker(mode = 'all') {
 function reorder() {
   openDialog(
     'Порядок действий · Ход ' + (selectedTurn + 1),
-    '<p class="note">Действия выполняются сверху вниз. На компьютере также можно перетаскивать карточки в отряде.</p>' +
+    '<p class="note">Действия выполняются сверху вниз. Стрелки меняют порядок только на выбранном ходу.</p>' +
       frame()
         .order.map((slot, i) => {
           const s = plannedSlot(st, db, slot, selectedTurn);
@@ -5191,29 +5337,27 @@ function move(i, j) {
   if (modal.open) reorder();
 }
 function equip(id) {
-  const c = db[id],
-    s = current();
+  const c = db[id];
   if (st.team.some((x, i) => x && i !== st.pick && db[x.id].hero === c.hero)) {
     message('Этот персонаж уже в отряде');
     return;
   }
-  const same = s && db[s.id].hero === c.hero;
   const base = st.team[st.pick];
-  if (same && st.plan.turns > 1) {
-    st.plan.moves[st.pick][selectedTurn] = id;
-    selectedProfile();
-  } else {
+  if (!base || db[base.id].hero !== c.hero) {
     if (base) st.profiles[base.id] = base;
-    const next = structuredClone(st.profiles[id] || newSlot(c));
-    if (same && !st.profiles[id])
-      for (const k of ['power', 'hp', 'cr', 'cd', 'prop', 'guard', 'amp']) next[k] = s[k];
-    if (!same) resetSlot(st.pick);
-    else st.plan.moves[st.pick][0] = 'auto';
-    st.team[st.pick] = next;
+    resetSlot(st.pick);
+    st.team[st.pick] = { ...structuredClone(st.profiles[id] || newSlot(c)), mode: 'skill' };
   }
-  tab = 'hero';
+  openSetup(st.pick, id);
   modal.close();
   render();
+}
+function openSetup(i, id) {
+  if (tab !== 'hero') returnTab = tab;
+  st.pick = i;
+  profileId = id ?? st.team[i]?.id ?? null;
+  tab = 'hero';
+  view = 'team';
 }
 function builds() {
   openDialog(
@@ -5272,14 +5416,14 @@ function help() {
   openDialog(
     'Как считается DMG',
     `<h3>Отряд и порядок</h3>
-    <p>Выберите до пяти персонажей. Кнопка × убирает героя из всех ходов. Карточки действуют слева направо. Для перестановки перетащите их или откройте «Порядок». Укажите параметры с экипировкой до Buff. В стартовой сборке стоят примерные значения. Для каждого Costume доступны уровень, Skill Potential и, если предусмотрено, Burst. Ручные коэффициенты заменяют табличные до сброса.</p>
-    <p>Подчёркнутые термины можно прочитать по-русски. Наведите курсор, нажмите на термин или перейдите к нему клавишей Tab. Формулы в подсказках используют проценты из полей.</p>
+    <p>Откройте «Отряд», чтобы набрать до пяти героев и настроить их Costume. Нажмите × для удаления героя из всех ходов. Редактирование параметров действует на все применения этого Costume. Основной Costume используется в режиме Auto. Кнопка «К бою» возвращает к текущему ходу. В «Ходы» задайте действие каждого героя и откройте «Порядок» для перестановки.</p>
+    <p>Наведите курсор на подчёркнутый термин или коснитесь его, чтобы открыть пояснение.</p>
     <h3>Расстановка и Weak Points</h3>
     <p>В «Поле» включите расчёт по клеткам. Выберите персонажа, затем свободное место или перетащите его. Позиция задаёт ряд атаки и охват Aura. Поле босса читается слева направо. При пустом ряде берётся ближайший занятый, при равенстве — верхний. Front выбирает первую клетку, Skip пропускает её, если есть следующая. В режиме Main Target можно указать клетку вручную. Этот выбор важнее Concentrated Fire и автоматического наведения.</p>
-    <p>Full Range — тренировочное поле 9 × 9. У всех героев Auto по умолчанию направлен в центр. «Под Skill» оставляет только клетки выбранной атаки. Ручной Main Target сохраняется отдельно для каждого хода и поля. Счётчик Range показывает охваченные клетки и полный размер области.</p>
     <p>У каждой части босса свои Chain, Weak Point и Debuff. Показатель HP общий. Начальные параметры у частей одинаковы. Range обрезается у краёв. Ручные исключения из Buff учитываются и здесь. Шаблоны задают геометрию, характеристики босса редактируются отдельно.</p>
     <h3>План на 1–10 ходов отряда</h3>
-    <p>Один шаг по умолчанию включает действие отряда и фазу босса. Длительности указаны в игровых Turns. При шаге 2 Buff на 4 Turns действует в двух ходах отряда. Для каждого Costume отдельно отслеживается Cooldown. После 3 Turns ожидания Skill, использованный в Turn 1, снова доступен в Turn 5. В «Ходы» можно изменить шаг, SP и действия. Кнопки над карточками переключают ход. Порядок, позиции, Main Target и Costume задаются отдельно на каждом ходу. Отряд, поле босса и параметры каждого Costume общие. В режиме Auto повторяется исходное действие персонажа. В серии при недоступном Skill выполняется Basic Attack, если включена замена.</p>
+    <p>По умолчанию шаг равен двум игровым фазам. При шаге 2 Buff на 4 Turns охватывает два хода отряда. У каждого Costume отдельный Cooldown. Например, при CD 3 после применения в Turn 1 навык доступен с Turn 5. Недоступные варианты заблокированы в списке. В Auto, при копировании и пересчёте несостоявшийся Skill заменяется на Basic Attack с указанием причины.</p>
+    <p>У отряда максимум 20 SP. Начисления сверх лимита сгорают сразу. Возврат SP считается после каждой атаки. В конце хода учитываются отложенные эффекты, перед следующим ходом — SP Recovery.</p>
     <h3>Расчёт DMG</h3>
     <p>Base DMG × Crit × (1 − DEF или Magic Resistance) × (1 − Barrier) × (1 + Augmentation + Vulnerability) × Property × (1 + Chain до попадания × Chain DMG) × Weak Point × Final DMG.</p>
     <p>Защита после Debuff ограничена 0–90%. Fixed DMG и Pure DMG игнорируют её и Vulnerability. Fixed DMG не получает Crit. При преимуществе учитывается Property DMG, включая базовые 50%. Fire сильнее Wind, Wind сильнее Water, Water сильнее Fire. Light и Dark сильны друг против друга.</p>
@@ -5500,7 +5644,7 @@ function validate(p) {
     assert(
       Number.isInteger(state.enemy.targets) &&
         state.enemy.targets >= 1 &&
-        state.enemy.targets <= PRACTICE_CELLS &&
+        state.enemy.targets <= MAX_TARGETS &&
         state.mods.ticks <= 20,
     );
     assert(state.profiles && typeof state.profiles === 'object');
@@ -5531,7 +5675,9 @@ function restore(p) {
   saved = p.saved;
   rebuild();
   view = 'team';
-  tab = 'hero';
+  tab = 'plan';
+  profileId = null;
+  returnTab = 'plan';
 }
 $('restore').onchange = async (e) => {
   const file = e.target.files[0];
@@ -5561,24 +5707,40 @@ function handle(action) {
   if (handleStrategy(cmd, arg)) return;
   switch (cmd) {
     case 'calc':
-      modal.close();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
+      tab = tab === 'hero' ? returnTab : 'plan';
+      profileId = null;
+      window.scrollTo({ top: 0 });
+      break;
     case 'close':
       modal.close();
       return;
+    case 'settings':
+      openSetup(i, battle.turns[selectedTurn].party[i]?.c.id);
+      window.scrollTo({ top: 0 });
+      break;
+    case 'profile':
+      profileId = arg;
+      break;
+    case 'makeDefault': {
+      const base = st.team[st.pick];
+      st.profiles[base.id] = base;
+      st.team[st.pick] = { ...structuredClone(s), mode: 'skill' };
+      message('Основной Costume для Auto изменён');
+      break;
+    }
     case 'pick':
-      st.pick = i;
-      if (tab !== 'board') tab = 'hero';
-      if (view !== 'team') view = String(i);
+      openSetup(i);
       break;
     case 'inspect':
       st.pick = i;
       view = String(i);
-      tab = 'hero';
+      tab = 'plan';
       break;
     case 'tab':
-      tab = arg;
+      if (arg === 'hero') {
+        openSetup(st.pick);
+        window.scrollTo({ top: 0 });
+      } else tab = arg;
       break;
     case 'lvl':
       s.lvl = i;
@@ -5609,8 +5771,7 @@ function handle(action) {
     case 'catalog':
       return picker();
     case 'add':
-      st.pick = frame().order[i];
-      tab = 'hero';
+      openSetup(i);
       render();
       return picker();
     case 'equip':
@@ -5644,7 +5805,8 @@ function handle(action) {
       selectedTurn = 0;
       st = structuredClone(saved[i].state);
       view = 'team';
-      tab = 'hero';
+      tab = 'plan';
+      profileId = null;
       modal.close();
       break;
     case 'del':
@@ -5661,7 +5823,8 @@ function handle(action) {
         () => {
           st = defaults(db);
           view = 'team';
-          tab = 'hero';
+          profileId = null;
+          tab = 'plan';
           render();
         },
       );
@@ -5669,7 +5832,7 @@ function handle(action) {
       return;
   }
   render();
-  if (cmd === 'inspect' || (cmd === 'tab' && window.innerWidth < 900))
+  if (cmd === 'inspect' || (cmd === 'tab' && tab !== 'hero' && window.innerWidth < 900))
     $('editor').scrollIntoView({ block: 'nearest' });
 }
 document.addEventListener('click', (e) => {
@@ -5708,14 +5871,7 @@ function update(el, commit = false) {
     if (!v) s.exclude.push(hero);
   }
   if (group === 'pot') s.pots[key] = v;
-  if (
-    group === 's' &&
-    key === 'mode' &&
-    (st.plan.turns > 1 ||
-      (st.plan.moves[st.pick][selectedTurn] && st.plan.moves[st.pick][selectedTurn] !== 'auto'))
-  ) {
-    st.plan.moves[st.pick][selectedTurn] = v === 'skill' ? s.id : v;
-  } else if (group === 's') s[key] = v;
+  if (group === 's') s[key] = v;
   if (group === 'enemy' || group === 'mods') st[group][key] = v;
   if (el.type !== 'number') {
     render();
@@ -5746,30 +5902,18 @@ document.addEventListener('input', (e) => {
 document.addEventListener('change', (e) => {
   if (e.target.dataset.key) update(e.target, true);
 });
-$('squad').ondragstart = (e) => {
-  drag = +e.target.closest('[data-slot]').dataset.slot;
-  e.dataTransfer.setData('text/plain', String(drag));
-};
-$('squad').ondragover = (e) => {
-  if (drag !== null) e.preventDefault();
-};
-$('squad').ondrop = (e) => {
-  e.preventDefault();
-  const card = e.target.closest('.member');
-  if (card && drag !== null) move(drag, [...$('squad').children].indexOf(card));
-  drag = null;
-};
-$('squad').ondragend = () => (drag = null);
 $('nav').innerHTML = [
-  ['calc', 'calc', 'Калькулятор'],
+  ['calc', 'calc', 'Бой'],
+  ['tab:hero', 'hero', 'Отряд'],
   ['catalog', 'layers', 'Костюмы'],
-  ['builds', 'folder', 'Мои сборки'],
+  ['builds', 'folder', 'Сборки'],
 ]
   .map(([a, k, n]) => btn(a, icon(k) + n, a === 'calc' ? 'active' : ''))
   .join('');
 $('help').innerHTML = icon('help', 19) + '<span>Справка</span>';
 $('help').setAttribute('aria-label', 'Справка');
 $('actions').innerHTML =
+  btn('calc', icon('left', 17) + '<span>К бою</span>', 'ghost backToBattle', 'Вернуться к бою') +
   btn('order', icon('swap', 17) + '<span>Порядок</span>', 'ghost', 'Порядок действий') +
   btn('reset', icon('reset', 17) + '<span>Сбросить</span>', 'ghost', 'Сбросить') +
   btn('save', icon('save', 17) + 'Сохранить сборку', 'primary', 'Сохранить сборку');

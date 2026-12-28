@@ -378,8 +378,7 @@ h3 svg,
 }
 .order,
 .element,
-.grade,
-.move {
+.grade {
   position: absolute;
   display: flex;
   align-items: center;
@@ -459,30 +458,12 @@ small {
   padding: 0 6px;
   border-radius: 5px;
 }
-.move {
-  top: 11px;
-  inset-inline: 20%;
-  margin: auto;
-  width: max-content;
-  background: #0f1123df;
-  border-radius: 8px;
-  opacity: 0;
-  transition: 0.2s;
-}
-.member:hover .move,
-.member:focus-within .move {
-  opacity: 1;
-}
 .mini {
   width: 30px;
   height: 30px;
   color: #b9bfd7;
   border-radius: 7px;
   flex: none;
-}
-.move .mini {
-  width: 26px;
-  height: 26px;
 }
 .empty {
   border: 1px dashed #73788e;
@@ -1225,9 +1206,6 @@ body:has(dialog[open]) {
   .order {
     left: 6px;
   }
-  .move {
-    display: none;
-  }
 }
 @media (max-width: 700px) {
   .wrap {
@@ -1545,19 +1523,11 @@ dialog.searchDialog.tiny[open] {
   background: #572a3c;
 }
 .member .element {
-  left: 44px;
+  left: 10px;
   right: auto;
 }
-.member .move {
-  top: 46px;
-  pointer-events: none;
-}
-.member:hover .move,
-.member:focus-within .move {
-  pointer-events: auto;
-}
 .tabs {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .tabs button {
   font-size: 13px;
@@ -1619,7 +1589,7 @@ dialog.searchDialog.tiny[open] {
   border-color: var(--gold);
   color: var(--gold);
 }
-.unit[draggable='true'] {
+.unit[data-occupied='true'] {
   cursor: grab;
   background: radial-gradient(var(--shade), #191c2e);
   border-color: var(--shade);
@@ -1871,7 +1841,7 @@ dialog.searchDialog.tiny[open] {
 }
 @media (max-width: 900px) {
   .member .element {
-    left: 32px;
+    left: 7px;
   }
   .member .dropMember {
     top: 5px;
@@ -2126,53 +2096,7 @@ html {
     scroll-padding-top: 52px;
   }
 }
-.bossModes {
-  margin-bottom: 12px;
-}
-.bossModes .on {
-  color: var(--gold);
-}
-.mapSettings .select {
-  min-width: 0;
-}
-.mapSettings .link {
-  gap: 5px;
-}
-.boards.practice {
-  grid-template-columns: minmax(0, 0.54fr) minmax(0, 1fr);
-  gap: 16px;
-}
-.practice .mapLabel {
-  gap: 6px;
-  flex-wrap: wrap;
-}
-.practice .board {
-  gap: 3px;
-}
-.practice .boss {
-  border-radius: 5px;
-  line-height: 1.2;
-  aspect-ratio: 1;
-}
-.practice .boss.covered {
-  background: #1b454b;
-  color: #b1efe3;
-}
-.practice .boss.weak {
-  background: #60402c;
-  color: #ffe1a6;
-}
-.practice .boss.mainTarget {
-  border-color: white;
-  box-shadow: inset 0 0 0 1px white;
-}
-.practice .boss small {
-  font-size: clamp(9px, 26cqw, 12px);
-}
-.practice .boss b {
-  font-size: clamp(7px, 25cqw, 12px);
-}
-.practice .boss.longNumber b {
+.boss.longNumber b {
   font-size: clamp(6px, 19cqw, 12px);
 }
 .practice .boss small + svg:not(:last-child),
@@ -2438,5 +2362,201 @@ abbr[data-term]:focus-visible {
   }
   .searchDialog .find select {
     width: 83px;
+  }
+}
+
+/* Team setup and combat are separate views. */
+#squad:empty,
+#turnNav:empty,
+.teamSetup #actions [data-a='order'],
+body:not(.teamSetup) .backToBattle {
+  display: none;
+}
+.member,
+.unit {
+  user-select: none;
+  -webkit-user-select: none;
+}
+.member img,
+.unit > * {
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+.profileDefault {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: end;
+  min-height: 43px;
+  font-size: 13px;
+}
+.profileLine {
+  width: 100%;
+  margin-bottom: 9px;
+  padding: 12px;
+  gap: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #121628;
+  text-align: left;
+  justify-content: flex-start;
+}
+.profileLine.selected {
+  background: #332c2c;
+  border-color: #caa565;
+}
+.profileLine .avatar {
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+}
+.profileLine span {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  gap: 4px;
+}
+.profileLine em {
+  margin-left: auto;
+  color: var(--gold);
+  font-size: 12px;
+  font-style: normal;
+}
+.profileLine:hover {
+  border-color: var(--gold);
+}
+.teamSetup .primary.wide {
+  margin-top: 8px;
+}
+.actionPortrait {
+  position: relative;
+  display: block;
+  width: 52px;
+  height: 52px;
+}
+.actionPortrait .avatar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 11px;
+  object-fit: cover;
+}
+.actionPortrait:hover .avatar {
+  border-color: var(--gold);
+}
+.actionPortrait span {
+  position: absolute;
+  left: -4px;
+  bottom: -3px;
+  border-radius: 5px;
+  font-size: 11px;
+  color: var(--gold);
+  background: #141728;
+  border: 1px solid #62617c;
+  padding: 0 4px;
+  min-width: 18px;
+}
+.actionLine {
+  grid-template-columns: 52px minmax(0, 1.05fr) minmax(0, 2.1fr) minmax(0, 0.92fr);
+  gap: 13px;
+}
+.actionLine select {
+  font-size: 13px;
+}
+.actionLine option:disabled {
+  color: #9996ab;
+}
+.actionLine .fallback {
+  color: #ebc18e;
+}
+.actChoice {
+  min-width: 0;
+}
+#turnActions .turnTools {
+  margin: 12px 0 4px;
+  justify-content: space-between;
+}
+.actor small {
+  margin-top: 4px;
+}
+.unit[data-occupied='true'] {
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+.board.placing .unit:not(.moving) {
+  border-style: dashed;
+  border-color: #61c8b9;
+}
+.board.placing .unit.moving {
+  opacity: 0.34;
+}
+.board.placing .unit.landing {
+  border: 2px solid #ffd387;
+  background-color: #534638;
+  box-shadow: 0 0 0 2px #ffc16655;
+}
+.moveToken {
+  position: fixed;
+  z-index: 90;
+  pointer-events: none;
+  transform: translate(-50%, calc(-100% - 10px));
+  display: grid;
+  align-items: center;
+  grid-template-columns: 36px 1fr;
+  gap: 0 8px;
+  padding: 8px 11px;
+  background: #1a2036;
+  border-radius: 12px;
+  border: 1px solid var(--gold);
+  box-shadow: 0 8px 24px #0809189c;
+}
+.moveToken .avatar {
+  width: 36px;
+  height: 36px;
+  grid-row: span 2;
+}
+.moveToken small {
+  font-size: 11px;
+  color: var(--gold);
+}
+.moveToken b {
+  font-size: 13px;
+}
+@media (max-width: 1110px) {
+  .actionLine {
+    grid-template-columns: 43px minmax(0, 0.9fr) minmax(0, 1.8fr) minmax(0, 0.88fr);
+    gap: 10px;
+  }
+  .actionPortrait {
+    width: 43px;
+    height: 43px;
+  }
+  .actionLine select {
+    font-size: 12px;
+  }
+}
+@media (max-width: 690px) {
+  .actionLine {
+    grid-template-columns: 42px minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .actionLine .actChoice {
+    grid-column: 1/-1;
+  }
+  .profileDefault {
+    min-height: 24px;
+  }
+  .teamSetup .levels {
+    gap: 4px;
+  }
+  nav button {
+    gap: 4px;
+  }
+}
+@media (max-width: 410px) {
+  nav button svg {
+    display: none;
+  }
+  .teamSetup h1 {
+    font-size: 18px;
   }
 }

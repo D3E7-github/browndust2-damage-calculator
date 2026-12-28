@@ -80,10 +80,10 @@ let db,
   st,
   saved = [],
   custom = [],
-  tab = 'hero',
+  tab = 'plan',
   view = 'team',
   battle,
-  drag = null,
+  returnTab = 'plan',
   timer;
 const builtin = Object.fromEntries(catalog.map((c) => [c.id, c]));
 function rebuild() {
@@ -139,20 +139,60 @@ function sigil() {
   <g opacity=".9" transform="rotate(32)" stroke-width="2"><path d="M0-81 9-51 6 28H-6L-9-51ZM0-64V22M-34 19-16 27 0 24 16 27 34 19 24 33 0 38-24 33ZM-4 38V62L0 71 4 62V38M0 22 8 31 0 40-8 31Z"/></g></svg>`;
 }
 function drawTeam() {
-  $('turnNav').innerHTML = turnNavigation();
-  $('squad').innerHTML = frame()
-    .order.map((slot, i) => {
-      const s = plannedSlot(st, db, slot, selectedTurn);
-      if (!s) return btn('add:' + i, icon('plus', 29) + 'Добавить', 'member empty');
-      const c = db[s.id];
-      return `<div class="member ${c.element} ${st.pick === slot ? 'chosen' : ''} ${s.mode === 'off' ? 'muted' : ''}" draggable="true" data-slot="${i}">
-      ${portrait(c, 'face')}<button class="pick" data-a="pick:${slot}" aria-pressed="${st.pick === slot}" aria-label="${esc(c.hero + ' ' + c.name)}">
-      <span class="order">${i + 1}</span><span class="element" title="${ELEMENTS[c.element]}">${icon(c.element, 19)}</span>
-      <span class="who"><b>${esc(c.hero)}</b><small>${esc(c.name)}</small></span><span class="grade">${s.mode === 'skill' ? '+' + s.lvl : s.mode === 'basic' ? 'ATK' : '—'}</span></button>
-      ${btn('remove:' + slot, icon('x', 16), 'dropMember', 'Убрать ' + c.hero + ' из отряда')}
-      <div class="move">${i ? mini('back:' + i, 'left', 'Раньше') : ''}${mini('order', 'grip', 'Порядок действий')}${i < 4 ? mini('forward:' + i, 'right', 'Позже') : ''}</div></div>`;
+  const setup = tab === 'hero';
+  document.body.classList.toggle('teamSetup', setup);
+  document.querySelector('h1').textContent = setup ? 'Настройки отряда' : 'Калькулятор урона';
+  for (const item of $('nav').children)
+    item.classList.toggle('active', item.dataset.a === (setup ? 'tab:hero' : 'calc'));
+  $('turnNav').innerHTML = setup ? '' : turnNavigation();
+  $('squad').innerHTML = setup
+    ? st.team
+        .map((s, i) => {
+          if (!s) return btn('add:' + i, icon('plus', 29) + 'Добавить', 'member empty');
+          const chosen = st.pick === i,
+            profile = chosen ? current() : s,
+            c = db[profile.id];
+          return `<div class="member ${c.element} ${chosen ? 'chosen' : ''}" draggable="false">
+      ${portrait(c, 'face')}<button class="pick" data-a="pick:${i}" aria-pressed="${chosen}" aria-label="${esc(c.hero + ' ' + c.name)}">
+      <span class="element" title="${ELEMENTS[c.element]}">${icon(c.element, 19)}</span>
+      <span class="who"><b>${esc(c.hero)}</b><small>${esc(c.name)}</small></span><span class="grade">+${profile.lvl}</span></button>
+      ${btn('remove:' + i, icon('x', 16), 'dropMember', 'Убрать ' + c.hero + ' из отряда')}</div>`;
+        })
+        .join('')
+    : '';
+}
+function profileList() {
+  const s = current(),
+    base = st.team[st.pick];
+  if (!s)
+    return `<div class="panel contribution">${head('hero', 'Состав отряда')}<p class="note">Выберите свободное место и добавьте персонажа.</p></div>`;
+  const all = Object.values(db).filter((c) => c.hero === db[base.id].hero);
+  const items = all
+    .map((c) => {
+      const p = costumeSlot(st, db, st.pick, c.id);
+      const skill = resolve(c, p);
+      return btn(
+        'profile:' + c.id,
+        portrait(c) +
+          '<span><b>' +
+          esc(c.name) +
+          ' +' +
+          p.lvl +
+          '</b><small>' +
+          skill.sp +
+          ' SP · ' +
+          skill.cd +
+          ' CD</small></span>' +
+          (c.id === base.id ? '<em>Auto</em>' : ''),
+        'profileLine ' + c.element + (s.id === c.id ? ' selected' : ''),
+      );
     })
     .join('');
+  return `<div class="panel contribution">${head('layers', esc(db[s.id].hero) + ' · Costume')}
+    ${items}
+    <p class="note">Выберите Costume для редактирования. Его характеристики общие для всех ходов. Auto использует основной Costume, пока он доступен.</p>
+
+    ${btn('calc', icon('left', 16) + 'Вернуться к бою', 'primary wide')}</div>`;
 }
 function field(key, label, val, min = 0, max = 10000, suffix = '%', ic = '', step = 1) {
   return `<label class="field"><span>${ic ? icon(ic, 15) : ''}${label}</span><span class="input"><input type="number" inputmode="decimal" step="${step}" min="${min}" max="${max}" data-key="${key}" value="${val}">${suffix ? '<em>' + suffix + '</em>' : ''}</span></label>`;
@@ -255,7 +295,7 @@ function heroEditor() {
   const a = editActor(),
     s = a?.s,
     c = a?.c;
-  if (!s) return btn('add:' + frame().order.indexOf(st.pick), 'Выбрать персонажа', 'primary');
+  if (!s) return btn('add:' + st.pick, 'Выбрать персонажа', 'primary');
   const stats = [
     ['power', c.magic ? 'MATK' : 'ATK', 0, 1000000, '', c.magic ? 'magic' : 'sword'],
     ['cr', 'Crit Rate', 0, 100, '%', 'target', 0.1],
@@ -268,7 +308,7 @@ function heroEditor() {
     ['guard', 'Energy Guard', 0, 1e8, ''],
     ['pierce', 'Penetration'],
     ['bonusChain', 'Extra Chain / Hit', 0, 50, ''],
-    ...(st.formation.enabled ? [] : [['coverage', 'Целей (0 = все)', 0, PRACTICE_CELLS, '']]),
+    ...(st.formation.enabled ? [] : [['coverage', 'Целей (0 = все)', 0, MAX_TARGETS, '']]),
     ['stacks', 'Initial Stacks', 0, 999, ''],
     ['buffs', 'Other Buffs', 0, 999, ''],
     ['taken', 'Hits Taken', 0, 40, ''],
@@ -279,17 +319,17 @@ function heroEditor() {
     ['clean', 'Removed Debuffs', 0, 99, ''],
   ];
   return `<div class="selectors">
-    <div><div class="label">Персонаж${st.plan.turns > 1 ? ' · все ходы' : ''}</div>${btn('choose', portrait(c) + '<span>' + esc(c.hero) + '</span>' + icon('down', 16), 'picker ' + c.element)}</div>
-    <div><div class="label">Costume${st.plan.turns > 1 ? ' · ход ' + (selectedTurn + 1) : ''}</div>${btn('costumes', '<span>' + esc(c.name) + '</span>' + icon('down', 16), 'picker')}</div></div>
+    <div><div class="label">Персонаж</div>${btn('choose', portrait(c) + '<span>' + esc(c.hero) + '</span>' + icon('down', 16), 'picker ' + c.element)}</div>
+    <div><div class="label">Costume</div>${btn('costumes', '<span>' + esc(c.name) + '</span>' + icon('down', 16), 'picker')}</div></div>
     <div class="levels"><div><div class="label">Costume Level</div>${group('lvl', grades(6), s.lvl)}</div>
-    <div><div class="label">Действие</div>${select('s.mode', { skill: 'Skill', basic: 'Basic Attack', off: 'Пропустить' }, s.mode, 'Действие')}</div></div>
+    <div class="profileDefault">${st.team[st.pick].id === s.id && st.team[st.pick].mode === 'skill' ? '<span class="gold">Основной · Auto</span>' : btn('makeDefault', 'Сделать основным', 'outline')}</div></div>
     <hr>${head('stats', 'Характеристики', btn('base', icon('reset', 14) + 'Базовые', 'link', 'Взять базовые параметры максимального уровня без экипировки'))}
     <div class="grid stats">${fields('s', s, stats)}</div>
     <p class="note">Укажите значения с экипировкой до применения Buff. Наведите курсор на термин или коснитесь его для пояснения.${st.plan.turns > 1 ? ' Параметры этого Costume общие для всех ходов.' : ''}</p>
     ${s.mode === 'skill' ? skillEditor(a) : ''}
     ${fold('Условия Skill и дополнительные параметры', '<div class="grid">' + fields('s', s, extras) + '</div><p class="note">Укажите дополнительные Stacks и эффекты, которые не учитываются автоматически.</p>', 'extra')}
     ${a.effects.some((e) => e.to === 'team') ? fold('Кого затрагивают Buff и Aura', '<div class="checks">' + st.team.map((x, i) => (x ? tick('ally.' + i, db[x.id].hero, !s.exclude.includes(db[x.id].hero)) : '')).join('') + '</div>', 'aura') : ''}
-    <div class="row end">${!builtin[c.id] ? btn('changeCustom', icon('edit') + 'Изменить костюм', 'ghost') : ''}${btn('order', icon('swap') + 'Порядок', 'ghost')}${btn('remove', icon('trash', 15) + 'Убрать из отряда', 'ghost')}</div>`;
+    <div class="row end">${!builtin[c.id] ? btn('changeCustom', icon('edit') + 'Изменить костюм', 'ghost') : ''}${btn('remove', icon('trash', 15) + 'Убрать из отряда', 'ghost')}</div>`;
 }
 function enemyEditor() {
   const b = st.enemy;
@@ -312,7 +352,7 @@ function enemyEditor() {
     ...(st.formation.enabled
       ? []
       : [
-          ['targets', 'Число целей', 1, PRACTICE_CELLS, ''],
+          ['targets', 'Число целей', 1, MAX_TARGETS, ''],
           ['weak', 'Weak Point DMG'],
         ]),
     ['barrier', 'Barrier', 0, 100],
@@ -357,7 +397,7 @@ function modsEditor() {
       ['disadvantage', 'Property Penalty', 0, 100],
       ['hpCap', 'HP Cap', 1, 1e12, ''],
       ['atkCap', 'ATK Cap', 1, 1e10, ''],
-      ['sp', 'Доступно SP', 0, 999, ''],
+      ['sp', 'Start SP', 0, MAX_SP, ''],
     ]) +
     '</div><p class="note">DoT Ticks задаются вручную для одного хода. В серии DoT действует до окончания Duration.</p>'
   );
@@ -365,23 +405,31 @@ function modsEditor() {
 function drawEditor() {
   const opened = Array.from(document.querySelectorAll('#editor details[open]'), (e) => e.id);
   $('editor').innerHTML =
-    '<div class="tabs">' +
-    [
-      ['hero', 'hero', 'Персонаж'],
-      ['board', 'layers', 'Поле'],
-      ['plan', 'clock', 'Ходы'],
-      ['enemy', 'target', 'Противник'],
-      ['mods', 'sliders', 'Эффекты'],
-    ]
-      .map(([k, ic, t]) => btn('tab:' + k, icon(ic) + t, tab === k ? 'active' : ''))
-      .join('') +
-    '</div><div class="body">' +
-    { hero: heroEditor, enemy: enemyEditor, mods: modsEditor, board: boardEditor, plan: timeline }[tab]() +
-    '</div>';
+    tab === 'hero'
+      ? '<div class="body">' + heroEditor() + '</div>'
+      : '<div class="tabs">' +
+        [
+          ['plan', 'clock', 'Ходы'],
+          ['board', 'layers', 'Поле'],
+          ['enemy', 'target', 'Противник'],
+          ['mods', 'sliders', 'Эффекты'],
+        ]
+          .map(([k, ic, t]) => btn('tab:' + k, icon(ic) + t, tab === k ? 'active' : ''))
+          .join('') +
+        '</div><div class="body">' +
+        { hero: heroEditor, enemy: enemyEditor, mods: modsEditor, board: boardEditor, plan: timeline }[
+          tab
+        ]() +
+        '</div>';
   markTerms($('editor'));
   for (const id of opened) if ($(id)) $(id).open = true;
 }
 function drawResult() {
+  if (tab === 'hero') {
+    $('result').innerHTML = profileList();
+    markTerms($('result'));
+    return;
+  }
   const r = battle,
     b = st.enemy,
     g = st.mods;
@@ -414,7 +462,7 @@ function drawResult() {
     <div class="section"><h3>${icon('blades', 20)}Средний DMG${multi ? ' · ' + r.turns.length + ' T' : ''}</h3>${select('view', options, view === 'team' ? 'team' : 'p' + view, 'DMG персонажа или отряда')}</div>
     <div class="damage" style="--digits:${num(p.avg).length}">${num(p.avg)}</div>
     <div class="bounds">${stats.map(([k, t]) => `<div><small>${t}</small><b>${num(p[k])}</b></div>`).join('')}</div>
-    <div class="metrics"><span>${icon('sword', 16)}${p.rows.filter((x) => x.label.startsWith('Hit ')).length} Hits</span><span>${icon('chain', 16)}${multi || st.formation.enabled ? 'Max ' : ''}Chain ${chainMax}</span><span class="${r.shortfall > 0 ? 'warn' : ''}">${icon('bolt', 16)}${multi ? 'SP ' + r.remaining : r.sp + ' / ' + g.sp + ' SP'}</span></div></div>`;
+    <div class="metrics"><span>${icon('sword', 16)}${p.rows.filter((x) => x.label.startsWith('Hit ')).length} Hits</span><span>${icon('chain', 16)}${multi || st.formation.enabled ? 'Max ' : ''}Chain ${chainMax}</span><span class="${r.shortfall > 0 ? 'warn' : ''}">${icon('bolt', 16)}${r.remaining + ' / ' + MAX_SP + ' SP'}</span></div></div>`;
   $('result').innerHTML =
     summary +
     turnReport() +
@@ -435,7 +483,7 @@ function render() {
   drawResult();
   persist();
   const strip = $('squad'),
-    selected = strip.children[frame().order.indexOf(st.pick)];
+    selected = strip.children[st.pick];
   if (selected && strip.scrollWidth > strip.clientWidth) {
     const x = selected.getBoundingClientRect(),
       r = strip.getBoundingClientRect();
@@ -475,7 +523,7 @@ function log(turn = selectedTurn, page = 0) {
         .map(
           (
             h,
-          ) => `<details><summary><span>${esc(h.hero)} · ${h.label} <small>${st.formation.enabled ? cellName(h.cell, bossBoard(st.formation).width) : 'Цель ' + (h.target + 1)} · Turn ${h.phase + 1} · Chain ${h.chain}</small></span><b>${num(h.avg)}</b>${icon('down', 15)}</summary>
+          ) => `<details><summary><span>${esc(h.hero)} · ${h.label} <small>${st.formation.enabled ? cellName(h.cell, st.formation.guild ? 5 : 4) : 'Цель ' + (h.target + 1)} · Turn ${h.phase + 1} · Chain ${h.chain}</small></span><b>${num(h.avg)}</b>${icon('down', 15)}</summary>
       <div class="inner"><div class="kv">${[
         ['Тип', TYPES[h.type]],
         ['База', h.type === 'constant' ? num(h.base) : num(h.power) + ' × ' + h.coef + '% → ' + num(h.base)],
@@ -646,7 +694,7 @@ function picker(mode = 'all') {
 function reorder() {
   openDialog(
     'Порядок действий · Ход ' + (selectedTurn + 1),
-    '<p class="note">Действия выполняются сверху вниз. На компьютере также можно перетаскивать карточки в отряде.</p>' +
+    '<p class="note">Действия выполняются сверху вниз. Стрелки меняют порядок только на выбранном ходу.</p>' +
       frame()
         .order.map((slot, i) => {
           const s = plannedSlot(st, db, slot, selectedTurn);
@@ -665,29 +713,27 @@ function move(i, j) {
   if (modal.open) reorder();
 }
 function equip(id) {
-  const c = db[id],
-    s = current();
+  const c = db[id];
   if (st.team.some((x, i) => x && i !== st.pick && db[x.id].hero === c.hero)) {
     message('Этот персонаж уже в отряде');
     return;
   }
-  const same = s && db[s.id].hero === c.hero;
   const base = st.team[st.pick];
-  if (same && st.plan.turns > 1) {
-    st.plan.moves[st.pick][selectedTurn] = id;
-    selectedProfile();
-  } else {
+  if (!base || db[base.id].hero !== c.hero) {
     if (base) st.profiles[base.id] = base;
-    const next = structuredClone(st.profiles[id] || newSlot(c));
-    if (same && !st.profiles[id])
-      for (const k of ['power', 'hp', 'cr', 'cd', 'prop', 'guard', 'amp']) next[k] = s[k];
-    if (!same) resetSlot(st.pick);
-    else st.plan.moves[st.pick][0] = 'auto';
-    st.team[st.pick] = next;
+    resetSlot(st.pick);
+    st.team[st.pick] = { ...structuredClone(st.profiles[id] || newSlot(c)), mode: 'skill' };
   }
-  tab = 'hero';
+  openSetup(st.pick, id);
   modal.close();
   render();
+}
+function openSetup(i, id) {
+  if (tab !== 'hero') returnTab = tab;
+  st.pick = i;
+  profileId = id ?? st.team[i]?.id ?? null;
+  tab = 'hero';
+  view = 'team';
 }
 function builds() {
   openDialog(
@@ -746,14 +792,14 @@ function help() {
   openDialog(
     'Как считается DMG',
     `<h3>Отряд и порядок</h3>
-    <p>Выберите до пяти персонажей. Кнопка × убирает героя из всех ходов. Карточки действуют слева направо. Для перестановки перетащите их или откройте «Порядок». Укажите параметры с экипировкой до Buff. В стартовой сборке стоят примерные значения. Для каждого Costume доступны уровень, Skill Potential и, если предусмотрено, Burst. Ручные коэффициенты заменяют табличные до сброса.</p>
-    <p>Подчёркнутые термины можно прочитать по-русски. Наведите курсор, нажмите на термин или перейдите к нему клавишей Tab. Формулы в подсказках используют проценты из полей.</p>
+    <p>Откройте «Отряд», чтобы набрать до пяти героев и настроить их Costume. Нажмите × для удаления героя из всех ходов. Редактирование параметров действует на все применения этого Costume. Основной Costume используется в режиме Auto. Кнопка «К бою» возвращает к текущему ходу. В «Ходы» задайте действие каждого героя и откройте «Порядок» для перестановки.</p>
+    <p>Наведите курсор на подчёркнутый термин или коснитесь его, чтобы открыть пояснение.</p>
     <h3>Расстановка и Weak Points</h3>
     <p>В «Поле» включите расчёт по клеткам. Выберите персонажа, затем свободное место или перетащите его. Позиция задаёт ряд атаки и охват Aura. Поле босса читается слева направо. При пустом ряде берётся ближайший занятый, при равенстве — верхний. Front выбирает первую клетку, Skip пропускает её, если есть следующая. В режиме Main Target можно указать клетку вручную. Этот выбор важнее Concentrated Fire и автоматического наведения.</p>
-    <p>Full Range — тренировочное поле 9 × 9. У всех героев Auto по умолчанию направлен в центр. «Под Skill» оставляет только клетки выбранной атаки. Ручной Main Target сохраняется отдельно для каждого хода и поля. Счётчик Range показывает охваченные клетки и полный размер области.</p>
     <p>У каждой части босса свои Chain, Weak Point и Debuff. Показатель HP общий. Начальные параметры у частей одинаковы. Range обрезается у краёв. Ручные исключения из Buff учитываются и здесь. Шаблоны задают геометрию, характеристики босса редактируются отдельно.</p>
     <h3>План на 1–10 ходов отряда</h3>
-    <p>Один шаг по умолчанию включает действие отряда и фазу босса. Длительности указаны в игровых Turns. При шаге 2 Buff на 4 Turns действует в двух ходах отряда. Для каждого Costume отдельно отслеживается Cooldown. После 3 Turns ожидания Skill, использованный в Turn 1, снова доступен в Turn 5. В «Ходы» можно изменить шаг, SP и действия. Кнопки над карточками переключают ход. Порядок, позиции, Main Target и Costume задаются отдельно на каждом ходу. Отряд, поле босса и параметры каждого Costume общие. В режиме Auto повторяется исходное действие персонажа. В серии при недоступном Skill выполняется Basic Attack, если включена замена.</p>
+    <p>По умолчанию шаг равен двум игровым фазам. При шаге 2 Buff на 4 Turns охватывает два хода отряда. У каждого Costume отдельный Cooldown. Например, при CD 3 после применения в Turn 1 навык доступен с Turn 5. Недоступные варианты заблокированы в списке. В Auto, при копировании и пересчёте несостоявшийся Skill заменяется на Basic Attack с указанием причины.</p>
+    <p>У отряда максимум 20 SP. Начисления сверх лимита сгорают сразу. Возврат SP считается после каждой атаки. В конце хода учитываются отложенные эффекты, перед следующим ходом — SP Recovery.</p>
     <h3>Расчёт DMG</h3>
     <p>Base DMG × Crit × (1 − DEF или Magic Resistance) × (1 − Barrier) × (1 + Augmentation + Vulnerability) × Property × (1 + Chain до попадания × Chain DMG) × Weak Point × Final DMG.</p>
     <p>Защита после Debuff ограничена 0–90%. Fixed DMG и Pure DMG игнорируют её и Vulnerability. Fixed DMG не получает Crit. При преимуществе учитывается Property DMG, включая базовые 50%. Fire сильнее Wind, Wind сильнее Water, Water сильнее Fire. Light и Dark сильны друг против друга.</p>
@@ -974,7 +1020,7 @@ function validate(p) {
     assert(
       Number.isInteger(state.enemy.targets) &&
         state.enemy.targets >= 1 &&
-        state.enemy.targets <= PRACTICE_CELLS &&
+        state.enemy.targets <= MAX_TARGETS &&
         state.mods.ticks <= 20,
     );
     assert(state.profiles && typeof state.profiles === 'object');
@@ -1005,7 +1051,9 @@ function restore(p) {
   saved = p.saved;
   rebuild();
   view = 'team';
-  tab = 'hero';
+  tab = 'plan';
+  profileId = null;
+  returnTab = 'plan';
 }
 $('restore').onchange = async (e) => {
   const file = e.target.files[0];
@@ -1035,24 +1083,40 @@ function handle(action) {
   if (handleStrategy(cmd, arg)) return;
   switch (cmd) {
     case 'calc':
-      modal.close();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
+      tab = tab === 'hero' ? returnTab : 'plan';
+      profileId = null;
+      window.scrollTo({ top: 0 });
+      break;
     case 'close':
       modal.close();
       return;
+    case 'settings':
+      openSetup(i, battle.turns[selectedTurn].party[i]?.c.id);
+      window.scrollTo({ top: 0 });
+      break;
+    case 'profile':
+      profileId = arg;
+      break;
+    case 'makeDefault': {
+      const base = st.team[st.pick];
+      st.profiles[base.id] = base;
+      st.team[st.pick] = { ...structuredClone(s), mode: 'skill' };
+      message('Основной Costume для Auto изменён');
+      break;
+    }
     case 'pick':
-      st.pick = i;
-      if (tab !== 'board') tab = 'hero';
-      if (view !== 'team') view = String(i);
+      openSetup(i);
       break;
     case 'inspect':
       st.pick = i;
       view = String(i);
-      tab = 'hero';
+      tab = 'plan';
       break;
     case 'tab':
-      tab = arg;
+      if (arg === 'hero') {
+        openSetup(st.pick);
+        window.scrollTo({ top: 0 });
+      } else tab = arg;
       break;
     case 'lvl':
       s.lvl = i;
@@ -1083,8 +1147,7 @@ function handle(action) {
     case 'catalog':
       return picker();
     case 'add':
-      st.pick = frame().order[i];
-      tab = 'hero';
+      openSetup(i);
       render();
       return picker();
     case 'equip':
@@ -1118,7 +1181,8 @@ function handle(action) {
       selectedTurn = 0;
       st = structuredClone(saved[i].state);
       view = 'team';
-      tab = 'hero';
+      tab = 'plan';
+      profileId = null;
       modal.close();
       break;
     case 'del':
@@ -1135,7 +1199,8 @@ function handle(action) {
         () => {
           st = defaults(db);
           view = 'team';
-          tab = 'hero';
+          profileId = null;
+          tab = 'plan';
           render();
         },
       );
@@ -1143,7 +1208,7 @@ function handle(action) {
       return;
   }
   render();
-  if (cmd === 'inspect' || (cmd === 'tab' && window.innerWidth < 900))
+  if (cmd === 'inspect' || (cmd === 'tab' && tab !== 'hero' && window.innerWidth < 900))
     $('editor').scrollIntoView({ block: 'nearest' });
 }
 document.addEventListener('click', (e) => {
@@ -1182,14 +1247,7 @@ function update(el, commit = false) {
     if (!v) s.exclude.push(hero);
   }
   if (group === 'pot') s.pots[key] = v;
-  if (
-    group === 's' &&
-    key === 'mode' &&
-    (st.plan.turns > 1 ||
-      (st.plan.moves[st.pick][selectedTurn] && st.plan.moves[st.pick][selectedTurn] !== 'auto'))
-  ) {
-    st.plan.moves[st.pick][selectedTurn] = v === 'skill' ? s.id : v;
-  } else if (group === 's') s[key] = v;
+  if (group === 's') s[key] = v;
   if (group === 'enemy' || group === 'mods') st[group][key] = v;
   if (el.type !== 'number') {
     render();
@@ -1220,30 +1278,18 @@ document.addEventListener('input', (e) => {
 document.addEventListener('change', (e) => {
   if (e.target.dataset.key) update(e.target, true);
 });
-$('squad').ondragstart = (e) => {
-  drag = +e.target.closest('[data-slot]').dataset.slot;
-  e.dataTransfer.setData('text/plain', String(drag));
-};
-$('squad').ondragover = (e) => {
-  if (drag !== null) e.preventDefault();
-};
-$('squad').ondrop = (e) => {
-  e.preventDefault();
-  const card = e.target.closest('.member');
-  if (card && drag !== null) move(drag, [...$('squad').children].indexOf(card));
-  drag = null;
-};
-$('squad').ondragend = () => (drag = null);
 $('nav').innerHTML = [
-  ['calc', 'calc', 'Калькулятор'],
+  ['calc', 'calc', 'Бой'],
+  ['tab:hero', 'hero', 'Отряд'],
   ['catalog', 'layers', 'Костюмы'],
-  ['builds', 'folder', 'Мои сборки'],
+  ['builds', 'folder', 'Сборки'],
 ]
   .map(([a, k, n]) => btn(a, icon(k) + n, a === 'calc' ? 'active' : ''))
   .join('');
 $('help').innerHTML = icon('help', 19) + '<span>Справка</span>';
 $('help').setAttribute('aria-label', 'Справка');
 $('actions').innerHTML =
+  btn('calc', icon('left', 17) + '<span>К бою</span>', 'ghost backToBattle', 'Вернуться к бою') +
   btn('order', icon('swap', 17) + '<span>Порядок</span>', 'ghost', 'Порядок действий') +
   btn('reset', icon('reset', 17) + '<span>Сбросить</span>', 'ghost', 'Сбросить') +
   btn('save', icon('save', 17) + 'Сохранить сборку', 'primary', 'Сохранить сборку');

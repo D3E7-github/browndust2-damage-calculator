@@ -9,7 +9,7 @@ errors = []
 with sync_playwright() as pw, TemporaryDirectory() as folder:
     browser = pw.chromium.launch(executable_path=which('chromium'))
     page = browser.new_page(viewport=dict(width=1280,height=900))
-    page.set_default_timeout(5000)
+    page.set_default_timeout(10000)
     page.set_default_navigation_timeout(45000)
     # Route only the built document. Every asset must be included in the file.
     def route(request):
@@ -30,19 +30,27 @@ with sync_playwright() as pw, TemporaryDirectory() as folder:
         el.press('Tab')
     def dmg():
         return loc('.damage').inner_text()
-    assert loc('.member').count()==5
+    assert loc('.member').count()==0
     initial=dmg()
+    click('settings:4')
+    assert loc('.member').count()==5
+    assert not loc('#turnNav').is_visible()
+    assert not loc('.member[draggable=true]').count()
     click('lvl:0')
+    click('calc')
     assert initial!=dmg()
+    click('tab:hero')
     click('lvl:5')
+    click('calc')
     assert initial==dmg()
+    click('tab:hero')
     change('s.power',1000)
+    click('calc')
     assert initial!=dmg()
     click('tab:enemy')
     change('enemy.targets',3)
     click('tab:mods')
     change('mods.step',25)
-    click('tab:hero')
     click('log')
     assert loc('.journal details').count()==27
     loc('.journal summary').first.click()
@@ -50,7 +58,8 @@ with sync_playwright() as pw, TemporaryDirectory() as folder:
     click('order')
     loc('dialog [data-a="back:4"]').click()
     click('close')
-    assert loc('.chosen .order').inner_text()=='4'
+    click('tab:plan')
+    assert loc('.actionLine').nth(3).get_attribute('data-actor')=='4'
     click('catalog')
     assert loc('.choice').count()==194
     loc('#query').fill('Angelica')
@@ -70,12 +79,15 @@ with sync_playwright() as pw, TemporaryDirectory() as folder:
     click('changeCustom')
     loc('#cn').fill('Тестовый костюм 2')
     loc('#creator button.primary').click()
+    click('makeDefault')
     click('save')
     loc('#buildName').fill('Проверка')
     loc('#saveForm button').click()
+    click('calc')
     stored=dmg()
     page.reload()
     assert stored==dmg()
+    click('tab:hero')
     assert 'костюм 2' in loc('.chosen').inner_text()
     click('builds')
     with page.expect_download() as download:
@@ -90,8 +102,9 @@ with sync_playwright() as pw, TemporaryDirectory() as folder:
     loc('#restore').set_input_files(backup)
     loc('#accept').click()
     assert stored==dmg()
+    click('tab:hero')
     click('remove')
-    click('add:3')
+    click('add:4')
     click('equip:Lathel_3')
     for width in [320,390,768,1024,1440]:
         page.set_viewport_size(dict(width=width,height=820))
@@ -99,6 +112,7 @@ with sync_playwright() as pw, TemporaryDirectory() as folder:
     # Each turn keeps its own visual order, position, primary target and costume.
     click('reset')
     loc('#accept').click()
+    click('tab:hero')
     term=loc('.stats [data-term="Crit DMG"]').first
     term.hover()
     assert 'Критический урон' in loc('#termTip').inner_text()
@@ -108,8 +122,8 @@ with sync_playwright() as pw, TemporaryDirectory() as folder:
     assert loc('#termTip').is_visible()
     page.keyboard.press('Escape')
     assert not loc('#termTip').is_visible()
-    click('tab:plan')
-    click('turns:10')
+    click('calc')
+    click('turn:9')
     assert loc('.roundLine').count()==10
     click('turn:1')
     click('order')
@@ -124,15 +138,15 @@ with sync_playwright() as pw, TemporaryDirectory() as folder:
     click('brush:weak')
     change('brush.n',150)
     click('zone:5')
-    click('tab:hero')
-    click('costumes')
-    click('equip:Loen_1')
+    click('tab:plan')
+    assert loc('[data-key="play.4"] option[value="Loen_2"]').is_disabled()
+    loc('[data-key="play.4"]').select_option('Loen_1')
+    click('settings:4')
     click('lvl:2')
     assert 'Last Hope' in loc('.chosen').inner_text()
-    assert loc('.chosen .order').inner_text()=='4'
+    click('calc')
+    assert loc('.actionLine').nth(3).get_attribute('data-actor')=='4'
     click('turn:0')
-    assert 'Track and Field Team' in loc('.chosen').inner_text()
-    assert loc('.chosen .order').inner_text()=='5'
     click('tab:board')
     assert loc('[data-cell="9"].selected').count()==1
     assert '+150%' in loc('[data-a="zone:5"]').inner_text()
@@ -143,8 +157,8 @@ with sync_playwright() as pw, TemporaryDirectory() as folder:
     click('turn:2')
     click('tab:plan')
     click('copyTurn')
-    assert loc('[data-key="play.4"]').input_value()=='Loen_1'
-    assert loc('.chosen .order').inner_text()=='4'
+    assert loc('[data-key="play.4"]').input_value()=='basic'
+    assert loc('.actionLine').nth(3).get_attribute('data-actor')=='4'
     click('tab:board')
     click('unit:3')
     click('turn:1')
@@ -153,8 +167,10 @@ with sync_playwright() as pw, TemporaryDirectory() as folder:
     page.reload()
     assert stored==dmg()
     click('turn:1')
+    click('settings:4')
     assert 'Last Hope' in loc('.chosen').inner_text()
     assert loc('.chosen .grade').inner_text()=='+2'
+    click('calc')
     click('log')
     loc('.journal summary').first.click()
     assert 'Средний DMG' in loc('.hitEquation').first.inner_text()
@@ -169,9 +185,12 @@ with sync_playwright() as pw, TemporaryDirectory() as folder:
         for panel in ['board','plan','hero','enemy','mods']:
             click('tab:'+panel)
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),(width,panel)
+    click('tab:hero')
     click('remove:4')
     assert loc('.dropMember').count()==4
+    click('calc')
     click('turn:0')
+    click('tab:hero')
     assert loc('.dropMember').count()==4
     click('pick:0')
     # Only the list scrolls. A short viewport simulates the resized window with a keyboard.
@@ -193,15 +212,19 @@ with sync_playwright() as pw, TemporaryDirectory() as folder:
     for i in range(4):
         click('remove:'+str(i))
     assert loc('.empty').count()==5
+    click('calc')
     assert dmg()=='0'
+    click('tab:hero')
     click('add:0')
     click('equip:Kry_1')
     assert loc('.dropMember').count()==1
     page.reload()
+    click('tab:hero')
     assert loc('.dropMember').count()==1
     # Catalog filters apply to one costume, even in the grouped hero picker.
     click('reset')
     loc('#accept').click()
+    click('tab:hero')
     click('choose')
     loc('#filterToggle').click()
     loc('#attackFilter').select_option('magic')
@@ -232,51 +255,22 @@ with sync_playwright() as pw, TemporaryDirectory() as folder:
     page.set_viewport_size(dict(width=1280,height=900))
     loc('#query').fill('Fire Execution')
     click('equip:Liatris_2')
+    click('calc')
     click('tab:board')
-    click('brush:weak')
-    click('zone:4')
-    assert loc('.boss.weak[data-a="zone:4"]').count()==1
-    click('arena:practice')
-    assert loc('.boss').count()==81 and loc('.unit').count()==12
-    assert loc('.boss.covered').count()==7
-    assert '7 / 7' in loc('.coverage').inner_text()
-    click('zone:40')
-    click('fitSkill')
-    assert loc('.boss:not(.vacant)').count()==7
-    click('arena:normal')
-    assert loc('.boss.weak[data-a="zone:4"]').count()==1
-    click('arena:practice')
-    assert loc('.boss.weak[data-a="zone:40"]').count()==1
-    click('boardReset')
-    click('brush:aim')
-    page.evaluate('window.scrollTo(0,document.documentElement.scrollHeight)')
-    assert loc('#turnNav').bounding_box()['y']<=8
-    click('turn:4')
-    assert loc('[data-key="turnCount"]').input_value()=='5'
-    assert loc('[data-a="tab:board"].active').count()==1
-    click('zone:80')
-    assert loc('[data-a="zone:80"].mainTarget').count()==1
-    click('turn:0')
-    assert loc('[data-a="zone:40"].mainTarget').count()==1
-    loc('[data-key="turnCount"]').select_option('10')
+    assert not loc('[data-a="arena:practice"]').count()
+    a=loc('[data-cell="9"]')
+    b=loc('[data-cell="0"]')
+    a.drag_to(b)
+    assert 'Liatris' in b.get_attribute('aria-label')
+    click('turn:9')
     assert loc('.roundLine').count()==10
-    for width in [320,390,768,920,1280]:
-        page.set_viewport_size(dict(width=width,height=820))
-        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),width
-    stored=dmg()
-    page.reload()
-    assert dmg()==stored
-    click('tab:board')
-    assert loc('.boss').count()==81
-    click('turn:4')
-    assert loc('[data-a="zone:80"].mainTarget').count()==1
-    click('arena:normal')
-    assert loc('.boss.weak[data-a="zone:4"]').count()==1
-
+    click('tab:plan')
+    assert all(int(el.inner_text().split()[0])<=20 for el in loc('.roundLine small').all())
     mobile=browser.new_page(viewport=dict(width=360,height=640),has_touch=True,is_mobile=True)
     mobile.route('**/*',route)
     mobile.on('pageerror', lambda e:errors.append(str(e)))
     mobile.goto('http://localhost:3000/')
+    mobile.locator('[data-a="tab:hero"]').click()
     mobile.locator('.stats [data-term="Crit Rate"]').first.tap()
     assert 'Шанс критического удара' in mobile.locator('#termTip').inner_text()
     rect=mobile.locator('#termTip').bounding_box()

@@ -210,26 +210,15 @@ function resolve(c, s) {
   };
 }
 // Row-major cells. The ally field faces right. X = 0 on the boss is the front column.
+const MAX_SP = 20;
+const MAX_TARGETS = 81; // The manual target count remains independent of the board.
 const PATTERNS = typeof module === 'undefined' ? gameRanges : require('./ranges.json');
-// Full Range is a separate practice board. The ally grid always uses the selected game mode.
-const PRACTICE_WIDTH = 9;
-const PRACTICE_CELLS = PRACTICE_WIDTH ** 2;
-const PRACTICE_CENTER = Math.floor(PRACTICE_CELLS / 2);
-const autoTargets = () => Array(5).fill(-1);
-function bossBoard(f, setup = f) {
-  return f.practice
-    ? { width: PRACTICE_WIDTH, height: PRACTICE_WIDTH, cells: f.practiceCells, aim: setup.practiceAim }
-    : { width: f.guild ? 5 : 4, height: f.guild ? 5 : 3, cells: f.cells, aim: setup.aim };
-}
 function newFormation(guild = false) {
   return {
     enabled: false,
     guild,
     positions: guild ? [7, 12, 11, 13, 17] : [1, 5, 4, 6, 9],
-    aim: autoTargets(),
-    practice: false,
-    practiceAim: autoTargets(),
-    practiceCells: Array(PRACTICE_CELLS).fill(0),
+    aim: [-1, -1, -1, -1, -1],
     cells: guild
       ? [100, -1, -1, -1, 0, -1, 0, 0, 0, -1, 0, 0, 100, 100, -1, -1, 0, 0, 0, -1, 100, -1, -1, -1, 0]
       : [-1, -1, 100, 0, 0, 200, 100, 0, -1, -1, 100, 0],
@@ -241,7 +230,6 @@ function newPlan() {
     stride: 2,
     regen: 6,
     basic: 1,
-    strict: true,
     frames: [],
     moves: Array.from({ length: 5 }, () => []),
   };
@@ -253,7 +241,6 @@ function frameFor(state, turn) {
       order: state.team.map((_, i) => i),
       positions: state.formation?.positions,
       aim: state.formation?.aim,
-      practiceAim: state.formation?.practiceAim,
     }
   );
 }
@@ -261,7 +248,6 @@ function cellName(index, width) {
   return String.fromCharCode(65 + (index % width)) + (1 + Math.floor(index / width));
 }
 function shapeCells(code, anchor, width, height) {
-  if (code === 'all') return Array.from({ length: width * height }, (_, i) => i);
   return PATTERNS[code].flatMap(([dx, dy]) => {
     const x = (anchor % width) + dx,
       y = Math.floor(anchor / width) + dy;
@@ -271,7 +257,7 @@ function shapeCells(code, anchor, width, height) {
 function targetsFor(state) {
   const f = state.formation;
   return f?.enabled
-    ? bossBoard(f).cells.flatMap((v, i) => (v >= 0 ? [i] : []))
+    ? f.cells.flatMap((v, i) => (v >= 0 ? [i] : []))
     : Array.from({ length: state.enemy.targets }, (_, i) => i);
 }
 function rangeCode(c, s) {
@@ -297,24 +283,13 @@ function targeting(state, a, cells, forced = -1) {
   const allies = shapeCells(code, pos, w, h);
   const isOffensive = effects.some((e) => e.to === 'enemy' || e.key === 'counter');
   if (!isOffensive) return { hits: [], main: -1, allies };
-  const board = bossBoard(f);
   const lane = Math.floor(pos / w);
   const diff = (u) => Math.abs(lane - Math.floor(u / w));
-  let main = cells.includes(board.aim[i]) ? board.aim[i] : forced;
-  if (!cells.includes(main)) {
-    if (f.practice) {
-      // If the centre was erased, aim at the closest remaining part.
-      const mid = Math.floor(PRACTICE_WIDTH / 2);
-      const distance = (k) =>
-        Math.abs((k % PRACTICE_WIDTH) - mid) + Math.abs(Math.floor(k / PRACTICE_WIDTH) - mid);
-      main = cells.reduce((best, k) => (distance(k) < distance(best) ? k : best));
-    } else {
-      const nearest = cells.slice().sort((x, y) => diff(x) - diff(y) || x - y)[0];
-      const row = cells.filter((x) => Math.floor(x / w) === Math.floor(nearest / w));
-      main = row[c.target === 'skip' && row.length > 1 ? 1 : 0];
-    }
-  }
-  const area = shapeCells(code, main, board.width, board.height);
+  const nearest = cells.slice().sort((x, y) => diff(x) - diff(y) || x - y)[0];
+  const row = cells.filter((x) => Math.floor(x / w) === Math.floor(nearest / w));
+  const auto = row[c.target === 'skip' && row.length > 1 ? 1 : 0];
+  const main = cells.includes(f.aim[i]) ? f.aim[i] : cells.includes(forced) ? forced : auto;
+  const area = shapeCells(code, main, w, h);
   const hits = cells.filter((k) => area.includes(k));
   return { hits, main, allies };
 }
@@ -334,9 +309,14 @@ function plannedSlot(state, data, i, turn) {
   const id = state.plan?.moves[i]?.[turn];
   if (!id || id === 'auto') return base;
   if (id === 'basic' || id === 'off') return { ...base, mode: id, extraSP: 0 };
-  if (id === base.id) return { ...base, mode: 'skill' };
   const c = data[id];
   if (!c || c.hero !== data[base.id].hero) return base;
+  return costumeSlot(state, data, i, id);
+}
+function costumeSlot(state, data, i, id) {
+  const base = state.team[i];
+  if (id === base.id) return { ...base, mode: 'skill' };
+  const c = data[id];
   const profile = state.profiles[id];
   return profile
     ? { ...profile, mode: 'skill' }
@@ -365,7 +345,7 @@ function runBattle(state, data) {
     plan,
     time: 0,
     round: 0,
-    sp: mods.sp,
+    sp: clamp(mods.sp, 0, MAX_SP),
     ready: new Map(),
     resources: [],
     fields: new Map(),
@@ -387,7 +367,7 @@ function runBattle(state, data) {
   for (let turn = 0; turn < plan.turns; turn++) {
     session.round = turn;
     session.time = turn * plan.stride;
-    if (turn) session.sp += plan.regen;
+    if (turn) session.sp = clamp(session.sp + plan.regen, 0, MAX_SP);
     const r = runTurn(state, data, session);
     session.sp = r.remaining;
     summary.turns.push(r);
@@ -422,16 +402,9 @@ function runTurn(state, data, session) {
   const { round, time, plan, cells, ready } = session;
   const party = state.team.map((_, i) => actor(plannedSlot(state, data, i, round), i, data));
   const frame = frameFor(state, round);
-  state = {
-    ...state,
-    formation: {
-      ...state.formation,
-      positions: frame.positions,
-      aim: frame.aim,
-      practiceAim: frame.practiceAim ?? state.formation?.practiceAim,
-    },
-  };
-  const order = frame.order.map((i) => party[i]).filter((a) => a && a.s.mode !== 'off');
+  state = { ...state, formation: { ...state.formation, positions: frame.positions, aim: frame.aim } };
+  const participants = frame.order.map((i) => party[i]).filter(Boolean);
+  const order = participants.filter((a) => a.s.mode !== 'off');
   const result = {
     ...blankTotals(),
     round,
@@ -459,7 +432,18 @@ function runTurn(state, data, session) {
   let focusCell = session.focusUntil > time ? session.focus : -1;
   session.resources = session.resources.filter((r) => r.until > time);
   // SP & cooldown checks use the effective range and the actual action chosen for this turn.
-  for (const a of order) {
+  // Capture legal choices at this exact point, including earlier cooldown reductions.
+  for (const a of participants) {
+    a.cooldowns = Object.fromEntries(
+      [...ready]
+        .filter(([id, at]) => data[id].hero === a.c.hero && at > time)
+        .map(([id, at]) => [id, at - time]),
+    );
+    a.available = result.remaining;
+    if (a.s.mode === 'off') {
+      a.cost = a.gain = 0;
+      continue;
+    }
     a.requested = a.s.id;
     a.castPositions = frame.positions;
     a.area = targeting(state, a, cells, focusCell);
@@ -467,20 +451,17 @@ function runTurn(state, data, session) {
     const offset = sum(costModifiers, (r) => r.delta);
     const skillCost = a.s.mode === 'skill' ? Math.max(0, a.sp + offset) + a.s.extraSP : 0;
     const cost = skillCost + sum(a.resource, (r) => (r.kind === 'use' ? r.n : 0));
-    const wait = Math.max(0, (ready.get(a.c.id) || 0) - time);
+    const wait = a.cooldowns[a.c.id] || 0;
     a.reason = '';
-    a.available = result.remaining;
-    if (multi && a.s.mode === 'skill' && (wait || result.remaining < cost)) {
-      a.reason = wait ? 'Cooldown · ' + wait : 'SP · ' + result.remaining + ' / ' + cost;
-      if (plan.strict) {
-        const basic = { ...a.s, mode: 'basic', extraSP: 0 };
-        Object.assign(a, { s: basic }, resolve(a.c, basic));
-        a.area = targeting(state, a, cells, focusCell);
-      }
+    if (a.s.mode === 'skill' && (wait || result.remaining < cost)) {
+      a.reason = wait ? 'Cooldown · ' + wait + ' Turns' : 'SP · ' + result.remaining + ' / ' + cost;
+      const basic = { ...a.s, mode: 'basic', extraSP: 0 };
+      Object.assign(a, { s: basic }, resolve(a.c, basic));
+      a.area = targeting(state, a, cells, focusCell);
     }
     const skill = a.s.mode === 'skill';
     a.cost = skill ? cost : 0;
-    a.gain = multi && !skill ? plan.basic : 0;
+    a.gain = skill ? 0 : plan.basic;
     const targets = a.area.hits.length,
       hits = sum(a.effects, (e) => (e.key === 'hit' ? e.hits : 0));
     let reduction = 0;
@@ -517,18 +498,22 @@ function runTurn(state, data, session) {
     result.sp += a.cost;
     result.remaining -= a.cost;
     result.shortfall = Math.max(result.shortfall, -result.remaining);
+    a.gain = clamp(a.gain, 0, MAX_SP - result.remaining);
     result.remaining += a.gain;
     result.restored += a.gain;
   }
-  const deferred = sum(session.resources, (r) => (r.kind === 'end' ? r.n : 0));
+  const deferred = clamp(
+    sum(session.resources, (r) => (r.kind === 'end' ? r.n : 0)),
+    0,
+    MAX_SP - result.remaining,
+  );
   result.restored += deferred;
   result.remaining += deferred;
   // Every boss part has its own debuffs, chain and DoT clock.
-  const boss = state.formation?.enabled ? bossBoard(state.formation) : null;
   for (let target = 0; target < cells.length; target++) {
     const cell = cells[target],
       prev = session.fields.get(cell);
-    const weakPoint = boss ? boss.cells[cell] : b.weak;
+    const weakPoint = state.formation?.enabled ? state.formation.cells[cell] : b.weak;
     let main = false,
       now = time;
     let manualVuln = prev?.manualVuln ?? true,
@@ -962,15 +947,12 @@ function runTurn(state, data, session) {
 if (typeof module !== 'undefined')
   module.exports = {
     runBattle,
+    MAX_SP,
+    costumeSlot,
     newSlot,
     defaults,
     resolve,
     targetsFor,
-    bossBoard,
-    shapeCells,
-    PRACTICE_WIDTH,
-    PRACTICE_CELLS,
-    PRACTICE_CENTER,
     targeting,
     newFormation,
     newPlan,
