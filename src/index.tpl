@@ -13,6 +13,7 @@
 <div class="brand"><svg viewBox="0 0 56 56" fill="none" stroke="currentColor"><path d="M28 2 47 28 28 54 9 28Z M28 10 41 28 28 46 15 28Z"/><path fill="currentColor" d="M28 5 31 16 28 38 25 16Z M1 14 19 21 24 29 11 24Z M7 26 21 31 25 38 14 33Z M55 14 37 21 32 29 45 24Z M49 26 35 31 31 38 42 33Z"/></svg><span>BrownDust <b>II</b></span></div>
 <nav id="nav"></nav><button data-a="help" class="ghost help" id="help"></button>
 </div></header>
+<section class="wrap" id="library" hidden></section>
 <main class="wrap">
 <div class="title"><h1>Калькулятор урона</h1><div id="actions"></div></div>
 <div id="turnNav"></div>

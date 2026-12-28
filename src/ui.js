@@ -321,6 +321,7 @@ function heroEditor() {
   return `<div class="selectors">
     <div><div class="label">Персонаж</div>${btn('choose', portrait(c) + '<span>' + esc(c.hero) + '</span>' + icon('down', 16), 'picker ' + c.element)}</div>
     <div><div class="label">Costume</div>${btn('costumes', '<span>' + esc(c.name) + '</span>' + icon('down', 16), 'picker')}</div></div>
+    <div class="row end">${btn('pickAll', icon('search', 15) + 'Выбрать из всех костюмов', 'link')}</div>
     <div class="levels"><div><div class="label">Costume Level</div>${group('lvl', grades(6), s.lvl)}</div>
     <div class="profileDefault">${st.team[st.pick].id === s.id && st.team[st.pick].mode === 'skill' ? '<span class="gold">Основной · Auto</span>' : btn('makeDefault', 'Сделать основным', 'outline')}</div></div>
     <hr>${head('stats', 'Характеристики', btn('base', icon('reset', 14) + 'Базовые', 'link', 'Взять базовые параметры максимального уровня без экипировки'))}
@@ -476,6 +477,9 @@ function drawResult() {
   markTerms($('result'));
 }
 function render() {
+  $('library').hidden = true;
+  $('library').replaceChildren();
+  document.querySelector('main').hidden = false;
   selectedTurn = clamp(selectedTurn, 0, st.plan.turns - 1);
   battle = runBattle(st, db);
   drawTeam();
@@ -615,24 +619,99 @@ function catalogFilters() {
     <div class="filterFoot"><small>+5 · Skill Potential и Burst включены. Buff для союзников.</small>
     <button type="button" class="link" id="clearFilters">${icon('reset', 14)}Сбросить</button></div></div>`;
 }
+function libraryEntry(id) {
+  const c = db[id],
+    sample = newSlot(c);
+  sample.burst = c.burst.length;
+  openDialog(c.hero + ' · ' + c.name, '<div id="record"></div>', true);
+  function draw() {
+    const skill = resolve(c, sample),
+      code = rangeCode(c, sample),
+      shape = PATTERNS[code];
+    const r = Math.max(1, ...shape.flat().map(Math.abs)),
+      w = r * 2 + 1;
+    const cells = new Set(shape.map(([x, y]) => (y + r) * w + x + r));
+    const diagram = range(w * w)
+      .map(
+        (k) =>
+          '<i class="' + (k === Math.floor((w * w) / 2) ? 'origin' : cells.has(k) ? 'hit' : '') + '"></i>',
+      )
+      .join('');
+    const lines = skill.effects.map((e) => '<li>' + esc(describeEffect(e, c)) + '</li>').join('');
+    const upgrades = c.potential
+      .map(
+        (u, i) =>
+          '<label class="tick"><input type="checkbox" data-preview="' +
+          i +
+          '" ' +
+          (sample.pots[i] ? 'checked' : '') +
+          '><span>' +
+          esc(u.label) +
+          '</span></label>',
+      )
+      .join('');
+    $('record').innerHTML = `<div class="recordHead ${c.element}">${portrait(c)}<div><h3>${esc(c.skill)}</h3>
+      <small>${c.stars ? c.stars + '★ · ' : ''}${ELEMENTS[c.element]} · ${c.magic ? 'Magic' : 'Physical'} · ${c.target === 'skip' ? 'Skip' : 'Front'}</small>
+      <div class="gold">${skill.sp} SP · ${skill.cd} Cooldown · Range ${code === 'all' ? 'All' : shape.length}</div></div>
+      <div class="shape" style="--size:${w}" aria-label="Range">${diagram}</div></div>
+      <div class="sub">Costume Level</div>${group('previewLevel', grades(6), sample.lvl)}
+      <ul class="recordEffects">${lines || '<li>Нет эффектов, влияющих на DMG в калькуляторе.</li>'}</ul>
+      ${upgrades ? '<div class="sub">Skill Potential</div><div class="checks">' + upgrades + '</div>' : ''}
+      ${c.burst.length ? '<div class="sub">Burst</div>' + group('previewBurst', grades(c.burst.length + 1), sample.burst) + c.burst.map((u, i) => '<div class="note ' + (i < sample.burst ? 'gold' : '') + '">+' + (i + 1) + ' · ' + esc(u.label) + '</div>').join('') : ''}
+      <hr><div class="sub">Базовые характеристики</div>
+      <div>${c.magic ? 'MATK' : 'ATK'} ${num(c.base.power)} · HP ${num(c.base.hp)} · Crit Rate ${c.base.cr}% · Crit DMG ${c.base.cd}%</div>
+      <p class="note">Предпросмотр не меняет настройки отряда.</p>`;
+    markTerms($('record'));
+  }
+  $('record').onclick = (e) => {
+    const button = e.target.closest('button[data-a]');
+    if (!button) return;
+    e.stopPropagation();
+    const [key, value] = button.dataset.a.split(':');
+    sample[key === 'previewLevel' ? 'lvl' : 'burst'] = Number(value);
+    draw();
+  };
+  $('record').onchange = (e) => {
+    sample.pots[e.target.dataset.preview] = e.target.checked;
+    draw();
+  };
+  draw();
+}
 function picker(mode = 'all') {
   const c = costume(),
     same = mode === 'same',
     heroes = mode === 'hero';
-  openDialog(
-    same ? 'Костюмы · ' + c.hero : heroes ? 'Выберите персонажа' : 'Каталог костюмов',
-    `<div class="find"><span class="input">${icon('search')}<input id="query" placeholder="Поиск по имени или костюму" aria-label="Поиск" autocomplete="off"></span><select id="elFilter" aria-label="Property">${option({ '': 'Property', ...ELEMENTS }, '')}</select>
+  const library = mode === 'library';
+  const search = `<div class="find"><span class="input">${icon('search')}<input id="query" placeholder="Поиск по имени или костюму" aria-label="Поиск" autocomplete="off"></span><select id="elFilter" aria-label="Property">${option({ '': 'Property', ...ELEMENTS }, '')}</select>
     <button id="filterToggle" aria-controls="pickerFilters" type="button" aria-expanded="false" aria-label="Фильтры">${icon('sliders', 17)}<span>Фильтры</span><b hidden></b></button></div>
     ${catalogFilters()}
-    <div class="section"><small id="count"></small>${btn('custom', icon('plus', 15) + 'Новый костюм', 'link')}</div><div id="choices"></div>`,
-    true,
-  );
-  modal.classList.add('searchDialog');
-  fitSearch();
+    <div class="section"><small id="count"></small>${library ? '<small>+5 · Skill Potential · Burst</small>' : btn('custom', icon('plus', 15) + 'Новый костюм', 'link')}</div><div id="choices"></div>`;
+  if (library) {
+    document.body.append($('toast'));
+    modal.replaceChildren();
+    document.querySelector('main').hidden = true;
+    for (const item of $('nav').children) item.classList.toggle('active', item.dataset.a === 'catalog');
+    $('library').hidden = false;
+    $('library').innerHTML =
+      '<div class="title"><h1>База костюмов</h1>' +
+      btn('backLibrary', icon('left', 16) + 'Назад', 'outline') +
+      '</div><div class="panel searchDialog">' +
+      search +
+      '</div>';
+    window.scrollTo(0, 0);
+  } else {
+    openDialog(
+      same ? 'Костюмы · ' + c.hero : heroes ? 'Выберите персонажа' : 'Каталог костюмов',
+      search,
+      true,
+    );
+    modal.classList.add('searchDialog');
+    fitSearch();
+  }
   const entries = Object.values(db)
     .filter((cst) => !same || cst.hero === c.hero)
     .map(catalogFacts);
-  const controls = [...modal.querySelectorAll('#elFilter,#pickerFilters select')];
+  const controls = [...(library ? $('library') : modal).querySelectorAll('#elFilter,#pickerFilters select')];
   const toggle = $('filterToggle'),
     filters = $('pickerFilters');
   toggle.onclick = () => {
@@ -677,6 +756,14 @@ function picker(mode = 'all') {
     $('choices').innerHTML =
       items
         .map(({ c: x, sp, hits, attack }) => {
+          if (library)
+            return btn(
+              'record:' + x.id,
+              portrait(x) +
+                `<span><b>${esc(x.hero)} ${x.stars ? '<em>' + x.stars + '★</em>' : ''}</b><small>${esc(x.name)}</small><small class="filterStats">${FILTERS[attack]} · ${sp} SP${hits ? ' · ' + hits + ' Hits' : ''}</small></span>` +
+                icon(x.element),
+              'choice ' + x.element,
+            );
           const used = st.team.some((s, i) => s && i !== st.pick && db[s.id].hero === x.hero);
           return btn(
             'equip:' + x.id,
@@ -1145,6 +1232,12 @@ function handle(action) {
     case 'costumes':
       return picker('same');
     case 'catalog':
+      return picker('library');
+    case 'record':
+      return libraryEntry(arg);
+    case 'backLibrary':
+      return render();
+    case 'pickAll':
       return picker();
     case 'add':
       openSetup(i);

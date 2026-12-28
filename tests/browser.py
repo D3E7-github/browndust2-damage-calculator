@@ -64,11 +64,23 @@ with sync_playwright() as pw, TemporaryDirectory() as folder:
     assert loc('.choice').count()==194
     loc('#query').fill('Angelica')
     assert loc('.choice').count()==3
+    before=page.evaluate('JSON.stringify(localStorage)')
+    click('record:Angelica_1')
+    click('previewLevel:0')
+    loc('#record [data-preview]').first.click()
+    click('previewBurst:1')
+    assert loc('#record .shape').is_visible()
+    click('close')
+    assert loc('#query').input_value()=='Angelica'
+    assert before==page.evaluate('JSON.stringify(localStorage)')
+    click('backLibrary')
+    click('tab:hero')
+    click('pickAll')
     click('equip:Angelica_1')
     click('burst:1')
     click('costumes')
     click('equip:Angelica_2')
-    click('catalog')
+    click('pickAll')
     click('custom')
     loc('#cn').fill('Тестовый костюм')
     loc('#customRows .six input').first.fill('220')
@@ -195,7 +207,7 @@ with sync_playwright() as pw, TemporaryDirectory() as folder:
     assert loc('.dropMember').count()==4
     click('pick:0')
     # Only the list scrolls. A short viewport simulates the resized window with a keyboard.
-    for action in ['catalog','choose','costumes']:
+    for action in ['pickAll','choose','costumes']:
         click(action)
         for width,height in [(1280,780),(390,640),(740,320),(320,215)]:
             page.set_viewport_size(dict(width=width,height=height))
