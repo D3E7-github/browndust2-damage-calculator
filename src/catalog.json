@@ -85,7 +85,8 @@
       }
     ],
     "target": "front",
-    "range": "006"
+    "range": "006",
+    "stars": 5
   },
   {
     "id": "Lathel_2",
@@ -174,7 +175,8 @@
       }
     ],
     "target": "front",
-    "range": "005"
+    "range": "005",
+    "stars": 5
   },
   {
     "id": "Lathel_4",
@@ -268,7 +270,11 @@
       }
     ],
     "target": "front",
-    "range": "007"
+    "range": "007",
+    "stars": 5,
+    "traits": [
+      "barrier"
+    ]
   },
   {
     "id": "Lathel_5",
@@ -363,7 +369,8 @@
       }
     ],
     "target": "front",
-    "range": "007"
+    "range": "007",
+    "stars": 5
   },
   {
     "id": "Lathel_6",
@@ -451,7 +458,8 @@
       }
     ],
     "target": "front",
-    "range": "052"
+    "range": "052",
+    "stars": 5
   },
   {
     "id": "Lathel_3",
@@ -576,7 +584,8 @@
       }
     ],
     "target": "front",
-    "range": "all"
+    "range": "all",
+    "stars": 5
   },
   {
     "id": "Justia_2",
@@ -657,7 +666,8 @@
       }
     ],
     "target": "front",
-    "range": "052"
+    "range": "052",
+    "stars": 5
   },
   {
     "id": "Justia_1",
@@ -739,7 +749,8 @@
       }
     ],
     "target": "front",
-    "range": "014"
+    "range": "014",
+    "stars": 5
   },
   {
     "id": "Justia_3",
@@ -866,7 +877,11 @@
       }
     ],
     "target": "front",
-    "range": "004"
+    "range": "004",
+    "stars": 5,
+    "traits": [
+      "selfHeal"
+    ]
   },
   {
     "id": "Justia_4",
@@ -948,7 +963,8 @@
       }
     ],
     "target": "front",
-    "range": "024"
+    "range": "024",
+    "stars": 5
   },
   {
     "id": "Justia_5",
@@ -1075,7 +1091,11 @@
       }
     ],
     "target": "front",
-    "range": "007"
+    "range": "007",
+    "stars": 5,
+    "traits": [
+      "evasion"
+    ]
   },
   {
     "id": "Scheherazade_1",
@@ -1189,7 +1209,8 @@
       }
     ],
     "target": "front",
-    "range": "047"
+    "range": "047",
+    "stars": 5
   },
   {
     "id": "Scheherazade_2",
@@ -1283,7 +1304,8 @@
       }
     ],
     "target": "front",
-    "range": "011"
+    "range": "011",
+    "stars": 5
   },
   {
     "id": "Scheherazade_3",
@@ -1384,7 +1406,8 @@
       }
     ],
     "target": "front",
-    "range": "062"
+    "range": "062",
+    "stars": 5
   },
   {
     "id": "Scheherazade_4",
@@ -1515,7 +1538,8 @@
       }
     ],
     "target": "front",
-    "range": "030"
+    "range": "030",
+    "stars": 5
   },
   {
     "id": "Gray_1",
@@ -1613,7 +1637,8 @@
       }
     ],
     "target": "skip",
-    "range": "052"
+    "range": "052",
+    "stars": 5
   },
   {
     "id": "Gray_3",
@@ -1712,7 +1737,8 @@
       }
     ],
     "target": "skip",
-    "range": "011"
+    "range": "011",
+    "stars": 5
   },
   {
     "id": "Gray_2",
@@ -1837,7 +1863,8 @@
       }
     ],
     "target": "skip",
-    "range": "052"
+    "range": "052",
+    "stars": 5
   },
   {
     "id": "Gray_4",
@@ -1933,7 +1960,8 @@
       }
     ],
     "target": "skip",
-    "range": "004"
+    "range": "004",
+    "stars": 5
   },
   {
     "id": "Rou_1",
@@ -2064,7 +2092,11 @@
       }
     ],
     "target": "front",
-    "range": "007"
+    "range": "007",
+    "stars": 5,
+    "traits": [
+      "evasion"
+    ]
   },
   {
     "id": "Rou_3",
@@ -2152,7 +2184,11 @@
       }
     ],
     "target": "front",
-    "range": "007"
+    "range": "007",
+    "stars": 5,
+    "traits": [
+      "evasion"
+    ]
   },
   {
     "id": "Rou_2",
@@ -2260,7 +2296,8 @@
       }
     ],
     "target": "front",
-    "range": "all"
+    "range": "all",
+    "stars": 5
   },
   {
     "id": "Rou_4",
@@ -2349,7 +2386,8 @@
       }
     ],
     "target": "front",
-    "range": "015"
+    "range": "015",
+    "stars": 5
   },
   {
     "id": "Olstein_1",
@@ -2456,7 +2494,8 @@
       }
     ],
     "target": "skip",
-    "range": "011"
+    "range": "011",
+    "stars": 5
   },
   {
     "id": "Olstein_2",
@@ -2565,7 +2604,8 @@
       }
     ],
     "target": "skip",
-    "range": "004"
+    "range": "004",
+    "stars": 5
   },
   {
     "id": "Sylvia_1",
@@ -2654,7 +2694,11 @@
       }
     ],
     "target": "front",
-    "range": "007"
+    "range": "007",
+    "stars": 5,
+    "traits": [
+      "barrier"
+    ]
   },
   {
     "id": "Sylvia_3",
@@ -2756,7 +2800,8 @@
       }
     ],
     "target": "front",
-    "range": "054"
+    "range": "054",
+    "stars": 5
   },
   {
     "id": "Sylvia_2",
@@ -2857,7 +2902,8 @@
       }
     ],
     "target": "front",
-    "range": "014"
+    "range": "014",
+    "stars": 5
   },
   {
     "id": "Sylvia_4",
@@ -2979,7 +3025,8 @@
       }
     ],
     "target": "front",
-    "range": "064"
+    "range": "064",
+    "stars": 5
   },
   {
     "id": "Rubia_1",
@@ -3109,7 +3156,8 @@
       }
     ],
     "target": "front",
-    "range": "010"
+    "range": "010",
+    "stars": 5
   },
   {
     "id": "Rubia_2",
@@ -3213,7 +3261,8 @@
       }
     ],
     "target": "front",
-    "range": "034"
+    "range": "034",
+    "stars": 5
   },
   {
     "id": "Rubia_3",
@@ -3314,7 +3363,11 @@
       }
     ],
     "target": "front",
-    "range": "033"
+    "range": "033",
+    "stars": 5,
+    "traits": [
+      "evasion"
+    ]
   },
   {
     "id": "Rubia_4",
@@ -3420,7 +3473,8 @@
       }
     ],
     "target": "front",
-    "range": "024"
+    "range": "024",
+    "stars": 5
   },
   {
     "id": "Eclipse_1",
@@ -3502,7 +3556,11 @@
       }
     ],
     "target": "skip",
-    "range": "033"
+    "range": "033",
+    "stars": 5,
+    "traits": [
+      "selfHeal"
+    ]
   },
   {
     "id": "Eclipse_2",
@@ -3603,7 +3661,8 @@
       }
     ],
     "target": "skip",
-    "range": "031"
+    "range": "031",
+    "stars": 5
   },
   {
     "id": "Eclipse_3",
@@ -3711,7 +3770,8 @@
       }
     ],
     "target": "skip",
-    "range": "011"
+    "range": "011",
+    "stars": 5
   },
   {
     "id": "Eclipse_4",
@@ -3806,7 +3866,8 @@
       }
     ],
     "target": "skip",
-    "range": "061"
+    "range": "061",
+    "stars": 5
   },
   {
     "id": "Teresse_1",
@@ -3917,7 +3978,8 @@
       }
     ],
     "target": "front",
-    "range": "052"
+    "range": "052",
+    "stars": 5
   },
   {
     "id": "Teresse_2",
@@ -4045,7 +4107,11 @@
       }
     ],
     "target": "front",
-    "range": "011"
+    "range": "011",
+    "stars": 5,
+    "traits": [
+      "heal"
+    ]
   },
   {
     "id": "Teresse_3",
@@ -4134,7 +4200,8 @@
       }
     ],
     "target": "front",
-    "range": "all"
+    "range": "all",
+    "stars": 5
   },
   {
     "id": "Liatris_1",
@@ -4234,7 +4301,8 @@
       }
     ],
     "target": "skip",
-    "range": "011"
+    "range": "011",
+    "stars": 5
   },
   {
     "id": "Liatris_2",
@@ -4340,7 +4408,8 @@
       }
     ],
     "target": "skip",
-    "range": "049"
+    "range": "049",
+    "stars": 5
   },
   {
     "id": "Liatris_3",
@@ -4462,7 +4531,8 @@
       }
     ],
     "target": "skip",
-    "range": "004"
+    "range": "004",
+    "stars": 5
   },
   {
     "id": "Alec_1",
@@ -4544,7 +4614,8 @@
       }
     ],
     "target": "front",
-    "range": "014"
+    "range": "014",
+    "stars": 5
   },
   {
     "id": "Alec_2",
@@ -4650,7 +4721,8 @@
       }
     ],
     "target": "front",
-    "range": "012"
+    "range": "012",
+    "stars": 5
   },
   {
     "id": "Seir_1",
@@ -4733,7 +4805,13 @@
     "burst": [],
     "effects": [],
     "target": "front",
-    "range": "007"
+    "range": "007",
+    "stars": 5,
+    "traits": [
+      "barrier",
+      "selfHeal",
+      "taunt"
+    ]
   },
   {
     "id": "Seir_2",
@@ -4832,7 +4910,11 @@
       }
     ],
     "target": "front",
-    "range": "007"
+    "range": "007",
+    "stars": 5,
+    "traits": [
+      "barrier"
+    ]
   },
   {
     "id": "Seir_3",
@@ -4961,7 +5043,8 @@
       }
     ],
     "target": "front",
-    "range": "007"
+    "range": "007",
+    "stars": 5
   },
   {
     "id": "Celia_1",
@@ -5062,7 +5145,8 @@
       }
     ],
     "target": "skip",
-    "range": "011"
+    "range": "011",
+    "stars": 5
   },
   {
     "id": "Celia_2",
@@ -5204,7 +5288,8 @@
       }
     ],
     "target": "skip",
-    "range": "011"
+    "range": "011",
+    "stars": 5
   },
   {
     "id": "Celia_3",
@@ -5299,7 +5384,8 @@
       }
     ],
     "target": "skip",
-    "range": "011"
+    "range": "011",
+    "stars": 5
   },
   {
     "id": "Anastasia_1",
@@ -5402,7 +5488,8 @@
       }
     ],
     "target": "front",
-    "range": "004"
+    "range": "004",
+    "stars": 5
   },
   {
     "id": "Anastasia_2",
@@ -5537,7 +5624,8 @@
       }
     ],
     "target": "front",
-    "range": "014"
+    "range": "014",
+    "stars": 5
   },
   {
     "id": "Lecliss_1",
@@ -5616,7 +5704,12 @@
     "burst": [],
     "effects": [],
     "target": "front",
-    "range": "007"
+    "range": "007",
+    "stars": 5,
+    "traits": [
+      "barrier",
+      "taunt"
+    ]
   },
   {
     "id": "Lecliss_2",
@@ -5714,7 +5807,8 @@
       }
     ],
     "target": "front",
-    "range": "007"
+    "range": "007",
+    "stars": 5
   },
   {
     "id": "Rafina_1",
@@ -5839,7 +5933,8 @@
       }
     ],
     "target": "skip",
-    "range": "004"
+    "range": "004",
+    "stars": 5
   },
   {
     "id": "Rafina_2",
@@ -5928,7 +6023,8 @@
       }
     ],
     "target": "skip",
-    "range": "033"
+    "range": "033",
+    "stars": 5
   },
   {
     "id": "Rafina_3",
@@ -6024,7 +6120,8 @@
       }
     ],
     "target": "skip",
-    "range": "011"
+    "range": "011",
+    "stars": 5
   },
   {
     "id": "Elise_1",
@@ -6126,7 +6223,8 @@
       }
     ],
     "target": "skip",
-    "range": "061"
+    "range": "061",
+    "stars": 5
   },
   {
     "id": "Elise_2",
@@ -6250,7 +6348,8 @@
       }
     ],
     "target": "skip",
-    "range": "049"
+    "range": "049",
+    "stars": 5
   },
   {
     "id": "Elise_3",
@@ -6394,7 +6493,8 @@
       }
     ],
     "target": "skip",
-    "range": "004"
+    "range": "004",
+    "stars": 5
   },
   {
     "id": "Helena_1",
@@ -6479,7 +6579,11 @@
       }
     ],
     "target": "front",
-    "range": "all"
+    "range": "all",
+    "stars": 5,
+    "traits": [
+      "teamBarrier"
+    ]
   },
   {
     "id": "Helena_2",
@@ -6604,7 +6708,11 @@
       }
     ],
     "target": "front",
-    "range": "all"
+    "range": "all",
+    "stars": 5,
+    "traits": [
+      "heal"
+    ]
   },
   {
     "id": "Helena_3",
@@ -6736,7 +6844,8 @@
         "kind": "cdNext",
         "n": "VALUE3"
       }
-    ]
+    ],
+    "stars": 5
   },
   {
     "id": "Eleaneer_1",
@@ -6863,7 +6972,8 @@
       }
     ],
     "target": "front",
-    "range": "054"
+    "range": "054",
+    "stars": 5
   },
   {
     "id": "Eleaneer_2",
@@ -6958,7 +7068,8 @@
       }
     ],
     "target": "front",
-    "range": "004"
+    "range": "004",
+    "stars": 5
   },
   {
     "id": "Eleaneer_3",
@@ -7078,7 +7189,8 @@
       }
     ],
     "target": "front",
-    "range": "all"
+    "range": "all",
+    "stars": 5
   },
   {
     "id": "Angelica_2",
@@ -7160,7 +7272,11 @@
       }
     ],
     "target": "front",
-    "range": "010"
+    "range": "010",
+    "stars": 5,
+    "traits": [
+      "barrier"
+    ]
   },
   {
     "id": "Angelica_3",
@@ -7254,7 +7370,11 @@
       }
     ],
     "target": "front",
-    "range": "005"
+    "range": "005",
+    "stars": 5,
+    "traits": [
+      "barrier"
+    ]
   },
   {
     "id": "Angelica_1",
@@ -7375,7 +7495,11 @@
       }
     ],
     "target": "front",
-    "range": "003"
+    "range": "003",
+    "stars": 5,
+    "traits": [
+      "barrier"
+    ]
   },
   {
     "id": "Glacia_1",
@@ -7463,7 +7587,12 @@
       }
     ],
     "target": "front",
-    "range": "007"
+    "range": "007",
+    "stars": 5,
+    "traits": [
+      "revive",
+      "taunt"
+    ]
   },
   {
     "id": "Glacia_2",
@@ -7545,7 +7674,11 @@
       }
     ],
     "target": "front",
-    "range": "038"
+    "range": "038",
+    "stars": 5,
+    "traits": [
+      "barrier"
+    ]
   },
   {
     "id": "Glacia_3",
@@ -7678,7 +7811,8 @@
       }
     ],
     "target": "front",
-    "range": "034"
+    "range": "034",
+    "stars": 5
   },
   {
     "id": "Ventana_1",
@@ -7802,7 +7936,8 @@
       }
     ],
     "target": "front",
-    "range": "054"
+    "range": "054",
+    "stars": 5
   },
   {
     "id": "Ventana_2",
@@ -7907,7 +8042,8 @@
       }
     ],
     "target": "front",
-    "range": "007"
+    "range": "007",
+    "stars": 5
   },
   {
     "id": "Ventana_3",
@@ -8010,7 +8146,8 @@
       }
     ],
     "target": "front",
-    "range": "007"
+    "range": "007",
+    "stars": 5
   },
   {
     "id": "Diana_1",
@@ -8133,7 +8270,8 @@
       }
     ],
     "target": "skip",
-    "range": "031"
+    "range": "031",
+    "stars": 5
   },
   {
     "id": "Diana_2",
@@ -8216,7 +8354,8 @@
       }
     ],
     "target": "skip",
-    "range": "032"
+    "range": "032",
+    "stars": 5
   },
   {
     "id": "Diana_3",
@@ -8298,7 +8437,11 @@
       }
     ],
     "target": "skip",
-    "range": "007"
+    "range": "007",
+    "stars": 5,
+    "traits": [
+      "barrier"
+    ]
   },
   {
     "id": "Zenith_1",
@@ -8426,7 +8569,8 @@
       }
     ],
     "target": "skip",
-    "range": "007"
+    "range": "007",
+    "stars": 5
   },
   {
     "id": "Zenith_2",
@@ -8528,7 +8672,8 @@
       }
     ],
     "target": "skip",
-    "range": "007"
+    "range": "007",
+    "stars": 5
   },
   {
     "id": "Yuri_1",
@@ -8631,7 +8776,8 @@
       }
     ],
     "target": "front",
-    "range": "033"
+    "range": "033",
+    "stars": 5
   },
   {
     "id": "Yuri_2",
@@ -8761,7 +8907,8 @@
       }
     ],
     "target": "front",
-    "range": "025"
+    "range": "025",
+    "stars": 5
   },
   {
     "id": "Dalvi_1",
@@ -8861,7 +9008,8 @@
       }
     ],
     "target": "skip",
-    "range": "053"
+    "range": "053",
+    "stars": 5
   },
   {
     "id": "Dalvi_2",
@@ -8967,7 +9115,8 @@
       }
     ],
     "target": "skip",
-    "range": "011"
+    "range": "011",
+    "stars": 5
   },
   {
     "id": "Dalvi_3",
@@ -9089,7 +9238,8 @@
       }
     ],
     "target": "skip",
-    "range": "011"
+    "range": "011",
+    "stars": 5
   },
   {
     "id": "Nartas_1",
@@ -9179,7 +9329,11 @@
       }
     ],
     "target": "front",
-    "range": "047"
+    "range": "047",
+    "stars": 5,
+    "traits": [
+      "barrier"
+    ]
   },
   {
     "id": "Granhildr_2",
@@ -9261,7 +9415,11 @@
       }
     ],
     "target": "front",
-    "range": "007"
+    "range": "007",
+    "stars": 5,
+    "traits": [
+      "taunt"
+    ]
   },
   {
     "id": "Granhildr_1",
@@ -9352,7 +9510,8 @@
       }
     ],
     "target": "front",
-    "range": "007"
+    "range": "007",
+    "stars": 5
   },
   {
     "id": "Granhildr_3",
@@ -9441,7 +9600,8 @@
       }
     ],
     "target": "front",
-    "range": "010"
+    "range": "010",
+    "stars": 5
   },
   {
     "id": "Granhildr_4",
@@ -9557,7 +9717,8 @@
       }
     ],
     "target": "front",
-    "range": "015"
+    "range": "015",
+    "stars": 5
   },
   {
     "id": "Refithea_2",
@@ -9661,7 +9822,8 @@
       }
     ],
     "target": "skip",
-    "range": "004"
+    "range": "004",
+    "stars": 5
   },
   {
     "id": "Refithea_1",
@@ -9786,7 +9948,11 @@
       }
     ],
     "target": "skip",
-    "range": "011"
+    "range": "011",
+    "stars": 5,
+    "traits": [
+      "teamBarrier"
+    ]
   },
   {
     "id": "Refithea_3",
@@ -9890,7 +10056,8 @@
       }
     ],
     "target": "skip",
-    "range": "004"
+    "range": "004",
+    "stars": 5
   },
   {
     "id": "Loen_1",
@@ -10003,7 +10170,8 @@
       }
     ],
     "target": "skip",
-    "range": "004"
+    "range": "004",
+    "stars": 5
   },
   {
     "id": "Loen_2",
@@ -10098,7 +10266,8 @@
       }
     ],
     "target": "skip",
-    "range": "025"
+    "range": "025",
+    "stars": 5
   },
   {
     "id": "Loen_3",
@@ -10181,7 +10350,8 @@
       }
     ],
     "target": "skip",
-    "range": "011"
+    "range": "011",
+    "stars": 5
   },
   {
     "id": "Roxy_1",
@@ -10271,7 +10441,8 @@
       }
     ],
     "target": "skip",
-    "range": "032"
+    "range": "032",
+    "stars": 5
   },
   {
     "id": "Roxy_2",
@@ -10359,7 +10530,8 @@
       }
     ],
     "target": "skip",
-    "range": "014"
+    "range": "014",
+    "stars": 5
   },
   {
     "id": "Eris_1",
@@ -10450,7 +10622,8 @@
       }
     ],
     "target": "front",
-    "range": "044"
+    "range": "044",
+    "stars": 5
   },
   {
     "id": "Eris_2",
@@ -10546,7 +10719,8 @@
       }
     ],
     "target": "front",
-    "range": "054"
+    "range": "054",
+    "stars": 5
   },
   {
     "id": "Venaka_1",
@@ -10667,7 +10841,8 @@
       }
     ],
     "target": "front",
-    "range": "004"
+    "range": "004",
+    "stars": 5
   },
   {
     "id": "Venaka_2",
@@ -10763,7 +10938,8 @@
       }
     ],
     "target": "front",
-    "range": "060"
+    "range": "060",
+    "stars": 5
   },
   {
     "id": "Venaka_3",
@@ -10899,7 +11075,8 @@
       }
     ],
     "target": "front",
-    "range": "007"
+    "range": "007",
+    "stars": 5
   },
   {
     "id": "Nebris_1",
@@ -11002,7 +11179,8 @@
       }
     ],
     "target": "front",
-    "range": "010"
+    "range": "010",
+    "stars": 5
   },
   {
     "id": "Nebris_2",
@@ -11112,7 +11290,8 @@
       }
     ],
     "target": "front",
-    "range": "047"
+    "range": "047",
+    "stars": 5
   },
   {
     "id": "Nebris_3",
@@ -11227,7 +11406,8 @@
       }
     ],
     "target": "front",
-    "range": "015"
+    "range": "015",
+    "stars": 5
   },
   {
     "id": "SacredJustia_1",
@@ -11341,7 +11521,8 @@
       }
     ],
     "target": "front",
-    "range": "011"
+    "range": "011",
+    "stars": 5
   },
   {
     "id": "SacredJustia_2",
@@ -11479,7 +11660,8 @@
         "n": 1,
         "duration": "VALUE1"
       }
-    ]
+    ],
+    "stars": 5
   },
   {
     "id": "Levia_1",
@@ -11584,7 +11766,8 @@
       }
     ],
     "target": "skip",
-    "range": "011"
+    "range": "011",
+    "stars": 5
   },
   {
     "id": "Levia_2",
@@ -11709,7 +11892,8 @@
       }
     ],
     "target": "skip",
-    "range": "004"
+    "range": "004",
+    "stars": 5
   },
   {
     "id": "Levia_3",
@@ -11805,7 +11989,8 @@
       }
     ],
     "target": "skip",
-    "range": "011"
+    "range": "011",
+    "stars": 5
   },
   {
     "id": "Morpeah_1",
@@ -11886,7 +12071,11 @@
       }
     ],
     "target": "skip",
-    "range": "007"
+    "range": "007",
+    "stars": 5,
+    "traits": [
+      "barrier"
+    ]
   },
   {
     "id": "Morpeah_2",
@@ -11977,7 +12166,8 @@
       }
     ],
     "target": "skip",
-    "range": "007"
+    "range": "007",
+    "stars": 5
   },
   {
     "id": "Morpeah_3",
@@ -12106,7 +12296,8 @@
       }
     ],
     "target": "skip",
-    "range": "011"
+    "range": "011",
+    "stars": 5
   },
   {
     "id": "Michaela_1",
@@ -12231,7 +12422,8 @@
       }
     ],
     "target": "skip",
-    "range": "053"
+    "range": "053",
+    "stars": 5
   },
   {
     "id": "Michaela_2",
@@ -12319,7 +12511,8 @@
       }
     ],
     "target": "skip",
-    "range": "022"
+    "range": "022",
+    "stars": 5
   },
   {
     "id": "Michaela_3",
@@ -12420,7 +12613,8 @@
       }
     ],
     "target": "skip",
-    "range": "011"
+    "range": "011",
+    "stars": 5
   },
   {
     "id": "Yomi_1",
@@ -12502,7 +12696,8 @@
       }
     ],
     "target": "front",
-    "range": "011"
+    "range": "011",
+    "stars": 5
   },
   {
     "id": "Yozakura_1",
@@ -12590,7 +12785,8 @@
       }
     ],
     "target": "front",
-    "range": "054"
+    "range": "054",
+    "stars": 5
   },
   {
     "id": "Hikage_1",
@@ -12672,7 +12868,8 @@
       }
     ],
     "target": "front",
-    "range": "007"
+    "range": "007",
+    "stars": 5
   },
   {
     "id": "Yumi_1",
@@ -12771,7 +12968,8 @@
       }
     ],
     "target": "front",
-    "range": "005"
+    "range": "005",
+    "stars": 5
   },
   {
     "id": "Luvencia_1",
@@ -12863,7 +13061,8 @@
       }
     ],
     "target": "front",
-    "range": "034"
+    "range": "034",
+    "stars": 5
   },
   {
     "id": "Luvencia_2",
@@ -12979,7 +13178,8 @@
       }
     ],
     "target": "front",
-    "range": "015"
+    "range": "015",
+    "stars": 5
   },
   {
     "id": "Luvencia_3",
@@ -13116,7 +13316,8 @@
       }
     ],
     "target": "front",
-    "range": "063"
+    "range": "063",
+    "stars": 5
   },
   {
     "id": "Liberta_1",
@@ -13236,7 +13437,11 @@
       }
     ],
     "target": "front",
-    "range": "all"
+    "range": "all",
+    "stars": 5,
+    "traits": [
+      "heal"
+    ]
   },
   {
     "id": "Liberta_2",
@@ -13336,7 +13541,8 @@
       }
     ],
     "target": "front",
-    "range": "all"
+    "range": "all",
+    "stars": 5
   },
   {
     "id": "Liberta_3",
@@ -13432,7 +13638,8 @@
       }
     ],
     "target": "front",
-    "range": "010"
+    "range": "010",
+    "stars": 5
   },
   {
     "id": "Blade_1",
@@ -13536,7 +13743,8 @@
       }
     ],
     "target": "front",
-    "range": "010"
+    "range": "010",
+    "stars": 5
   },
   {
     "id": "Blade_2",
@@ -13665,7 +13873,8 @@
       }
     ],
     "target": "front",
-    "range": "015"
+    "range": "015",
+    "stars": 5
   },
   {
     "id": "Blade_3",
@@ -13755,7 +13964,8 @@
       }
     ],
     "target": "front",
-    "range": "066"
+    "range": "066",
+    "stars": 5
   },
   {
     "id": "Wilhelmina_1",
@@ -13837,7 +14047,8 @@
       }
     ],
     "target": "front",
-    "range": "007"
+    "range": "007",
+    "stars": 5
   },
   {
     "id": "Wilhelmina_2",
@@ -13932,7 +14143,8 @@
       }
     ],
     "target": "front",
-    "range": "024"
+    "range": "024",
+    "stars": 5
   },
   {
     "id": "Wilhelmina_3",
@@ -14064,7 +14276,8 @@
       }
     ],
     "target": "front",
-    "range": "005"
+    "range": "005",
+    "stars": 5
   },
   {
     "id": "GoblinSlayer_1",
@@ -14158,7 +14371,11 @@
       }
     ],
     "target": "front",
-    "range": "015"
+    "range": "015",
+    "stars": 5,
+    "traits": [
+      "barrier"
+    ]
   },
   {
     "id": "Priestess_1",
@@ -14254,7 +14471,8 @@
       }
     ],
     "target": "skip",
-    "range": "011"
+    "range": "011",
+    "stars": 5
   },
   {
     "id": "HighElfArcher_1",
@@ -14342,7 +14560,8 @@
       }
     ],
     "target": "skip",
-    "range": "052"
+    "range": "052",
+    "stars": 5
   },
   {
     "id": "SwordMaiden_1",
@@ -14424,7 +14643,8 @@
       }
     ],
     "target": "skip",
-    "range": "011"
+    "range": "011",
+    "stars": 5
   },
   {
     "id": "Olivier_1",
@@ -14513,7 +14733,8 @@
       }
     ],
     "target": "front",
-    "range": "051"
+    "range": "051",
+    "stars": 5
   },
   {
     "id": "Olivier_2",
@@ -14641,7 +14862,8 @@
       }
     ],
     "target": "front",
-    "range": "034"
+    "range": "034",
+    "stars": 5
   },
   {
     "id": "Olivier_3",
@@ -14734,7 +14956,11 @@
       }
     ],
     "target": "front",
-    "range": "007"
+    "range": "007",
+    "stars": 5,
+    "traits": [
+      "evasion"
+    ]
   },
   {
     "id": "Olivier_4",
@@ -14830,7 +15056,8 @@
       }
     ],
     "target": "front",
-    "range": "005"
+    "range": "005",
+    "stars": 5
   },
   {
     "id": "Sonya_1",
@@ -14937,7 +15164,8 @@
       }
     ],
     "target": "skip",
-    "range": "004"
+    "range": "004",
+    "stars": 5
   },
   {
     "id": "Sonya_2",
@@ -15041,7 +15269,8 @@
       }
     ],
     "target": "skip",
-    "range": "011"
+    "range": "011",
+    "stars": 5
   },
   {
     "id": "Tyr_1",
@@ -15159,7 +15388,8 @@
       }
     ],
     "target": "front",
-    "range": "034"
+    "range": "034",
+    "stars": 5
   },
   {
     "id": "Tyr_2",
@@ -15256,7 +15486,8 @@
         "n": 2,
         "duration": 8
       }
-    ]
+    ],
+    "stars": 5
   },
   {
     "id": "Darian_1",
@@ -15374,7 +15605,8 @@
       }
     ],
     "target": "skip",
-    "range": "022"
+    "range": "022",
+    "stars": 5
   },
   {
     "id": "Darian_2",
@@ -15515,7 +15747,8 @@
         "kind": "cdTargets",
         "n": 2
       }
-    ]
+    ],
+    "stars": 5
   },
   {
     "id": "Granadair_1",
@@ -15616,7 +15849,8 @@
       }
     ],
     "target": "skip",
-    "range": "all"
+    "range": "all",
+    "stars": 5
   },
   {
     "id": "Granadair_2",
@@ -15722,7 +15956,8 @@
       }
     ],
     "target": "skip",
-    "range": "050"
+    "range": "050",
+    "stars": 5
   },
   {
     "id": "Palette_1",
@@ -15809,7 +16044,8 @@
       }
     ],
     "target": "skip",
-    "range": "033"
+    "range": "033",
+    "stars": 5
   },
   {
     "id": "Palette_2",
@@ -15939,7 +16175,8 @@
       }
     ],
     "target": "skip",
-    "range": "011"
+    "range": "011",
+    "stars": 5
   },
   {
     "id": "Mamonir_1",
@@ -16034,7 +16271,8 @@
       }
     ],
     "target": "front",
-    "range": "015"
+    "range": "015",
+    "stars": 5
   },
   {
     "id": "Mamonir_2",
@@ -16155,7 +16393,11 @@
       }
     ],
     "target": "front",
-    "range": "007"
+    "range": "007",
+    "stars": 5,
+    "traits": [
+      "barrier"
+    ]
   },
   {
     "id": "Mamonir_3",
@@ -16281,7 +16523,12 @@
       }
     ],
     "target": "front",
-    "range": "064"
+    "range": "064",
+    "stars": 5,
+    "traits": [
+      "barrier",
+      "revive"
+    ]
   },
   {
     "id": "Ikaruga_1",
@@ -16378,7 +16625,8 @@
       }
     ],
     "target": "front",
-    "range": "064"
+    "range": "064",
+    "stars": 5
   },
   {
     "id": "Nekyndalia_1",
@@ -16510,7 +16758,8 @@
       }
     ],
     "target": "front",
-    "range": "005"
+    "range": "005",
+    "stars": 5
   },
   {
     "id": "Nekyndalia_2",
@@ -16635,7 +16884,8 @@
       }
     ],
     "target": "front",
-    "range": "066"
+    "range": "066",
+    "stars": 5
   },
   {
     "id": "Aquila_1",
@@ -16771,7 +17021,8 @@
         "kind": "cdTaken",
         "n": 2
       }
-    ]
+    ],
+    "stars": 5
   },
   {
     "id": "Aquila_2",
@@ -16898,7 +17149,8 @@
       }
     ],
     "target": "skip",
-    "range": "011"
+    "range": "011",
+    "stars": 5
   },
   {
     "id": "KyoukaUzen_1",
@@ -17011,7 +17263,8 @@
         "n": 2,
         "burst": 1
       }
-    ]
+    ],
+    "stars": 5
   },
   {
     "id": "TenkaIzumo_1",
@@ -17119,7 +17372,8 @@
       }
     ],
     "target": "skip",
-    "range": "011"
+    "range": "011",
+    "stars": 5
   },
   {
     "id": "RenYamashiro_1",
@@ -17238,7 +17492,11 @@
       }
     ],
     "target": "front",
-    "range": "005"
+    "range": "005",
+    "stars": 5,
+    "traits": [
+      "evasion"
+    ]
   },
   {
     "id": "Valze_1",
@@ -17397,7 +17655,8 @@
       }
     ],
     "target": "front",
-    "range": "071"
+    "range": "071",
+    "stars": 5
   },
   {
     "id": "Valze_2",
@@ -17532,7 +17791,8 @@
       }
     ],
     "target": "front",
-    "range": "066"
+    "range": "066",
+    "stars": 5
   },
   {
     "id": "Lisianne_1",
@@ -17599,7 +17859,11 @@
       }
     ],
     "target": "skip",
-    "range": "all"
+    "range": "all",
+    "stars": 4,
+    "traits": [
+      "heal"
+    ]
   },
   {
     "id": "Bernie_1",
@@ -17686,7 +17950,8 @@
       }
     ],
     "target": "front",
-    "range": "007"
+    "range": "007",
+    "stars": 4
   },
   {
     "id": "Layla_1",
@@ -17760,7 +18025,8 @@
       }
     ],
     "target": "front",
-    "range": "033"
+    "range": "033",
+    "stars": 4
   },
   {
     "id": "Lucrezia_1",
@@ -17853,7 +18119,8 @@
       }
     ],
     "target": "front",
-    "range": "004"
+    "range": "004",
+    "stars": 4
   },
   {
     "id": "Samay_1",
@@ -17928,7 +18195,8 @@
       }
     ],
     "target": "front",
-    "range": "054"
+    "range": "054",
+    "stars": 4
   },
   {
     "id": "Samay_2",
@@ -18002,7 +18270,11 @@
       }
     ],
     "target": "front",
-    "range": "all"
+    "range": "all",
+    "stars": 4,
+    "traits": [
+      "heal"
+    ]
   },
   {
     "id": "Kry_1",
@@ -18077,7 +18349,8 @@
       }
     ],
     "target": "front",
-    "range": "033"
+    "range": "033",
+    "stars": 4
   },
   {
     "id": "Kry_2",
@@ -18168,7 +18441,8 @@
       }
     ],
     "target": "front",
-    "range": "046"
+    "range": "046",
+    "stars": 4
   },
   {
     "id": "Jayden_1",
@@ -18239,7 +18513,12 @@
     "burst": [],
     "effects": [],
     "target": "skip",
-    "range": "007"
+    "range": "007",
+    "stars": 4,
+    "traits": [
+      "barrier",
+      "selfHeal"
+    ]
   },
   {
     "id": "Jayden_2",
@@ -18306,7 +18585,8 @@
       }
     ],
     "target": "skip",
-    "range": "004"
+    "range": "004",
+    "stars": 4
   },
   {
     "id": "Andrew_1",
@@ -18374,7 +18654,11 @@
       }
     ],
     "target": "front",
-    "range": "007"
+    "range": "007",
+    "stars": 4,
+    "traits": [
+      "selfHeal"
+    ]
   },
   {
     "id": "Andrew_2",
@@ -18433,7 +18717,12 @@
     "burst": [],
     "effects": [],
     "target": "front",
-    "range": "007"
+    "range": "007",
+    "stars": 4,
+    "traits": [
+      "evasion",
+      "taunt"
+    ]
   },
   {
     "id": "Elpis_1",
@@ -18513,7 +18802,8 @@
       }
     ],
     "target": "skip",
-    "range": "all"
+    "range": "all",
+    "stars": 4
   },
   {
     "id": "Fred_1",
@@ -18611,7 +18901,8 @@
       }
     ],
     "target": "front",
-    "range": "007"
+    "range": "007",
+    "stars": 3
   },
   {
     "id": "Gynt_1",
@@ -18686,7 +18977,8 @@
       }
     ],
     "target": "skip",
-    "range": "021"
+    "range": "021",
+    "stars": 3
   },
   {
     "id": "Remnunt_1",
@@ -18761,7 +19053,8 @@
       }
     ],
     "target": "skip",
-    "range": "046"
+    "range": "046",
+    "stars": 3
   },
   {
     "id": "Maria_1",
@@ -18829,7 +19122,8 @@
       }
     ],
     "target": "front",
-    "range": "005"
+    "range": "005",
+    "stars": 3
   },
   {
     "id": "Arines_1",
@@ -18909,7 +19203,8 @@
       }
     ],
     "target": "skip",
-    "range": "all"
+    "range": "all",
+    "stars": 3
   },
   {
     "id": "Emma_1",
@@ -18982,7 +19277,8 @@
       }
     ],
     "target": "front",
-    "range": "007"
+    "range": "007",
+    "stars": 3
   },
   {
     "id": "Emma_2",
@@ -19080,7 +19376,8 @@
       }
     ],
     "target": "front",
-    "range": "007"
+    "range": "007",
+    "stars": 3
   },
   {
     "id": "Ingrid_1",
@@ -19148,7 +19445,8 @@
       }
     ],
     "target": "front",
-    "range": "014"
+    "range": "014",
+    "stars": 3
   },
   {
     "id": "Cynthia_1",
@@ -19226,7 +19524,8 @@
       }
     ],
     "target": "front",
-    "range": "033"
+    "range": "033",
+    "stars": 3
   },
   {
     "id": "Julie_1",
@@ -19285,7 +19584,11 @@
     "burst": [],
     "effects": [],
     "target": "front",
-    "range": "all"
+    "range": "all",
+    "stars": 3,
+    "traits": [
+      "heal"
+    ]
   },
   {
     "id": "Carlson_1",
@@ -19350,7 +19653,11 @@
     "burst": [],
     "effects": [],
     "target": "front",
-    "range": "007"
+    "range": "007",
+    "stars": 3,
+    "traits": [
+      "barrier"
+    ]
   },
   {
     "id": "Lydia_1",
@@ -19418,7 +19725,8 @@
       }
     ],
     "target": "front",
-    "range": "014"
+    "range": "014",
+    "stars": 3
   },
   {
     "id": "Rigenette_1",
@@ -19499,7 +19807,8 @@
       }
     ],
     "target": "skip",
-    "range": "007"
+    "range": "007",
+    "stars": 3
   },
   {
     "id": "Beatrice_1",
@@ -19567,7 +19876,8 @@
       }
     ],
     "target": "front",
-    "range": "007"
+    "range": "007",
+    "stars": 3
   },
   {
     "id": "Wiggle_1",
@@ -19635,7 +19945,8 @@
       }
     ],
     "target": "front",
-    "range": "004"
+    "range": "004",
+    "stars": 3
   },
   {
     "id": "Wiggle_2",
@@ -19713,6 +20024,7 @@
       }
     ],
     "target": "front",
-    "range": "004"
+    "range": "004",
+    "stars": 3
   }
 ]

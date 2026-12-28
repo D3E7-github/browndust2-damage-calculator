@@ -2007,20 +2007,60 @@ dialog.searchDialog.tiny[open] {
   }
 }
 
-#turnNav:not(:empty),
+html {
+  scroll-padding-top: 72px;
+}
+#turnNav,
 .turnTools {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
 }
-#turnNav:not(:empty) {
-  margin-bottom: 14px;
-  font-size: 13px;
+#turnNav {
+  position: sticky;
+  top: 6px;
+  z-index: 5;
+  margin: 0 0 16px;
+  padding: 7px 12px;
+  border: 1px solid #494965;
+  background: #1b1e33;
+  box-shadow: 0 6px 18px #090b1833;
   color: var(--sub);
+  font-size: 13px;
+  border-radius: 12px;
+}
+#turnNav b {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--gold);
 }
 #turnNav .group {
-  max-width: 510px;
+  max-width: 530px;
   flex: 1;
+  height: 38px;
+  min-width: 0;
+}
+#turnNav .group button.future {
+  color: #8e94af;
+  font-weight: 500;
+}
+#turnNav .group button.future:hover {
+  color: var(--gold);
+}
+#turnNav .group button:not(.future, .on) {
+  background: #262a42;
+}
+#turnNav .select {
+  width: 123px;
+}
+#turnNav select {
+  height: 36px;
+  font-size: 13px;
+}
+#turnNav .link {
+  margin-left: auto;
+  font-size: 12px;
 }
 .turnTools {
   justify-content: flex-end;
@@ -2032,19 +2072,160 @@ dialog.searchDialog.tiny[open] {
 .group button {
   min-width: 0;
 }
+@media (max-width: 900px) {
+  #turnNav .link span {
+    display: none;
+  }
+}
 @media (max-width: 600px) {
-  #turnNav:not(:empty) {
-    display: block;
+  #turnNav {
+    gap: 7px;
+    top: 3px;
+    padding: 5px 7px;
+    flex-wrap: wrap;
+  }
+  #turnNav .group {
+    order: 3;
+    flex: 0 0 100%;
+    max-width: none;
+  }
+  #turnNav select {
+    height: 27px;
+    font-size: 12px;
   }
   #turnNav b {
-    display: block;
-    margin-bottom: 6px;
+    font-size: 12px;
+  }
+  #turnNav .link {
+    padding: 0 6px;
+  }
+  #turnNav .select {
+    width: 105px;
+  }
+  html {
+    scroll-padding-top: 92px;
   }
   .group button {
     font-size: 12px;
   }
 }
-
+@media (max-height: 460px) {
+  #turnNav {
+    padding-block: 3px;
+    top: 1px;
+  }
+  #turnNav .group {
+    order: 0;
+    flex: 1;
+  }
+  #turnNav b,
+  #turnNav .link {
+    display: none;
+  }
+  html {
+    scroll-padding-top: 52px;
+  }
+}
+.bossModes {
+  margin-bottom: 12px;
+}
+.bossModes .on {
+  color: var(--gold);
+}
+.mapSettings .select {
+  min-width: 0;
+}
+.mapSettings .link {
+  gap: 5px;
+}
+.boards.practice {
+  grid-template-columns: minmax(0, 0.54fr) minmax(0, 1fr);
+  gap: 16px;
+}
+.practice .mapLabel {
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.practice .board {
+  gap: 3px;
+}
+.practice .boss {
+  border-radius: 5px;
+  line-height: 1.2;
+  aspect-ratio: 1;
+}
+.practice .boss.covered {
+  background: #1b454b;
+  color: #b1efe3;
+}
+.practice .boss.weak {
+  background: #60402c;
+  color: #ffe1a6;
+}
+.practice .boss.mainTarget {
+  border-color: white;
+  box-shadow: inset 0 0 0 1px white;
+}
+.practice .boss small {
+  font-size: clamp(9px, 26cqw, 12px);
+}
+.practice .boss b {
+  font-size: clamp(7px, 25cqw, 12px);
+}
+.practice .boss.longNumber b {
+  font-size: clamp(6px, 19cqw, 12px);
+}
+.practice .boss small + svg:not(:last-child),
+.practice .boss:not(.mainTarget) > svg {
+  display: none;
+}
+.practice .boss.mainTarget > svg:last-child {
+  top: 0;
+  right: 0;
+  width: 19cqw;
+  height: 19cqw;
+}
+.practice .boss.mainTarget small {
+  font-weight: 900;
+  color: #fff;
+}
+.practice .unit .avatar {
+  object-position: center 25%;
+}
+.mapLabel .coverage {
+  font-weight: 800;
+}
+@media (max-width: 1100px) and (min-width: 901px), (max-width: 590px) {
+  .boards.practice {
+    grid-template-columns: 1fr;
+  }
+  .boards.practice > div:first-child {
+    width: min(270px, 100%);
+    margin: auto;
+  }
+  .practice .unit {
+    aspect-ratio: 1.6;
+  }
+}
+@media (max-width: 520px) {
+  .mapSettings {
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .mapSettings .select {
+    flex: 1 0 100%;
+    max-width: none;
+  }
+  .mapSettings .link {
+    padding: 4px 2px;
+  }
+  .practice .board {
+    gap: 2px;
+  }
+  .bossModes .group button {
+    font-size: 11px;
+  }
+}
 .boss.longNumber b {
   font-size: clamp(7px, 18cqw, 14px);
 }
@@ -2120,4 +2301,142 @@ abbr[data-term]:focus-visible {
 .hitEquation {
   font-size: 13px;
   line-height: 1.6;
+}
+
+.searchDialog .find .input {
+  flex: 1;
+}
+.searchDialog .find select {
+  width: 125px;
+  font-size: 13px;
+  padding: 0 10px;
+}
+#filterToggle {
+  height: 43px;
+  flex-shrink: 0;
+  gap: 6px;
+  padding: 0 12px;
+  border: 1px solid #494d69;
+  border-radius: 8px;
+  color: #e4e6f4;
+  background: #242940;
+  font-size: 13px;
+}
+#filterToggle[aria-expanded='true'],
+#filterToggle:hover {
+  border-color: #c49c64;
+  color: var(--gold);
+  background: #41332c;
+}
+#filterToggle b:not([hidden]) {
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  color: #251805;
+  background: var(--gold);
+  font-size: 11px;
+}
+#pickerFilters:not([hidden]) {
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: 43%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #141829;
+  padding: 12px;
+  margin-bottom: 12px;
+  scrollbar-color: #555a75 transparent;
+  scrollbar-width: thin;
+}
+.filterGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px 14px;
+}
+.catalogFilter {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sub);
+  min-width: 0;
+}
+.catalogFilter select {
+  height: 34px;
+  font-size: 12px;
+  padding: 0 8px;
+  text-overflow: ellipsis;
+}
+.filterFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+  gap: 12px;
+}
+.filterFoot small {
+  font-size: 11px;
+}
+.filterFoot button {
+  font-size: 12px;
+  flex: none;
+}
+.searchDialog #choices {
+  flex: 1 1 74px;
+}
+.filterStats {
+  color: #97decf;
+  font-size: 11px;
+  line-height: 1.55;
+}
+.searchDialog.short #pickerFilters {
+  max-height: 38%;
+  margin-bottom: 5px;
+  padding: 6px;
+}
+.searchDialog.tiny #filterToggle {
+  height: 34px;
+}
+@media (max-width: 600px) {
+  .searchDialog .find {
+    gap: 6px;
+  }
+  #filterToggle {
+    padding: 0 9px;
+  }
+  #filterToggle span {
+    display: none;
+  }
+  .searchDialog .find select {
+    width: 94px;
+    padding: 0 5px;
+    font-size: 12px;
+  }
+  .filterGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 10px;
+  }
+  .searchDialog .find .input {
+    padding: 0 8px;
+    gap: 6px;
+  }
+  #pickerFilters:not([hidden]) {
+    padding: 8px;
+  }
+}
+@media (max-width: 370px) {
+  .searchDialog.tiny .find .input svg {
+    display: none;
+  }
+  #filterToggle {
+    padding: 0 5px;
+    gap: 3px;
+  }
+  .searchDialog .find select {
+    width: 83px;
+  }
 }

@@ -199,6 +199,80 @@ with sync_playwright() as pw, TemporaryDirectory() as folder:
     assert loc('.dropMember').count()==1
     page.reload()
     assert loc('.dropMember').count()==1
+    # Catalog filters apply to one costume, even in the grouped hero picker.
+    click('reset')
+    loc('#accept').click()
+    click('choose')
+    loc('#filterToggle').click()
+    loc('#attackFilter').select_option('magic')
+    loc('#roleFilter').select_option('support')
+    loc('#effectFilter').select_option('matk')
+    assert loc('[data-a="equip:Helena_2"]').count()==1
+    assert loc('[data-a="equip:Helena_1"]').count()==0
+    loc('#elFilter').select_option('fire')
+    assert loc('[data-a="equip:Helena_2"]').count()==0
+    loc('#clearFilters').click()
+    assert loc('.choice').count()==88
+    loc('#query').fill('Fire Execution')
+    assert loc('.choice').count()==1
+    loc('#rarityFilter').select_option('5')
+    loc('#areaFilter').select_option('5')
+    loc('#hitsFilter').select_option('5')
+    loc('#targetFilter').select_option('skip')
+    loc('#spFilter').select_option('3')
+    assert loc('[data-a="equip:Liatris_2"]').count()==1
+    loc('#query').fill('')
+    loc('#clearFilters').click()
+    page.set_viewport_size(dict(width=320,height=215))
+    page.wait_for_timeout(120)
+    top=loc('#query').bounding_box()['y']
+    for panel in ['#pickerFilters','#choices']:
+        loc(panel).evaluate('el=>el.scrollTop=el.scrollHeight')
+        assert loc('#query').bounding_box()['y']==top
+    page.set_viewport_size(dict(width=1280,height=900))
+    loc('#query').fill('Fire Execution')
+    click('equip:Liatris_2')
+    click('tab:board')
+    click('brush:weak')
+    click('zone:4')
+    assert loc('.boss.weak[data-a="zone:4"]').count()==1
+    click('arena:practice')
+    assert loc('.boss').count()==81 and loc('.unit').count()==12
+    assert loc('.boss.covered').count()==7
+    assert '7 / 7' in loc('.coverage').inner_text()
+    click('zone:40')
+    click('fitSkill')
+    assert loc('.boss:not(.vacant)').count()==7
+    click('arena:normal')
+    assert loc('.boss.weak[data-a="zone:4"]').count()==1
+    click('arena:practice')
+    assert loc('.boss.weak[data-a="zone:40"]').count()==1
+    click('boardReset')
+    click('brush:aim')
+    page.evaluate('window.scrollTo(0,document.documentElement.scrollHeight)')
+    assert loc('#turnNav').bounding_box()['y']<=8
+    click('turn:4')
+    assert loc('[data-key="turnCount"]').input_value()=='5'
+    assert loc('[data-a="tab:board"].active').count()==1
+    click('zone:80')
+    assert loc('[data-a="zone:80"].mainTarget').count()==1
+    click('turn:0')
+    assert loc('[data-a="zone:40"].mainTarget').count()==1
+    loc('[data-key="turnCount"]').select_option('10')
+    assert loc('.roundLine').count()==10
+    for width in [320,390,768,920,1280]:
+        page.set_viewport_size(dict(width=width,height=820))
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),width
+    stored=dmg()
+    page.reload()
+    assert dmg()==stored
+    click('tab:board')
+    assert loc('.boss').count()==81
+    click('turn:4')
+    assert loc('[data-a="zone:80"].mainTarget').count()==1
+    click('arena:normal')
+    assert loc('.boss.weak[data-a="zone:4"]').count()==1
+
     mobile=browser.new_page(viewport=dict(width=360,height=640),has_touch=True,is_mobile=True)
     mobile.route('**/*',route)
     mobile.on('pageerror', lambda e:errors.append(str(e)))

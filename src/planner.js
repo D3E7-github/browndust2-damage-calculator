@@ -24,8 +24,11 @@ function editActor() {
 }
 function resetSlot(i) {
   st.plan.moves[i] = [];
-  st.formation.aim[i] = -1;
-  for (const entry of st.plan.frames) if (entry) entry.aim[i] = -1;
+  for (const entry of [st.formation, ...st.plan.frames])
+    if (entry) {
+      entry.aim[i] = -1;
+      entry.practiceAim[i] = -1;
+    }
 }
 // Only the result list scrolls. A phone keyboard can shrink the visible viewport
 // without changing the layout viewport used by <dialog>.
@@ -54,6 +57,25 @@ function validateStrategy(state, data, assert) {
     p = state.plan;
   const between = (v, max, min = 0) => Number.isInteger(v) && v >= min && v <= max;
   const size = f.guild ? 25 : 12;
+  f.practice ??= false;
+  f.practiceCells ??= Array(PRACTICE_CELLS).fill(0);
+  assert(
+    typeof f.practice === 'boolean' &&
+      Array.isArray(f.practiceCells) &&
+      f.practiceCells.length === PRACTICE_CELLS,
+  );
+  assert(f.practiceCells.every((v) => between(v, 10000, -1)) && f.practiceCells.some((v) => v >= 0));
+  const checkPracticeAim = (entry) => {
+    entry.practiceAim ??= autoTargets();
+    assert(
+      Array.isArray(entry.practiceAim) &&
+        entry.practiceAim.length === 5 &&
+        entry.practiceAim.every(
+          (k) => k === -1 || (between(k, PRACTICE_CELLS - 1) && f.practiceCells[k] >= 0),
+        ),
+    );
+  };
+  checkPracticeAim(f);
   assert(typeof f.enabled === 'boolean' && typeof f.guild === 'boolean');
   for (const key of ['positions', 'aim', 'cells'])
     assert(Array.isArray(f[key]) && f[key].length === (key === 'cells' ? size : 5));
@@ -71,6 +93,7 @@ function validateStrategy(state, data, assert) {
   assert(Array.isArray(p.frames) && p.frames.length <= 10);
   for (const entry of p.frames) {
     if (entry == null) continue;
+    checkPracticeAim(entry);
     for (const k of ['order', 'positions', 'aim']) assert(Array.isArray(entry[k]) && entry[k].length === 5);
     assert(new Set(entry.order).size === 5 && entry.order.every((i) => between(i, 4)));
     assert(new Set(entry.positions).size === 5 && entry.positions.every((i) => between(i, size - 1)));
@@ -89,6 +112,24 @@ function validateStrategy(state, data, assert) {
             data[id].hero === data[state.team[i].id].hero),
       );
   });
+}
+function turnNavigation() {
+  const n = st.plan.turns;
+  const tabs = range(10)
+    .map((i) => {
+      const title = i < n ? 'Ход ' + (i + 1) : 'Продлить план до хода ' + (i + 1);
+      return `<button type="button" class="${i === selectedTurn ? 'on' : i >= n ? 'future' : ''}" data-a="turn:${i}" aria-pressed="${i === selectedTurn}" title="${title}" aria-label="${title}">${i + 1}</button>`;
+    })
+    .join('');
+  return `<b>${icon('clock', 16)}Ход</b><div class="group" role="group" aria-label="Ход отряда">${tabs}</div>
+    ${select('turnCount', Object.fromEntries(range(10).map((i) => [i + 1, 'Всего · ' + (i + 1)])), n, 'Число ходов')}
+    ${selectedTurn ? btn('copyTurn', icon('layers', 16) + '<span>Скопировать предыдущий</span>', 'link', 'Скопировать действия, порядок и позиции предыдущего хода') : ''}`;
+}
+function setTurns(n) {
+  const p = st.plan;
+  for (let t = 1; t < n; t++) p.frames[t] ??= structuredClone(frame(t - 1));
+  p.turns = n;
+  selectedTurn = Math.min(selectedTurn, n - 1);
 }
 function turnStrip() {
   const peak = Math.max(1, ...battle.turns.map((t) => t.avg));
@@ -176,7 +217,8 @@ function turnReport() {
 function boardEditor() {
   const f = { ...st.formation, ...frame() },
     w = f.guild ? 5 : 4,
-    cell = (k) => cellName(k, w);
+    board = bossBoard(f),
+    cell = (k) => cellName(k, board.width);
   const t = battle.turns[selectedTurn],
     a = t.party[st.pick],
     area = f.enabled ? a?.area : null;
@@ -191,11 +233,11 @@ function boardEditor() {
         f.enabled &&
         a?.effects.some((e) => e.to === 'team' && (!e.area || area?.allies.includes(k))) &&
         (!s || !a.s.exclude.includes(c.hero));
-      return `<button type="button" class="tile unit ${c?.element || ''}${classFor(s && i === st.pick, 'selected')}${classFor(covered, 'covered')}" data-a="unit:${k}" data-cell="${k}" draggable="${!!s}" aria-label="${cell(k)} · ${s ? esc(c.hero) : 'Переместить сюда'}">
-      ${s ? portrait(c) + '<span>' + (f.order.indexOf(i) + 1) + '</span>' : cell(k)}</button>`;
+      return `<button type="button" class="tile unit ${c?.element || ''}${classFor(s && i === st.pick, 'selected')}${classFor(covered, 'covered')}" data-a="unit:${k}" data-cell="${k}" draggable="${!!s}" aria-label="${cellName(k, w)} · ${s ? esc(c.hero) : 'Переместить сюда'}">
+      ${s ? portrait(c) + '<span>' + (f.order.indexOf(i) + 1) + '</span>' : cellName(k, w)}</button>`;
     })
     .join('');
-  const boss = f.cells
+  const boss = board.cells
     .map((v, k) => {
       const main = area?.main === k;
       const cls =
@@ -218,7 +260,10 @@ function boardEditor() {
       );
     })
     .join('');
-  const active = f.cells.filter((v) => v >= 0).length;
+  const active = board.cells.filter((v) => v >= 0).length;
+  const code = a && rangeCode(a.c, a.s);
+  const attack = a?.effects.some((e) => e.to === 'enemy' || e.key === 'counter');
+  const possible = attack ? PATTERNS[code].length : 0;
   const friendly = a?.effects.some((e) => e.to === 'team');
   const units = friendly
     ? st.team
@@ -231,13 +276,17 @@ function boardEditor() {
         .map((s) => db[s.id].hero)
     : [];
   return `${head('target', 'Расстановка' + (st.plan.turns > 1 ? ' · ' + (selectedTurn + 1) : ''), tick('formation.enabled', 'Считать по клеткам', f.enabled))}
-    <div class="mapSettings">${select('pattern', { '': 'Выбрать шаблон', standard: 'Fiend Hunt · 4 × 3', guild: 'Guild Raid · 5 × 5', full: 'Все клетки', single: 'Одна клетка' }, '', 'Шаблон поля')}
-    ${btn('boardReset', icon('reset', 15) + 'Вернуть шаблон', 'link')}</div>
-    <p class="note">Выберите героя и нажмите на пустую клетку. Чтобы поменять героев местами, перетащите одного на другого. Клетки босса общие для всех ходов. Main Target можно менять каждый ход.</p>
+    <div class="bossModes">
+      ${group('arena', { normal: f.guild ? 'Guild Raid · 5 × 5' : 'Fiend Hunt · 4 × 3', practice: 'Full Range · 9 × 9' }, f.practice ? 'practice' : 'normal')}
+    </div>
+    <div class="mapSettings">${select('pattern', { '': 'Шаблон босса', ...(!f.practice ? { standard: 'Fiend Hunt · 4 × 3', guild: 'Guild Raid · 5 × 5' } : {}), full: 'Все клетки', single: 'Одна клетка' }, '', 'Шаблон поля')}
+    ${attack && a.s.mode === 'skill' ? btn('fitSkill', icon('target', 15) + 'Под Skill', 'link', 'Оставить на поле 9 × 9 только клетки выбранного Skill') : ''}
+    ${btn('boardReset', icon('reset', 15) + 'Сбросить', 'link', 'Вернуть шаблон босса')}</div>
+    <p class="note">${f.practice ? 'На поле 9 × 9 Auto целится в центр. «Под Skill» оставит только клетки выбранного Range на всех ходах. Обычное поле хранится отдельно.' : 'Выберите героя и нажмите на пустую клетку или перетащите его. Full Range открывает отдельное поле на 81 клетку. «Под Skill» заполняет на нём только Range героя.'}</p>
     ${st.plan.turns > 1 ? turnStrip() : ''}
-    <div class="boards ${f.guild ? 'guild' : ''}" style="--width:${w}">
+    <div class="boards ${f.practice ? 'practice' : f.guild ? 'guild' : ''}" style="--width:${w}">
       <div><div class="mapLabel">Отряд <small>→</small></div><div class="board">${friends}</div></div>
-      <div><div class="mapLabel">Босс <small>${active} Parts</small></div><div class="board">${boss}</div></div>
+      <div><div class="mapLabel">Босс <small>${active} Parts</small>${possible && f.enabled ? '<small class="coverage ' + (area?.hits.length === possible ? 'mint' : 'gold') + '">Range ' + (area?.hits.length || 0) + ' / ' + possible + '</small>' : ''}</div><div class="board" style="--width:${board.width}">${boss}</div></div>
     </div>
     <div class="mapLegend"><span class="mint">◇ Range</span><span class="gold">◆ Weak Point</span><span>${icon('target', 14)} Main Target</span></div>
     <div class="brushes">${group('brush', { weak: 'Weak Point', normal: 'Normal', empty: 'Убрать', aim: 'Main Target' }, paint)}</div>
@@ -246,12 +295,15 @@ function boardEditor() {
     ${
       a
         ? `<div class="skill mapReadout"><div class="section"><b>${esc(a.c.hero)} · ${a.s.mode === 'skill' ? esc(a.c.name) : a.s.mode === 'basic' ? 'Basic Attack' : 'Пропуск'}</b>
-      ${btn('autoAim', f.aim[st.pick] >= 0 ? 'Auto Target ' + icon('reset', 13) : a.c.target === 'skip' ? 'Auto · Skip' : 'Auto · Front', 'link')}</div>
+      ${btn('autoAim', board.aim[st.pick] >= 0 ? 'Auto Target ' + icon('reset', 13) : f.practice ? 'Auto · Центр' : a.c.target === 'skip' ? 'Auto · Skip' : 'Auto · Front', 'link')}</div>
       <div class="note">${a.reason ? '<span class="fallback">' + esc(a.reason) + (st.plan.strict ? ' → Basic Attack' : ' · без замены') + '</span>' : ''}${
         !f.enabled
           ? 'Сейчас используются простые цели. Включите расчёт по клеткам или измените поле.'
           : [
-              area?.hits.length ? 'Range · ' + area.hits.map(cell).join(', ') : '',
+              area?.hits.length
+                ? 'Range · ' +
+                  (area.hits.length > 20 ? area.hits.length + ' Parts' : area.hits.map(cell).join(', '))
+                : '',
               friendly ? 'Buff · ' + esc(units.join(', ') || '—') : '',
               'DMG · ' + num(a.avg),
             ]
@@ -260,7 +312,7 @@ function boardEditor() {
       }</div></div>`
         : ''
     }
-    ${f.enabled ? fold('DMG по частям босса', t.cells.map((k, i) => `<div class="partLine"><b>${cell(k)}</b><span>${f.cells[k] ? '+' + f.cells[k] + '%' : 'Normal'}</span><small>Chain ${t.chains[i]}</small><b>${num(sum(t.rows, (x) => (x.cell === k ? x.avg : 0)))}</b></div>`).join(''), 'parts') : ''}`;
+    ${f.enabled ? fold('DMG по частям босса', t.cells.map((k, i) => `<div class="partLine"><b>${cell(k)}</b><span>${board.cells[k] ? '+' + board.cells[k] + '%' : 'Normal'}</span><small>Chain ${t.chains[i]}</small><b>${num(sum(t.rows, (x) => (x.cell === k ? x.avg : 0)))}</b></div>`).join(''), 'parts') : ''}`;
 }
 function placeUnit(i, k) {
   const f = frame();
@@ -270,7 +322,28 @@ function placeUnit(i, k) {
   st.pick = i;
   st.formation.enabled = true;
 }
+function applyPracticePattern(value) {
+  const f = st.formation;
+  f.enabled = f.practice = true;
+  const cells = f.practiceCells;
+  if (value === 'fit') {
+    const a = battle.turns[selectedTurn].party[st.pick];
+    const included = new Set(
+      shapeCells(rangeCode(a.c, a.s), PRACTICE_CENTER, PRACTICE_WIDTH, PRACTICE_WIDTH),
+    );
+    for (let i = 0; i < cells.length; i++) cells[i] = included.has(i) ? Math.max(0, cells[i]) : -1;
+    frame().practiceAim[st.pick] = PRACTICE_CENTER;
+  } else {
+    cells.fill(value === 'single' ? -1 : 0);
+    cells[PRACTICE_CENTER] = 0;
+  }
+  for (const entry of [f, ...st.plan.frames])
+    if (entry)
+      entry.practiceAim = entry.practiceAim.map((i) => (value !== 'reset' && cells[i] >= 0 ? i : -1));
+}
 function setPattern(value) {
+  if (!value) return;
+  if (st.formation.practice) return applyPracticePattern(value);
   const f = st.formation;
   const guild = value === 'guild' || (value !== 'standard' && f.guild);
   const preset = newFormation(guild);
@@ -306,12 +379,18 @@ function handleStrategy(cmd, arg) {
     p = st.plan,
     f = st.formation;
   switch (cmd) {
+    case 'arena':
+      f.practice = arg === 'practice';
+      f.enabled = true;
+      break;
+    case 'fitSkill':
+      applyPracticePattern('fit');
+      break;
     case 'turns':
-      for (let t = 1; t < i; t++) p.frames[t] ??= structuredClone(frame(t - 1));
-      p.turns = i;
-      selectedTurn = Math.min(selectedTurn, i - 1);
+      setTurns(i);
       break;
     case 'turn':
+      if (i >= p.turns) setTurns(i + 1);
       selectedTurn = i;
       break;
     case 'turnLog':
@@ -340,36 +419,46 @@ function handleStrategy(cmd, arg) {
       break;
     }
     case 'boardReset':
-      setPattern(f.guild ? 'guild' : 'standard');
+      setPattern(f.practice ? 'reset' : f.guild ? 'guild' : 'standard');
       break;
     case 'autoAim':
-      frame().aim[st.pick] = -1;
+      bossBoard(f, frame()).aim[st.pick] = -1;
       break;
     case 'brush':
       paint = arg;
       break;
-    case 'zone':
+    case 'zone': {
+      const { aim, cells } = bossBoard(f, frame());
       if (paint === 'aim') {
-        if (!current() || f.cells[i] < 0) {
+        if (!current() || cells[i] < 0) {
           message('Выберите героя и доступную часть босса');
           return true;
         }
-        frame().aim[st.pick] = frame().aim[st.pick] === i ? -1 : i;
+        aim[st.pick] = aim[st.pick] === i ? -1 : i;
       } else {
-        if (paint === 'empty' && f.cells[i] >= 0 && f.cells.filter((x) => x >= 0).length === 1) {
+        if (paint === 'empty' && cells[i] >= 0 && cells.filter((x) => x >= 0).length === 1) {
           message('Оставьте хотя бы одну часть босса');
           return true;
         }
-        f.cells[i] = paint === 'empty' ? -1 : paint === 'weak' && f.cells[i] !== weakBonus ? weakBonus : 0;
-        if (f.cells[i] === -1)
-          for (const e of [f, ...p.frames]) if (e) e.aim = e.aim.map((x) => (x === i ? -1 : x));
+        cells[i] = paint === 'empty' ? -1 : paint === 'weak' && cells[i] !== weakBonus ? weakBonus : 0;
+        if (cells[i] === -1)
+          for (const e of [f, ...p.frames])
+            if (e) {
+              const targets = bossBoard(f, e).aim;
+              targets.forEach((v, k) => {
+                if (v === i) targets[k] = -1;
+              });
+            }
       }
       f.enabled = true;
       break;
+    }
     default:
       return false;
   }
   render();
+  if (cmd === 'turn') document.querySelector('#turnNav .on').focus({ preventScroll: true });
+  if (cmd === 'copyTurn') message('Скопирован ход ' + selectedTurn);
   return true;
 }
 function strategyUpdate(group, key, value) {
@@ -377,7 +466,8 @@ function strategyUpdate(group, key, value) {
     weakBonus = value;
     return true;
   }
-  if (group === 'pattern') setPattern(value);
+  if (group === 'turnCount') setTurns(Number(value));
+  else if (group === 'pattern') setPattern(value);
   else if (group === 'formation') st.formation.enabled = value;
   else if (group === 'play') {
     st.plan.moves[+key][selectedTurn] = value;

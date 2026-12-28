@@ -211,12 +211,25 @@ function resolve(c, s) {
 }
 // Row-major cells. The ally field faces right. X = 0 on the boss is the front column.
 const PATTERNS = typeof module === 'undefined' ? gameRanges : require('./ranges.json');
+// Full Range is a separate practice board. The ally grid always uses the selected game mode.
+const PRACTICE_WIDTH = 9;
+const PRACTICE_CELLS = PRACTICE_WIDTH ** 2;
+const PRACTICE_CENTER = Math.floor(PRACTICE_CELLS / 2);
+const autoTargets = () => Array(5).fill(-1);
+function bossBoard(f, setup = f) {
+  return f.practice
+    ? { width: PRACTICE_WIDTH, height: PRACTICE_WIDTH, cells: f.practiceCells, aim: setup.practiceAim }
+    : { width: f.guild ? 5 : 4, height: f.guild ? 5 : 3, cells: f.cells, aim: setup.aim };
+}
 function newFormation(guild = false) {
   return {
     enabled: false,
     guild,
     positions: guild ? [7, 12, 11, 13, 17] : [1, 5, 4, 6, 9],
-    aim: [-1, -1, -1, -1, -1],
+    aim: autoTargets(),
+    practice: false,
+    practiceAim: autoTargets(),
+    practiceCells: Array(PRACTICE_CELLS).fill(0),
     cells: guild
       ? [100, -1, -1, -1, 0, -1, 0, 0, 0, -1, 0, 0, 100, 100, -1, -1, 0, 0, 0, -1, 100, -1, -1, -1, 0]
       : [-1, -1, 100, 0, 0, 200, 100, 0, -1, -1, 100, 0],
@@ -240,6 +253,7 @@ function frameFor(state, turn) {
       order: state.team.map((_, i) => i),
       positions: state.formation?.positions,
       aim: state.formation?.aim,
+      practiceAim: state.formation?.practiceAim,
     }
   );
 }
@@ -247,6 +261,7 @@ function cellName(index, width) {
   return String.fromCharCode(65 + (index % width)) + (1 + Math.floor(index / width));
 }
 function shapeCells(code, anchor, width, height) {
+  if (code === 'all') return Array.from({ length: width * height }, (_, i) => i);
   return PATTERNS[code].flatMap(([dx, dy]) => {
     const x = (anchor % width) + dx,
       y = Math.floor(anchor / width) + dy;
@@ -256,7 +271,7 @@ function shapeCells(code, anchor, width, height) {
 function targetsFor(state) {
   const f = state.formation;
   return f?.enabled
-    ? f.cells.flatMap((v, i) => (v >= 0 ? [i] : []))
+    ? bossBoard(f).cells.flatMap((v, i) => (v >= 0 ? [i] : []))
     : Array.from({ length: state.enemy.targets }, (_, i) => i);
 }
 function rangeCode(c, s) {
@@ -282,13 +297,24 @@ function targeting(state, a, cells, forced = -1) {
   const allies = shapeCells(code, pos, w, h);
   const isOffensive = effects.some((e) => e.to === 'enemy' || e.key === 'counter');
   if (!isOffensive) return { hits: [], main: -1, allies };
+  const board = bossBoard(f);
   const lane = Math.floor(pos / w);
   const diff = (u) => Math.abs(lane - Math.floor(u / w));
-  const nearest = cells.slice().sort((x, y) => diff(x) - diff(y) || x - y)[0];
-  const row = cells.filter((x) => Math.floor(x / w) === Math.floor(nearest / w));
-  const auto = row[c.target === 'skip' && row.length > 1 ? 1 : 0];
-  const main = cells.includes(f.aim[i]) ? f.aim[i] : cells.includes(forced) ? forced : auto;
-  const area = shapeCells(code, main, w, h);
+  let main = cells.includes(board.aim[i]) ? board.aim[i] : forced;
+  if (!cells.includes(main)) {
+    if (f.practice) {
+      // If the centre was erased, aim at the closest remaining part.
+      const mid = Math.floor(PRACTICE_WIDTH / 2);
+      const distance = (k) =>
+        Math.abs((k % PRACTICE_WIDTH) - mid) + Math.abs(Math.floor(k / PRACTICE_WIDTH) - mid);
+      main = cells.reduce((best, k) => (distance(k) < distance(best) ? k : best));
+    } else {
+      const nearest = cells.slice().sort((x, y) => diff(x) - diff(y) || x - y)[0];
+      const row = cells.filter((x) => Math.floor(x / w) === Math.floor(nearest / w));
+      main = row[c.target === 'skip' && row.length > 1 ? 1 : 0];
+    }
+  }
+  const area = shapeCells(code, main, board.width, board.height);
   const hits = cells.filter((k) => area.includes(k));
   return { hits, main, allies };
 }
@@ -396,7 +422,15 @@ function runTurn(state, data, session) {
   const { round, time, plan, cells, ready } = session;
   const party = state.team.map((_, i) => actor(plannedSlot(state, data, i, round), i, data));
   const frame = frameFor(state, round);
-  state = { ...state, formation: { ...state.formation, positions: frame.positions, aim: frame.aim } };
+  state = {
+    ...state,
+    formation: {
+      ...state.formation,
+      positions: frame.positions,
+      aim: frame.aim,
+      practiceAim: frame.practiceAim ?? state.formation?.practiceAim,
+    },
+  };
   const order = frame.order.map((i) => party[i]).filter((a) => a && a.s.mode !== 'off');
   const result = {
     ...blankTotals(),
@@ -490,10 +524,11 @@ function runTurn(state, data, session) {
   result.restored += deferred;
   result.remaining += deferred;
   // Every boss part has its own debuffs, chain and DoT clock.
+  const boss = state.formation?.enabled ? bossBoard(state.formation) : null;
   for (let target = 0; target < cells.length; target++) {
     const cell = cells[target],
       prev = session.fields.get(cell);
-    const weakPoint = state.formation?.enabled ? state.formation.cells[cell] : b.weak;
+    const weakPoint = boss ? boss.cells[cell] : b.weak;
     let main = false,
       now = time;
     let manualVuln = prev?.manualVuln ?? true,
@@ -931,6 +966,11 @@ if (typeof module !== 'undefined')
     defaults,
     resolve,
     targetsFor,
+    bossBoard,
+    shapeCells,
+    PRACTICE_WIDTH,
+    PRACTICE_CELLS,
+    PRACTICE_CENTER,
     targeting,
     newFormation,
     newPlan,

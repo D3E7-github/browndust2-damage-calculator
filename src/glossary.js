@@ -205,6 +205,15 @@ const glossary = {
     'Первая занятая клетка в ряду атакующего. При пустом ряде выбирается ближайший занятый.',
   ],
   Skip: ['Пропуск первой цели', 'Выбирает вторую занятую клетку ряда. Если в ряду одна цель, атакует её.'],
+  Rarity: ['Редкость', 'Количество звёзд персонажа. У разных костюмов одного героя редкость общая.'],
+  'DMG Type': ['Вид урона', 'Определяет, какие множители применяются к урону навыка.'],
+  DPS: ['Атакующий персонаж', 'Костюм наносит урон, в том числе периодический или ответный.'],
+  Defense: ['Защита', 'Костюмы с барьером, щитом, провокацией, уклонением или самолечением.'],
+  Revive: ['Воскрешение', 'Возвращает выбывшего союзника. Используется для поиска костюмов.'],
+  'Full Range': [
+    'Полный охват',
+    'На тренировочном поле 9 × 9 основной целью по умолчанию служит центральная клетка. Счётчик показывает число задетых частей и полную площадь навыка.',
+  ],
   'Fiend Hunt': [
     'Охота на чудовище',
     'Режим боя с боссом из нескольких частей. Для него предусмотрен шаблон поля 4 × 3.',
@@ -475,10 +484,10 @@ function hideTerm() {
   tipAnchor = null;
 }
 function showTerm(anchor) {
-  if (!anchor || anchor === tipAnchor || anchor.closest('.searchDialog')) return;
+  if (!anchor || anchor === tipAnchor || anchor.closest('.searchDialog .find')) return;
   hideTerm();
   const label = anchor.matches('select') ? anchor.selectedOptions?.[0]?.textContent : anchor.textContent;
-  const name = anchor.dataset.term || termNames.get(label?.trim().toLowerCase());
+  const name = anchor.dataset.term || termNames.get(label?.split(' · ')[0].trim().toLowerCase());
   if (!name) return;
   const [title, description, formula] = glossary[name];
   tip.replaceChildren();
@@ -515,7 +524,7 @@ function positionTerm(event) {
   tip.style.left = x + 'px';
   tip.style.top = clamp(y, top + 10, top + h - tip.offsetHeight - 10) + 'px';
 }
-const termTarget = (e) => e.target.closest?.('[data-term],select,.brushes button');
+const termTarget = (e) => e.target.closest?.('[data-term],select,.brushes button,.bossModes button');
 document.addEventListener('pointerover', (e) => {
   if (e.pointerType !== 'touch') showTerm(termTarget(e));
 });

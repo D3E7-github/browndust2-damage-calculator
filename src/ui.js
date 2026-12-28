@@ -139,15 +139,7 @@ function sigil() {
   <g opacity=".9" transform="rotate(32)" stroke-width="2"><path d="M0-81 9-51 6 28H-6L-9-51ZM0-64V22M-34 19-16 27 0 24 16 27 34 19 24 33 0 38-24 33ZM-4 38V62L0 71 4 62V38M0 22 8 31 0 40-8 31Z"/></g></svg>`;
 }
 function drawTeam() {
-  $('turnNav').innerHTML =
-    st.plan.turns > 1
-      ? '<b>Ход отряда</b>' +
-        group(
-          'turn',
-          battle.turns.map((t) => t.round + 1),
-          selectedTurn,
-        )
-      : '';
+  $('turnNav').innerHTML = turnNavigation();
   $('squad').innerHTML = frame()
     .order.map((slot, i) => {
       const s = plannedSlot(st, db, slot, selectedTurn);
@@ -276,7 +268,7 @@ function heroEditor() {
     ['guard', 'Energy Guard', 0, 1e8, ''],
     ['pierce', 'Penetration'],
     ['bonusChain', 'Extra Chain / Hit', 0, 50, ''],
-    ...(st.formation.enabled ? [] : [['coverage', 'Целей (0 = все)', 0, 12, '']]),
+    ...(st.formation.enabled ? [] : [['coverage', 'Целей (0 = все)', 0, PRACTICE_CELLS, '']]),
     ['stacks', 'Initial Stacks', 0, 999, ''],
     ['buffs', 'Other Buffs', 0, 999, ''],
     ['taken', 'Hits Taken', 0, 40, ''],
@@ -320,7 +312,7 @@ function enemyEditor() {
     ...(st.formation.enabled
       ? []
       : [
-          ['targets', 'Число целей', 1, 12, ''],
+          ['targets', 'Число целей', 1, PRACTICE_CELLS, ''],
           ['weak', 'Weak Point DMG'],
         ]),
     ['barrier', 'Barrier', 0, 100],
@@ -483,7 +475,7 @@ function log(turn = selectedTurn, page = 0) {
         .map(
           (
             h,
-          ) => `<details><summary><span>${esc(h.hero)} · ${h.label} <small>${st.formation.enabled ? cellName(h.cell, st.formation.guild ? 5 : 4) : 'Цель ' + (h.target + 1)} · Turn ${h.phase + 1} · Chain ${h.chain}</small></span><b>${num(h.avg)}</b>${icon('down', 15)}</summary>
+          ) => `<details><summary><span>${esc(h.hero)} · ${h.label} <small>${st.formation.enabled ? cellName(h.cell, bossBoard(st.formation).width) : 'Цель ' + (h.target + 1)} · Turn ${h.phase + 1} · Chain ${h.chain}</small></span><b>${num(h.avg)}</b>${icon('down', 15)}</summary>
       <div class="inner"><div class="kv">${[
         ['Тип', TYPES[h.type]],
         ['База', h.type === 'constant' ? num(h.base) : num(h.power) + ' × ' + h.coef + '% → ' + num(h.base)],
@@ -522,32 +514,113 @@ function log(turn = selectedTurn, page = 0) {
     true,
   );
 }
+// The catalog describes possible skill effects, independently of the current turn's SP and cooldowns.
+function catalogFacts(c) {
+  const s = newSlot(c);
+  s.burst = c.burst.length;
+  const { effects, resource, sp } = resolve(c, s);
+  const hits = sum(effects, (e) => (e.key === 'hit' ? e.hits : 0));
+  const tags = new Set(c.traits || []);
+  const team = effects.filter((e) => ['team', 'next'].includes(e.to));
+  for (const e of effects) {
+    if (e.to === 'enemy' || team.includes(e)) tags.add(e.key);
+    if (e.type) tags.add(e.type);
+    if (e.alternateType) tags.add(e.alternateType);
+    if (e.dot) tags.add(e.dot);
+    if (e.summoned) tags.add('summon');
+  }
+  if (effects.some((e) => e.key === 'guard')) tags.add('guard');
+  if (tags.has('teamBarrier')) tags.add('barrier');
+  if (resource.some((r) => ['gain', 'hits', 'end', 'taken', 'discount'].includes(r.kind))) tags.add('sp');
+  if (resource.some((r) => r.kind.startsWith('cd'))) tags.add('cooldown');
+  if (effects.some((e) => ['hit', 'counter', 'dot', 'mark', 'collision'].includes(e.key))) tags.add('damage');
+  if (team.length || ['teamBarrier', 'heal', 'revive', 'sp'].some((k) => tags.has(k))) tags.add('support');
+  if (
+    effects.some((e) => e.to === 'enemy' && !['hit', 'dot', 'collision', 'counter', 'mark'].includes(e.key))
+  )
+    tags.add('debuff');
+  if (['evasion', 'taunt', 'barrier', 'guard', 'selfHeal'].some((k) => tags.has(k))) tags.add('defense');
+  return {
+    c,
+    tags,
+    hits,
+    sp,
+    area: PATTERNS[rangeCode(c, s)].length,
+    attack: c.magic ? 'magic' : 'physical',
+  };
+}
+function catalogFilters() {
+  const item = (id, label, opts) =>
+    `<label class="catalogFilter">${label}<select id="${id}Filter" aria-label="${label}">${option({ '': 'All', ...opts }, '')}</select></label>`;
+  return `<div id="pickerFilters" hidden>
+    <div class="filterGrid">
+      ${item('attack', 'Attack Type', { physical: 'Physical', magic: 'Magic' })}
+      ${item('role', 'Роль', { damage: 'DPS', support: 'Support', debuff: 'Debuff', defense: 'Defense', heal: 'Heal', summon: 'Summon', counter: 'Counter', dot: 'DoT' })}
+      ${item('effect', 'Эффект', { atk: 'ATK Buff', matk: 'MATK Buff', cr: 'Crit Rate Buff', cd: 'Crit DMG Buff', prop: 'Property DMG Buff', amp: 'Augmentation Buff', chain: 'Chain Reinforcement', step: 'Chain DMG', retention: 'Chain Retention', vuln: 'Vulnerability', downDEF: 'DEF Reduction', downMDEF: 'Magic Resistance Reduction', downATK: 'ATK Reduction', downMATK: 'MATK Reduction', sp: 'SP Recovery / Discount', cooldown: 'Cooldown Reduction', focus: 'Concentrated Fire', collision: 'Knockback', dispel: 'Remove Barrier', guard: 'Energy Guard', barrier: 'Barrier', taunt: 'Taunt', evasion: 'Evasion', heal: 'Heal', revive: 'Revive', bleed: 'Bleed', burn: 'Burn', poison: 'Poison' })}
+      ${item('rarity', 'Rarity', { 5: '5 ★', 4: '4 ★', 3: '3 ★' })}
+      ${item('type', 'DMG Type', { normal: 'Normal DMG', fixed: 'Fixed DMG', pure: 'Pure DMG', hp: 'Enemy Max HP', hpShield: 'Max HP + Energy Guard', constant: 'Constant DMG' })}
+      ${item('target', 'Target', { front: 'Front', skip: 'Skip' })}
+      ${item('area', 'Range', { 1: 'Single', 2: '2+ Parts', 5: '5+ Parts', 9: '9+ Parts', 13: '13+ Parts' })}
+      ${item('hits', 'Hits', { 1: '1 Hit', 2: '2+ Hits', 3: '3+ Hits', 5: '5+ Hits', 8: '8+ Hits' })}
+      ${item('sp', 'SP', { 1: '≤ 1 SP', 2: '≤ 2 SP', 3: '≤ 3 SP', 4: '≤ 4 SP' })}
+    </div>
+    <div class="filterFoot"><small>+5 · Skill Potential и Burst включены. Buff для союзников.</small>
+    <button type="button" class="link" id="clearFilters">${icon('reset', 14)}Сбросить</button></div></div>`;
+}
 function picker(mode = 'all') {
   const c = costume(),
     same = mode === 'same',
     heroes = mode === 'hero';
   openDialog(
     same ? 'Костюмы · ' + c.hero : heroes ? 'Выберите персонажа' : 'Каталог костюмов',
-    `<div class="find"><span class="input">${icon('search')}<input id="query" placeholder="Поиск по имени или костюму" aria-label="Поиск" autocomplete="off"></span><select id="elFilter" aria-label="Property">${option({ '': 'All', ...ELEMENTS }, '')}</select></div>
+    `<div class="find"><span class="input">${icon('search')}<input id="query" placeholder="Поиск по имени или костюму" aria-label="Поиск" autocomplete="off"></span><select id="elFilter" aria-label="Property">${option({ '': 'Property', ...ELEMENTS }, '')}</select>
+    <button id="filterToggle" aria-controls="pickerFilters" type="button" aria-expanded="false" aria-label="Фильтры">${icon('sliders', 17)}<span>Фильтры</span><b hidden></b></button></div>
+    ${catalogFilters()}
     <div class="section"><small id="count"></small>${btn('custom', icon('plus', 15) + 'Новый костюм', 'link')}</div><div id="choices"></div>`,
     true,
   );
   modal.classList.add('searchDialog');
   fitSearch();
+  const entries = Object.values(db)
+    .filter((cst) => !same || cst.hero === c.hero)
+    .map(catalogFacts);
+  const controls = [...modal.querySelectorAll('#elFilter,#pickerFilters select')];
+  const toggle = $('filterToggle'),
+    filters = $('pickerFilters');
+  toggle.onclick = () => {
+    filters.hidden = !filters.hidden;
+    toggle.setAttribute('aria-expanded', String(!filters.hidden));
+    list();
+  };
+  $('clearFilters').onclick = () => {
+    controls.forEach((select) => (select.value = ''));
+    list();
+  };
   function list() {
     $('choices').scrollTop = 0;
-    const q = $('query').value.toLowerCase().trim(),
-      el = $('elFilter').value;
-    const all = Object.values(db).filter(
-      (i) =>
-        (!same || i.hero === c.hero) &&
-        (!el || i.element === el) &&
-        (i.hero + ' ' + i.name).toLowerCase().includes(q),
+    const q = $('query').value.toLowerCase().trim();
+    const settings = Object.fromEntries(controls.map((el) => [el.id.replace('Filter', ''), el.value]));
+    const count = controls.filter((el) => el.value).length;
+    const badge = toggle.querySelector('b');
+    badge.hidden = !count;
+    badge.textContent = String(count);
+    const matchesCount = (n, v) => !v || (v === '1' ? n === 1 : n >= Number(v));
+    const all = entries.filter(
+      ({ c, tags, attack, sp, area, hits }) =>
+        (!settings.el || c.element === settings.el) &&
+        (!settings.attack || attack === settings.attack) &&
+        (!settings.rarity || c.stars === +settings.rarity) &&
+        (!settings.target || (c.target || 'front') === settings.target) &&
+        (!settings.sp || sp <= +settings.sp) &&
+        matchesCount(area, settings.area) &&
+        matchesCount(hits, settings.hits) &&
+        [settings.role, settings.effect, settings.type].every((v) => !v || tags.has(v)) &&
+        (c.hero + ' ' + c.name + ' ' + c.skill).toLowerCase().includes(q),
     );
     const set = new Set();
     const items = all
-      .sort((a, b) => a.hero.localeCompare(b.hero))
-      .filter((i) => {
+      .sort((a, b) => a.c.hero.localeCompare(b.c.hero))
+      .filter(({ c: i }) => {
         if (heroes && set.has(i.hero)) return false;
         set.add(i.hero);
         return true;
@@ -555,19 +628,19 @@ function picker(mode = 'all') {
     $('count').textContent = set.size + ' персонажей · ' + all.length + ' костюмов';
     $('choices').innerHTML =
       items
-        .map((x) => {
+        .map(({ c: x, sp, hits, attack }) => {
           const used = st.team.some((s, i) => s && i !== st.pick && db[s.id].hero === x.hero);
           return btn(
             'equip:' + x.id,
             portrait(x) +
-              `<span><b>${esc(x.hero)}</b><small>${esc(x.name)}</small>${used ? '<small class="gold">Уже в отряде</small>' : ''}</span>${icon(x.element)}`,
+              `<span><b>${esc(x.hero)}</b><small>${esc(x.name)}</small>${count || !filters.hidden ? '<small class="filterStats">' + (x.stars ? x.stars + '★ · ' : '') + FILTERS[attack] + ' · ' + sp + ' SP' + (hits ? ' · ' + hits + ' Hits' : '') + '</small>' : ''}${used ? '<small class="gold">Уже в отряде</small>' : ''}</span>${icon(x.element)}`,
             'choice ' + x.element + (x.id === c?.id ? ' selected' : ''),
           );
         })
         .join('') || '<p>Ничего не найдено</p>';
   }
   $('query').oninput = list;
-  $('elFilter').onchange = list;
+  controls.forEach((el) => (el.onchange = list));
   list();
 }
 function reorder() {
@@ -677,6 +750,7 @@ function help() {
     <p>Подчёркнутые термины можно прочитать по-русски. Наведите курсор, нажмите на термин или перейдите к нему клавишей Tab. Формулы в подсказках используют проценты из полей.</p>
     <h3>Расстановка и Weak Points</h3>
     <p>В «Поле» включите расчёт по клеткам. Выберите персонажа, затем свободное место или перетащите его. Позиция задаёт ряд атаки и охват Aura. Поле босса читается слева направо. При пустом ряде берётся ближайший занятый, при равенстве — верхний. Front выбирает первую клетку, Skip пропускает её, если есть следующая. В режиме Main Target можно указать клетку вручную. Этот выбор важнее Concentrated Fire и автоматического наведения.</p>
+    <p>Full Range — тренировочное поле 9 × 9. У всех героев Auto по умолчанию направлен в центр. «Под Skill» оставляет только клетки выбранной атаки. Ручной Main Target сохраняется отдельно для каждого хода и поля. Счётчик Range показывает охваченные клетки и полный размер области.</p>
     <p>У каждой части босса свои Chain, Weak Point и Debuff. Показатель HP общий. Начальные параметры у частей одинаковы. Range обрезается у краёв. Ручные исключения из Buff учитываются и здесь. Шаблоны задают геометрию, характеристики босса редактируются отдельно.</p>
     <h3>План на 1–10 ходов отряда</h3>
     <p>Один шаг по умолчанию включает действие отряда и фазу босса. Длительности указаны в игровых Turns. При шаге 2 Buff на 4 Turns действует в двух ходах отряда. Для каждого Costume отдельно отслеживается Cooldown. После 3 Turns ожидания Skill, использованный в Turn 1, снова доступен в Turn 5. В «Ходы» можно изменить шаг, SP и действия. Кнопки над карточками переключают ход. Порядок, позиции, Main Target и Costume задаются отдельно на каждом ходу. Отряд, поле босса и параметры каждого Costume общие. В режиме Auto повторяется исходное действие персонажа. В серии при недоступном Skill выполняется Basic Attack, если включена замена.</p>
@@ -813,6 +887,7 @@ function customEditor(edit = false) {
       magic: $('cm').value === 'true',
       potential: [],
       burst: [],
+      stars: Object.values(builtin).find((c) => c.hero === hero)?.stars,
     };
     custom = custom.filter((x) => x.id !== id).concat(item);
     rebuild();
@@ -853,6 +928,8 @@ function validate(p) {
         !c.burst.length &&
         c.effects.length <= 12,
     );
+    assert(c.stars == null || [3, 4, 5].includes(c.stars));
+    assert(c.traits == null);
     assert(!c.range || (typeof c.range === 'string' && Object.hasOwn(PATTERNS, c.range)));
     assert(!c.target || ['front', 'skip'].includes(c.target));
     c.effects.forEach((e, i) => {
@@ -897,7 +974,7 @@ function validate(p) {
     assert(
       Number.isInteger(state.enemy.targets) &&
         state.enemy.targets >= 1 &&
-        state.enemy.targets <= 12 &&
+        state.enemy.targets <= PRACTICE_CELLS &&
         state.mods.ticks <= 20,
     );
     assert(state.profiles && typeof state.profiles === 'object');
