@@ -53,7 +53,10 @@ const esc = (s) =>
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&#39;');
-const num = (n) => Math.round(n).toLocaleString('ru-RU').replaceAll('\u00a0', ' ');
+const num = (n) =>
+  Math.abs(n) > Number.MAX_SAFE_INTEGER
+    ? '≈ ' + n.toExponential(4).replace('.', ',')
+    : Math.round(n).toLocaleString('ru-RU').replaceAll('\u00a0', ' ');
 const pct = (n) => Number(n.toFixed(1)).toLocaleString('ru-RU') + '%';
 const btn = (a, html, cls = '', title = '') =>
   `<button type="button" class="${cls}" data-a="${esc(a)}" ${title ? 'title="' + esc(title) + '" aria-label="' + esc(title) + '"' : ''}>${html}</button>`;
@@ -82,6 +85,7 @@ let db,
   custom = [],
   tab = 'plan',
   view = 'team',
+  logScope = 'team',
   battle,
   returnTab = 'plan',
   timer;
@@ -89,21 +93,78 @@ const builtin = Object.fromEntries(catalog.map((c) => [c.id, c]));
 function rebuild() {
   db = { ...builtin, ...Object.fromEntries(custom.map((c) => [c.id, c])) };
 }
-function message(str) {
-  (modal.open ? modal : document.body).append($('toast'));
-  $('toast').textContent = str;
-  $('toast').className = 'show';
+function dismissMessage() {
+  $('toast').className = '';
+  $('toast').querySelector('button')?.remove();
   clearTimeout(timer);
-  timer = setTimeout(() => ($('toast').className = ''), 3200);
+}
+function message(str, undo) {
+  dismissMessage();
+  const toast = $('toast');
+  (modal.open ? modal : document.body).append(toast);
+  toast.textContent = str;
+  toast.className = 'show';
+  if (undo) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = 'Отменить';
+    button.onclick = () => {
+      dismissMessage();
+      undo();
+    };
+    toast.append(button);
+  }
+  timer = setTimeout(dismissMessage, undo ? 7500 : 3200);
+}
+function undoAfterChange(label, before) {
+  const snapshot = JSON.stringify(st);
+  message(label, () => {
+    if (JSON.stringify(st) !== snapshot) return message('Расчёт уже изменился');
+    st = before;
+    render();
+  });
 }
 function payload() {
-  return { version: 1, st, saved, custom };
+  return { version: 1, st, saved, custom, selectedTurn };
 }
-function persist() {
+// Compare the previous bytes before writing. A fresh default party must never
+// replace an unreadable session or an edit from another open tab.
+let storageIssue = '',
+  lastStored = null;
+function storageNotice(issue) {
+  if (storageIssue === issue) return;
+  storageIssue = issue;
+  const notice = $('storageNotice');
+  notice.hidden = !issue;
+  const descriptions = {
+    invalid: 'Не удалось прочитать предыдущую сессию. Исходные данные остались в браузере.',
+    changed:
+      'Сборки изменились в другой вкладке. Автосохранение приостановлено, чтобы не потерять изменения.',
+    write: 'Браузер не смог сохранить изменения. До закрытия вкладки экспортируйте сборки в JSON.',
+  };
+  notice.innerHTML = issue
+    ? `<p>${descriptions[issue]}</p><div class="row">
+    ${btn('export', icon('download', 15) + 'Текущий JSON', 'link')}
+    ${issue === 'write' ? btn('retryStorage', 'Повторить', 'outline') : (lastStored != null ? btn('backup', icon('download', 15) + 'Исходный JSON', 'link') : '') + btn('replaceStorage', 'Заменить данные', 'outline')}</div>`
+    : '';
+}
+function persist(replace = false) {
+  if (!replace && (storageIssue === 'invalid' || storageIssue === 'changed')) return false;
   try {
-    localStorage.setItem(storageKey, JSON.stringify(payload()));
+    const raw = JSON.stringify(payload());
+    const previous = localStorage.getItem(storageKey);
+    if (previous !== lastStored && previous !== raw) {
+      lastStored = previous;
+      storageNotice('changed');
+      return false;
+    }
+    if (previous !== raw) localStorage.setItem(storageKey, raw);
+    lastStored = raw;
+    storageNotice('');
+    return true;
   } catch {
-    message('Хранилище недоступно. Экспортируйте сборки в JSON.');
+    storageNotice('write');
+    return false;
   }
 }
 const current = () => selectedProfile(),
@@ -138,13 +199,19 @@ function sigil() {
   <circle r="104"/><circle r="100"/><circle r="86"/><circle r="81"/><circle r="60"/><path d="M0-91 91 0 0 91-91 0ZM-64-64H64V64H-64Z"/></g>
   <g opacity=".9" transform="rotate(32)" stroke-width="2"><path d="M0-81 9-51 6 28H-6L-9-51ZM0-64V22M-34 19-16 27 0 24 16 27 34 19 24 33 0 38-24 33ZM-4 38V62L0 71 4 62V38M0 22 8 31 0 40-8 31Z"/></g></svg>`;
 }
+function activateNav(action) {
+  for (const item of $('nav').children) {
+    item.classList.toggle('active', item.dataset.a === action);
+    if (item.classList.contains('active')) item.setAttribute('aria-current', 'page');
+    else item.removeAttribute('aria-current');
+  }
+}
 function drawTeam() {
   const setup = tab === 'hero';
   document.body.classList.toggle('teamSetup', setup);
   document.querySelector('h1').textContent = setup ? 'Настройки отряда' : 'Калькулятор урона';
-  for (const item of $('nav').children)
-    item.classList.toggle('active', item.dataset.a === (setup ? 'tab:hero' : 'calc'));
-  $('turnNav').innerHTML = setup ? '' : turnNavigation();
+  activateNav(setup ? 'tab:hero' : 'calc');
+  $('turnNav').innerHTML = setup ? '' : turnNavigation($('turnNav').querySelector('.on'));
   $('squad').innerHTML = setup
     ? st.team
         .map((s, i) => {
@@ -338,7 +405,7 @@ function skillEditor(a) {
   return `<div class="skill"><div class="section"><b>${icon('magic', 18)}${esc(c.skill)}</b><span class="sp">${icon('bolt', 14)}${a.sp} SP &nbsp; ${icon('clock', 14)}${a.cd} CD</span></div>
     <div class="note">${descriptions || 'Нет эффектов, влияющих на DMG'}</div></div>
     ${c.effects.some((e) => e.summoned) ? '<div class="checks">' + tick('s.summon', 'Использовать Summon в этом ходу', s.summon) + '</div>' : ''}
-    ${Object.keys(s.changes).length ? '<p class="warn">Заданы ручные коэффициенты. Они сохраняются при смене уровня.</p>' : ''}
+    <p class="warn" id="manualNote" ${Object.keys(s.changes).length ? '' : 'hidden'}>Заданы ручные коэффициенты. Они сохраняются при смене уровня.</p>
     ${a.warnings.map((x) => '<p class="warn">' + esc(x) + '</p>').join('')}
     ${pot ? '<div class="sub">Skill Potential</div><div class="checks">' + pot + '</div>' : ''}
     ${c.burst.length ? '<div class="sub">Burst</div>' + group('burst', grades(c.burst.length + 1), s.burst) + '<div class="note">' + c.burst.map((u, i) => '<div class="' + (i < s.burst ? 'gold' : '') + '">+' + (i + 1) + ' · ' + esc(u.label) + '</div>').join('') + '</div>' : ''}
@@ -476,7 +543,23 @@ function drawEditor() {
         ]() +
         '</div>';
   markTerms($('editor'));
+  for (const button of $('editor').querySelectorAll('.group button, .tabs button')) {
+    button.setAttribute('aria-pressed', String(button.matches('.active, .on')));
+  }
   for (const id of opened) if ($(id)) $(id).open = true;
+}
+// The panels are re-rendered after a choice. Preserve keyboard focus on the same
+// control without scrolling the page or stealing focus from a dialog.
+function rememberFocus(root) {
+  const old = document.activeElement;
+  if (!old || !root.contains(old)) return () => {};
+  const key = ['data-key', 'data-preview', 'data-a'].find((name) => old.hasAttribute(name));
+  if (!key) return () => {};
+  const host = old.closest('[id]')?.id;
+  const selector = `[${key}="${CSS.escape(old.getAttribute(key))}"]`;
+  return () => {
+    if (!old.isConnected) ($(host) || root).querySelector(selector)?.focus({ preventScroll: true });
+  };
 }
 function drawResult() {
   if (tab === 'hero') {
@@ -484,16 +567,20 @@ function drawResult() {
     markTerms($('result'));
     return;
   }
+  const restoreFocus = rememberFocus($('result'));
+  const animateBars = !modal.open && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const bars = () => $('result').querySelectorAll('button .track > div');
+  const prev = new Map();
+  if (animateBars) for (const bar of bars()) prev.set(bar.closest('button').dataset.a, bar.style.width);
   const r = battle,
-    b = st.enemy,
-    g = st.mods;
+    b = st.enemy;
   const members = r.party.filter(
     (a) => a && r.turns.some((t) => t.party[a.i].s.mode !== 'off' || t.party[a.i].rows.length),
   );
   const multi = r.turns.length > 1;
   const chainMax = Math.max(...r.turns.flatMap((t) => t.chains));
   if (view !== 'team' && !members.some((a) => a.i === +view)) view = 'team';
-  const p = view === 'team' ? r : r.party[view];
+  const p = resultFor(r);
   const options = { team: 'Весь отряд' };
   for (const a of members) options['p' + a.i] = a.c.hero;
   const stats = [
@@ -508,12 +595,18 @@ function drawResult() {
         'inspect:' + a.i,
         portrait(r.turns[selectedTurn].party[a.i].c) +
           `<div><div class="split"><b>${esc(a.c.hero)}</b>${a.rows.length ? '<strong>' + num(a.avg) + '</strong><span>' + pct(share) + '</span>' : '<small>Support</small>'}</div><div class="track"><div style="width:${share}%"></div></div></div>`,
-        'contrib ' + a.c.element,
+        'contrib ' + a.c.element + (String(a.i) === view ? ' selected' : ''),
+        (String(a.i) === view ? 'Показать весь отряд' : 'Показать DMG · ' + a.c.hero) +
+          ' · ' +
+          num(a.avg) +
+          ' · ' +
+          pct(share),
       );
     })
     .join('');
   const summary = `<div class="total panel">${sigil()}
-    <div class="section"><h3>${icon('blades', 20)}Средний DMG${multi ? ' · ' + r.turns.length + ' T' : ''}</h3>${select('view', options, view === 'team' ? 'team' : 'p' + view, 'DMG персонажа или отряда')}</div>
+    <div class="section"><h3>${icon('blades', 20)}${multi ? 'Итоговый DMG' : 'Средний DMG'}</h3>${select('view', options, view === 'team' ? 'team' : 'p' + view, 'DMG персонажа или отряда')}</div>
+    ${multi ? '<small class="totalScope">За ' + turnCountLabel(r.turns.length) + ' с учётом Crit Rate</small>' : ''}
     <div class="damage" style="--digits:${num(p.avg).length}">${num(p.avg)}</div>
     <div class="bounds">${stats.map(([k, t]) => `<div><small>${t}</small><b>${num(p[k])}</b></div>`).join('')}</div>
     <div class="metrics"><span>${icon('sword', 16)}${p.rows.filter((x) => x.label.startsWith('Hit ')).length} Hits</span><span>${icon('chain', 16)}${multi || st.formation.enabled ? 'Max ' : ''}Chain ${chainMax}</span><span class="${r.shortfall > 0 ? 'warn' : ''}">${icon('bolt', 16)}${r.remaining + ' / ' + MAX_SP + ' SP'}</span></div></div>`;
@@ -521,24 +614,49 @@ function drawResult() {
     summary +
     turnReport() +
     `<div class="panel contribution">${head('stats', 'Вклад в DMG', mini('log', 'list', 'Журнал ударов'))}${lines || '<p class="note">Нет активных персонажей</p>'}
-    ${btn('log', 'Разбор по ударам' + icon('right', 16), 'outline wide')}</div>
+    ${btn('log', 'Разбор по ударам' + (view === 'team' ? '' : ' · ' + esc(p.c.hero)) + icon('right', 16), 'outline wide')}</div>
     <div class="panel info">${head('target', 'Противник', mini('tab:enemy', 'edit', 'Настроить противника'))}
       <div class="split"><span class="tag ${b.element}">${icon(b.element)}${ELEMENTS[b.element]} × ${r.cells.length}</span><small>DEF ${b.def}% · M.RES ${b.mres}%</small></div>
       <p class="note">${st.formation.enabled ? 'Boss HP + Energy Guard' : 'HP + Energy Guard первой цели'} ≈ ${num(st.formation.enabled ? r.bossHP : r.health[0])}</p>
       ${r.shortfall > 0 ? '<p class="warn">Не хватает ' + r.shortfall + ' SP с учётом восстановления.</p>' : ''}
       ${r.warnings.map((x) => '<p class="warn">' + esc(x) + '</p>').join('')}</div>`;
   markTerms($('result'));
+  $('result').querySelector('.roundLine.current')?.setAttribute('aria-current', 'step');
+  if (prev.size)
+    for (const bar of bars()) {
+      const from = prev.get(bar.closest('button').dataset.a);
+      if (from && from !== bar.style.width)
+        bar.animate?.([{ width: from }, { width: bar.style.width }], {
+          id: 'damage-share',
+          duration: 230,
+          easing: 'ease-out',
+        });
+    }
+  restoreFocus();
+}
+let battleInput, battleCatalog;
+function calculate() {
+  // Tab changes, hero selection and browsing existing turns do not change a fight.
+  const { pick, ...inputs } = st;
+  const key = JSON.stringify(inputs);
+  if (key === battleInput && db === battleCatalog) return;
+  battle = runBattle(st, db);
+  battleInput = key;
+  battleCatalog = db;
 }
 function render() {
+  const restoreFocus = rememberFocus(document.querySelector('main'));
+  if ($('toast').querySelector('button')) dismissMessage();
   document.body.classList.remove('libraryOpen', 'compactLibrary', 'tinyLibrary');
   $('library').hidden = true;
   $('library').replaceChildren();
   document.querySelector('main').hidden = false;
   selectedTurn = clamp(selectedTurn, 0, st.plan.turns - 1);
-  battle = runBattle(st, db);
+  calculate();
   drawTeam();
   drawEditor();
   drawResult();
+  restoreFocus();
   persist();
   const strip = $('squad'),
     selected = strip.children[st.pick];
@@ -551,16 +669,59 @@ function render() {
 const modal = $('modal');
 function openDialog(title, html, wide = false) {
   hideTerm();
+  if ($('toast').querySelector('button')) dismissMessage();
   document.body.append($('toast'));
+  delete modal.dataset.slot;
   modal.className = wide ? 'big' : '';
   modal.innerHTML = `<div class="dialogHead"><h2 id="modalTitle">${esc(title)}</h2>${mini('close', 'x', 'Закрыть')}</div><div class="dialogBody">${html}</div>`;
   markTerms(modal);
   if (!modal.open) modal.showModal();
   modal.scrollTop = 0;
 }
-function log(turn = selectedTurn, page = 0) {
+function turnCountLabel(n) {
+  return n + (n === 1 ? ' ход' : n < 5 ? ' хода' : ' ходов');
+}
+
+function hitDetails(h) {
+  const constant = h.type === 'constant';
+  const base = constant
+    ? num(h.base)
+    : num(h.power) +
+      ' × ' +
+      h.coef +
+      '%' +
+      (h.guardCoef ? ' + ' + num(h.guardPower) + ' × ' + h.guardCoef + '% Energy Guard' : '') +
+      ' → ' +
+      num(h.base);
+  const fields = [
+    ['Действие', h.costume],
+    ['Тип', TYPES[h.type]],
+    ['База', base],
+    ...(constant
+      ? []
+      : [
+          ['DEF или M.RES / Barrier', pct(h.res) + ' / ' + pct(h.barrier)],
+          ['Augmentation / Vulnerability', pct(h.amp) + ' / ' + pct(h.vuln)],
+          ['Property', pct(h.elem)],
+          ['Chain', h.chain + ' × ' + pct(h.step)],
+          ['Weak Point / Final DMG', pct(h.weakPoint) + ' / ' + pct(st.mods.final)],
+          ['Crit Rate / Crit DMG', pct(h.crit) + ' / ' + pct(h.cd)],
+        ]),
+    ['Попадание', pct(h.hitChance * 100)],
+    ['Normal / Crit', num(h.min) + ' / ' + num(h.max)],
+    ['Эффекты отряда', h.sources.join('  /  ') || '—'],
+  ];
+  return `<div class="inner"><div class="kv">${fields
+    .map(([n, v]) => '<span>' + n + '</span><b>' + esc(v) + '</b>')
+    .join(
+      '',
+    )}</div><div class="hitEquation">Средний DMG ≈ (${num(h.min)} + (${num(h.max)} − ${num(h.min)}) × ${pct(h.crit)}) × ${pct(h.hitChance * 100)} ≈ ${num(h.avg)}</div></div>`;
+}
+function log(turn = selectedTurn, page = 0, scope = view) {
+  logScope = scope;
   const part = battle.turns[turn],
-    all = view === 'team' ? part.rows : part.party[view].rows;
+    result = resultFor(part, scope),
+    all = result.rows;
   const rows = all.slice(page * 100, page * 100 + 100);
   openDialog(
     'Разбор по ударам',
@@ -573,34 +734,16 @@ function log(turn = selectedTurn, page = 0) {
           )
         : ''
     }
-    <p class="note">Ход ${turn + 1} · ${view === 'team' ? 'Весь отряд' : esc(part.party[view].c.hero)} · ${num(view === 'team' ? part.avg : part.party[view].avg)} DMG</p>
+    <p class="note logScope">Ход ${turn + 1} · ${scope === 'team' ? 'Весь отряд' : esc(result.c.hero)} · ${num(result.avg)} DMG</p>
     ${all.length > 100 ? '<div class="row">' + (page ? btn('logPage:' + turn + '-' + (page - 1), 'Назад', 'link') : '') + ' ' + (1 + page * 100) + '–' + (page * 100 + rows.length) + ' / ' + all.length + (page * 100 + rows.length < all.length ? btn('logPage:' + turn + '-' + (page + 1), 'Вперёд', 'link') : '') + '</div>' : ''}
     <p class="note">Нажмите на удар, чтобы проверить множители. Chain указана до удара. DMG без ограничения текущим HP.</p>
     <div class="journal">${
       rows
         .map(
-          (
-            h,
-          ) => `<details><summary><span>${esc(h.hero)} · ${h.label} <small>${st.formation.enabled ? cellName(h.cell, st.formation.guild ? 5 : 4) : 'Цель ' + (h.target + 1)} · Turn ${h.phase + 1} · Chain ${h.chain}</small></span><b>${num(h.avg)}</b>${icon('down', 15)}</summary>
-      <div class="inner"><div class="kv">${[
-        ['Тип', TYPES[h.type]],
-        ['База', h.type === 'constant' ? num(h.base) : num(h.power) + ' × ' + h.coef + '% → ' + num(h.base)],
-        ['DEF или M.RES / Barrier', pct(h.res) + ' / ' + pct(h.barrier)],
-        ['Augmentation / Vulnerability', pct(h.amp) + ' / ' + pct(h.vuln)],
-        ['Property', pct(h.elem)],
-        ['Chain', h.chain + ' × ' + pct(h.step)],
-        ['Weak Point / Final DMG', pct(h.weakPoint) + ' / ' + pct(st.mods.final)],
-        ['Crit Rate / Crit DMG', pct(h.crit) + ' / ' + pct(h.cd)],
-        ['Попадание', pct(h.hitChance * 100)],
-        ['Normal / Crit', num(h.min) + ' / ' + num(h.max)],
-        ['Эффекты отряда', h.sources.join('  /  ') || '—'],
-      ]
-        .map(([n, v]) => '<span>' + n + '</span><b>' + esc(v) + '</b>')
-        .join(
-          '',
-        )}</div><div class="hitEquation">Средний DMG ≈ (${num(h.min)} + (${num(h.max)} − ${num(h.min)}) × ${pct(h.crit)}) × ${pct(h.hitChance * 100)} ≈ ${num(h.avg)}</div></div></details>`,
+          (h) =>
+            `<details><summary><span>${esc(h.hero)} · ${h.label} <small>${st.formation.enabled ? cellName(h.cell, st.formation.guild ? 5 : 4) : 'Цель ' + (h.target + 1)} · Turn ${h.phase + 1} · Chain ${h.chain}</small></span><b>${num(h.avg)}</b>${icon('down', 15)}</summary></details>`,
         )
-        .join('') || '<p>Нет атак. Выберите отряд или атакующего персонажа.</p>'
+        .join('') || '<p>На этом ходу нет ударов. Действия отряда перечислены ниже.</p>'
     }</div>
     <h3>Действия отряда</h3>
     <p>Начало · ${part.start} SP &nbsp; Расход · ${part.sp} &nbsp; Возврат · ${part.restored} &nbsp; Остаток · ${part.remaining}</p>${part.order
@@ -610,7 +753,18 @@ function log(turn = selectedTurn, page = 0) {
           ? '<p><b>' +
             esc(a.c.hero) +
             '</b> · ' +
-            (a.s.mode === 'off' ? 'Пропуск' : '−' + a.cost + ' / +' + a.gain + ' SP') +
+            (a.s.mode === 'off'
+              ? 'Пропуск'
+              : (a.s.mode === 'basic' ? 'Basic Attack' : esc(a.c.name)) +
+                ' · ' +
+                a.available +
+                ' → ' +
+                (a.available - a.cost + a.gain) +
+                ' SP (−' +
+                a.cost +
+                ' / +' +
+                a.gain +
+                ')') +
             ' · ' +
             (a.rampage != null
               ? rampageDetail(a)
@@ -621,6 +775,14 @@ function log(turn = selectedTurn, page = 0) {
       .join('')}`,
     true,
   );
+  // Only build the formula and glossary for rows that the reader opens.
+  modal.querySelectorAll('.journal details').forEach((el, i) => {
+    el.addEventListener('toggle', () => {
+      if (!el.open || el.querySelector('.inner')) return;
+      el.insertAdjacentHTML('beforeend', hitDetails(rows[i]));
+      markTerms(el.lastElementChild);
+    });
+  });
 }
 // The catalog describes possible skill effects, independently of the current turn's SP and cooldowns.
 function catalogFacts(c) {
@@ -683,6 +845,7 @@ function libraryEntry(id) {
   sample.burst = c.burst.length;
   openDialog(c.hero + ' · ' + c.name, '<div id="record"></div>', true);
   function draw() {
+    const restoreFocus = rememberFocus($('record'));
     const skill = resolve(c, sample),
       code = rangeCode(c, sample),
       shape = PATTERNS[code];
@@ -715,7 +878,7 @@ function libraryEntry(id) {
     $('record').innerHTML = `<div class="recordHead ${c.element}">${portrait(c)}<div><h3>${esc(c.skill)}</h3>
       <small>${c.stars ? c.stars + '★ · ' : ''}${ELEMENTS[c.element]} · ${c.magic ? 'Magic' : 'Physical'} · ${c.target === 'skip' ? 'Skip' : 'Front'}</small>
       <div class="gold">${skill.sp} SP · ${skill.cd} Cooldown · Range ${code === 'all' ? 'All' : shape.length}</div></div>
-      <div class="shape" style="--size:${w}" aria-label="Range">${diagram}</div></div>
+      <div class="shape" style="--size:${w}" role="img" aria-label="Range · ${code === 'all' ? 'All' : shape.length}">${diagram}</div></div>
       <div class="sub">Costume Level</div>${group('previewLevel', grades(6), sample.lvl)}
       ${reference ? '<div class="sub">Учитывается в расчёте</div>' : ''}
       <ul class="recordEffects">${lines || '<li>Нет эффектов, влияющих на DMG в калькуляторе.</li>'}</ul>
@@ -727,6 +890,7 @@ function libraryEntry(id) {
       <p class="note">Предпросмотр не меняет настройки отряда.</p>`;
     if (sourceOpen && $('skillSource')) $('skillSource').open = true;
     markTerms($('record'));
+    restoreFocus();
   }
   $('record').onclick = (e) => {
     const button = e.target.closest('button[data-a]');
@@ -742,20 +906,20 @@ function libraryEntry(id) {
   };
   draw();
 }
-function picker(mode = 'all') {
-  const c = costume(),
+function picker(mode = 'all', slot = st.pick) {
+  const c = st.team[slot] ? costume() : null,
     same = mode === 'same',
     heroes = mode === 'hero';
   const library = mode === 'library';
-  const search = `<div class="find"><span class="input">${icon('search')}<input id="query" placeholder="Поиск по имени или костюму" aria-label="Поиск" autocomplete="off"></span><select id="elFilter" aria-label="Property">${option({ '': 'Property', ...ELEMENTS }, '')}</select>
+  const search = `<div class="find"><span class="input">${icon('search')}<input id="query" placeholder="Поиск по имени или костюму" aria-label="Поиск по имени, Costume или Skill" autocomplete="off" spellcheck="false"><button type="button" id="queryClear" aria-label="Очистить поиск" hidden>${icon('x', 15)}</button></span><select id="elFilter" aria-label="Property">${option({ '': 'Property', ...ELEMENTS }, '')}</select>
     <button id="filterToggle" aria-controls="pickerFilters" type="button" aria-expanded="false" aria-label="Фильтры">${icon('sliders', 17)}<span>Фильтры</span><b hidden></b></button></div>
     ${catalogFilters()}
-    <div class="section"><small id="count"></small>${library ? '<small>+5 · Skill Potential · Burst</small>' : btn('custom', icon('plus', 15) + 'Новый костюм', 'link')}</div><div id="choices"></div>`;
+    <div class="section"><small id="count" role="status"></small>${library ? '<small>+5 · Skill Potential · Burst</small>' : btn('custom', icon('plus', 15) + 'Новый костюм', 'link')}</div><div id="choices"></div>`;
   if (library) {
     document.body.append($('toast'));
     modal.replaceChildren();
     document.querySelector('main').hidden = true;
-    for (const item of $('nav').children) item.classList.toggle('active', item.dataset.a === 'catalog');
+    activateNav('catalog');
     $('library').hidden = false;
     document.body.classList.add('libraryOpen');
     $('library').innerHTML =
@@ -773,34 +937,72 @@ function picker(mode = 'all') {
       true,
     );
     modal.classList.add('searchDialog');
+    modal.dataset.slot = slot;
     fitSearch();
   }
+  const normalize = (s) =>
+    s
+      .normalize('NFKD')
+      .toLowerCase()
+      .replace(/\p{M}/gu, '')
+      .replace(/[^\p{L}\p{N}]+/gu, ' ')
+      .trim();
   const entries = Object.values(db)
     .filter((cst) => !same || cst.hero === c.hero)
-    .map(catalogFacts);
+    .sort((a, b) => a.hero.localeCompare(b.hero))
+    .map((x) => ({ ...catalogFacts(x), search: normalize([x.hero, x.name, x.skill].join(' ')) }));
   const controls = [...(library ? $('library') : modal).querySelectorAll('#elFilter,#pickerFilters select')];
   const toggle = $('filterToggle'),
-    filters = $('pickerFilters');
+    filters = $('pickerFilters'),
+    results = $('choices'),
+    query = $('query'),
+    clear = $('queryClear');
   toggle.onclick = () => {
     filters.hidden = !filters.hidden;
     toggle.setAttribute('aria-expanded', String(!filters.hidden));
-    list();
+    results.classList.toggle('showStats', !filters.hidden || controls.some((el) => el.value));
   };
   $('clearFilters').onclick = () => {
     controls.forEach((select) => (select.value = ''));
     list();
   };
+  function card(entry) {
+    // Keep portrait nodes for the lifetime of this picker. Re-parsing every
+    // embedded image on each keystroke is the most expensive part of search.
+    if (entry.node) return entry.node;
+    const { c: x, sp, hits, attack } = entry;
+    const used = !library && st.team.some((s, i) => s && i !== slot && db[s.id].hero === x.hero);
+    const stars = x.stars ? x.stars + '★' : '';
+    const stats =
+      (!library && stars ? stars + ' · ' : '') +
+      FILTERS[attack] +
+      ' · ' +
+      sp +
+      ' SP' +
+      (hits ? ' · ' + hits + (hits === 1 ? ' Hit' : ' Hits') : '');
+    const node = document.createElement('button');
+    node.type = 'button';
+    node.className = 'choice ' + x.element + (!library && x.id === c?.id ? ' selected' : '');
+    node.dataset.a = (library ? 'record:' : 'equip:') + x.id;
+    node.innerHTML =
+      portrait(x) +
+      `<span><b>${esc(x.hero)}${library && stars ? ' <em>' + stars + '</em>' : ''}</b><small>${esc(x.name)}</small><small class="filterStats">${stats}</small>${used ? '<small class="gold">Уже в отряде</small>' : ''}</span>${icon(x.element)}`;
+    entry.node = node;
+    return node;
+  }
   function list() {
-    $('choices').scrollTop = 0;
-    const q = $('query').value.toLowerCase().trim();
+    results.scrollTop = 0;
+    const words = normalize(query.value).split(' ');
+    clear.hidden = !query.value;
     const settings = Object.fromEntries(controls.map((el) => [el.id.replace('Filter', ''), el.value]));
     const count = controls.filter((el) => el.value).length;
     const badge = toggle.querySelector('b');
     badge.hidden = !count;
     badge.textContent = String(count);
+    results.classList.toggle('showStats', !filters.hidden || count > 0);
     const matchesCount = (n, v) => !v || (v === '1' ? n === 1 : n >= Number(v));
     const all = entries.filter(
-      ({ c, tags, attack, sp, area, hits }) =>
+      ({ c, tags, attack, sp, area, hits, search }) =>
         (!settings.el || c.element === settings.el) &&
         (!settings.attack || attack === settings.attack) &&
         (!settings.rarity || c.stars === +settings.rarity) &&
@@ -809,44 +1011,46 @@ function picker(mode = 'all') {
         matchesCount(area, settings.area) &&
         matchesCount(hits, settings.hits) &&
         [settings.role, settings.effect, settings.type].every((v) => !v || tags.has(v)) &&
-        (c.hero + ' ' + c.name + ' ' + c.skill).toLowerCase().includes(q),
+        words.every((word) => search.includes(word)),
     );
     const set = new Set();
-    const items = all
-      .sort((a, b) => a.c.hero.localeCompare(b.c.hero))
-      .filter(({ c: i }) => {
-        if (heroes && set.has(i.hero)) return false;
-        set.add(i.hero);
-        return true;
-      });
-    $('count').textContent = set.size + ' персонажей · ' + all.length + ' костюмов';
-    $('choices').innerHTML =
-      items
-        .map(({ c: x, sp, hits, attack }) => {
-          if (library)
-            return btn(
-              'record:' + x.id,
-              portrait(x) +
-                `<span><b>${esc(x.hero)} ${x.stars ? '<em>' + x.stars + '★</em>' : ''}</b><small>${esc(x.name)}</small><small class="filterStats">${FILTERS[attack]} · ${sp} SP${hits ? ' · ' + hits + ' Hits' : ''}</small></span>` +
-                icon(x.element),
-              'choice ' + x.element,
-            );
-          const used = st.team.some((s, i) => s && i !== st.pick && db[s.id].hero === x.hero);
-          return btn(
-            'equip:' + x.id,
-            portrait(x) +
-              `<span><b>${esc(x.hero)}</b><small>${esc(x.name)}</small>${count || !filters.hidden ? '<small class="filterStats">' + (x.stars ? x.stars + '★ · ' : '') + FILTERS[attack] + ' · ' + sp + ' SP' + (hits ? ' · ' + hits + ' Hits' : '') + '</small>' : ''}${used ? '<small class="gold">Уже в отряде</small>' : ''}</span>${icon(x.element)}`,
-            'choice ' + x.element + (x.id === c?.id ? ' selected' : ''),
-          );
-        })
-        .join('') || '<p>Ничего не найдено</p>';
+    const items = all.filter(({ c: i }) => {
+      if (heroes && set.has(i.hero)) return false;
+      set.add(i.hero);
+      return true;
+    });
+    const countLabel = (n, one, few, many) => n + ' ' + { one, few, many }[plural.select(n)];
+    $('count').textContent =
+      countLabel(set.size, 'персонаж', 'персонажа', 'персонажей') +
+      ' · ' +
+      countLabel(all.length, 'костюм', 'костюма', 'костюмов');
+    if (items.length) results.replaceChildren(...items.map(card));
+    else results.innerHTML = '<p>Ничего не найдено. Измените запрос или сбросьте фильтры.</p>';
   }
-  $('query').oninput = list;
+  const plural = new Intl.PluralRules('ru');
+  clear.onclick = () => {
+    query.value = '';
+    list();
+    query.focus({ preventScroll: true });
+  };
+  query.oninput = list;
+  query.onkeydown = (event) => {
+    if (event.isComposing) return;
+    if (event.key === 'Escape' && query.value) {
+      event.preventDefault();
+      clear.click();
+    } else if (event.key === 'Enter' && results.childElementCount === 1) {
+      event.preventDefault();
+      results.querySelector('.choice')?.click();
+    }
+  };
   controls.forEach((el) => (el.onchange = list));
   list();
+  if (matchMedia('(pointer: fine)').matches) query.focus({ preventScroll: true });
 }
 function reorder() {
-  const order = frame().order;
+  const order = occupiedOrder(frame().order);
+  if (order.length < 2) return message('Для изменения порядка нужны хотя бы два героя');
   const actionName = (a) =>
     a.s.mode === 'skill' ? a.c.name : a.s.mode === 'basic' ? 'Basic Attack' : 'Пропуск';
   openDialog(
@@ -874,6 +1078,8 @@ function reorder() {
     const from = order.indexOf(+row.dataset.slot);
     if (from === to || to < 0 || to >= order.length) return;
     order.splice(to, 0, order.splice(from, 1)[0]);
+    // Keep references to vacant slots in the saved frame, never in the draggable list.
+    frame().order = [...order, ...frame().order.filter((slot) => !st.team[slot])];
     const neighbor = list.children[to];
     if (to > from) neighbor.after(row);
     else neighbor.before(row);
@@ -975,19 +1181,19 @@ function reorder() {
     { once: true },
   );
 }
-function equip(id) {
+function equip(id, slot = Number(modal.dataset.slot ?? st.pick)) {
   const c = db[id];
-  if (st.team.some((x, i) => x && i !== st.pick && db[x.id].hero === c.hero)) {
+  if (st.team.some((x, i) => x && i !== slot && db[x.id].hero === c.hero)) {
     message('Этот персонаж уже в отряде');
     return;
   }
-  const base = st.team[st.pick];
+  const base = st.team[slot];
   if (!base || db[base.id].hero !== c.hero) {
     if (base) st.profiles[base.id] = base;
-    resetSlot(st.pick);
-    st.team[st.pick] = { ...structuredClone(st.profiles[id] || newSlot(c)), mode: 'skill' };
+    resetSlot(slot);
+    st.team[slot] = { ...structuredClone(st.profiles[id] || newSlot(c)), mode: 'skill' };
   }
-  openSetup(st.pick, id);
+  openSetup(slot, id);
   modal.close();
   render();
 }
@@ -1002,7 +1208,7 @@ function builds() {
   openDialog(
     'Мои сборки',
     `<div class="row">${btn('save', icon('plus') + 'Сохранить', 'primary')}${btn('export', icon('download', 16) + 'Экспорт', 'ghost')}${btn('import', icon('upload', 16) + 'Импорт', 'ghost')}</div>
-    <p class="note">Хранятся в этом браузере. Экспорт JSON включает все сборки, текущий расчёт и свои костюмы.</p>
+    <p class="note">${storageIssue ? 'Автосохранение приостановлено. Изменения доступны только в этой вкладке.' : 'Хранятся в этом браузере.'} Экспорт JSON включает все сборки, текущий расчёт и свои костюмы.</p>
     ${
       saved
         .map(
@@ -1019,25 +1225,31 @@ function builds() {
   );
 }
 function save() {
+  const taken = new Set(saved.map((build) => build.name));
+  let number = 1;
+  while (taken.has('Сборка ' + number)) number++;
   openDialog(
     'Сохранить сборку',
-    `<form id="saveForm"><label class="field">Название<input id="buildName" required maxlength="80" value="Сборка ${saved.length + 1}"></label><p class="note">Средний DMG отряда · ${num(battle.avg)}</p><button class="primary wide">Сохранить</button></form>`,
+    `<form id="saveForm"><label class="field">Название<input id="buildName" required maxlength="80" value="Сборка ${number}"></label><p class="note">DMG отряда за ${turnCountLabel(battle.turns.length)} · ${num(battle.avg)}</p><button class="primary wide">Сохранить</button></form>`,
   );
   $('buildName').select();
   $('saveForm').onsubmit = (e) => {
     e.preventDefault();
     const name = $('buildName').value.trim();
-    if (!name) return;
-    saved.unshift({ name, state: structuredClone(st) });
-    persist();
+    if (!name) {
+      $('buildName').focus();
+      return message('Введите название сборки');
+    }
+    saved.unshift({ name, state: structuredClone(st), selectedTurn });
+    const success = persist();
     modal.close();
-    message('Сборка сохранена');
+    message(success ? 'Сборка сохранена' : 'Сборка доступна только в этой вкладке. Экспортируйте JSON.');
   };
 }
-function exportAll() {
+function exportAll(raw = JSON.stringify(payload()), name = 'brown-dust-builds.json') {
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(payload(), null, 2)], { type: 'application/json' }));
-  a.download = 'brown-dust-builds.json';
+  a.href = URL.createObjectURL(new Blob([raw], { type: 'application/json' }));
+  a.download = name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
@@ -1090,7 +1302,8 @@ const customKeys = [
   'focus',
 ];
 function customEditor(edit = false) {
-  const c = costume(),
+  const slot = edit ? st.pick : Number(modal.dataset.slot ?? st.pick);
+  const c = st.team[slot] ? costume() : null,
     source = edit && c && !builtin[c.id] ? c : null;
   const keys = Object.fromEntries(customKeys.map((k) => [k, KEYS[k]]));
   openDialog(
@@ -1110,20 +1323,21 @@ function customEditor(edit = false) {
     <label class="field">Range<select id="customRange">${option({ '007': 'Single', '004': 'Cross', '005': 'Line', '011': '3 × 3', '031': 'Large Cross', all: 'All' }, source?.range || '007')}</select></label>
     <label class="field">Target<select id="customTarget">${option({ front: 'Front', skip: 'Skip' }, source?.target || 'front')}</select></label>
     <label class="field">Расход SP<input type="number" min="0" max="99" id="cp" required value="${source?.levels[0].SP ?? 3}"></label>
-    </div><p class="note">Задайте величину каждого эффекта для +0…+5 в процентах или единицах Chain. Для удара укажите коэффициент одного попадания. Первая ячейка заполняет остальные, пока они не изменены.</p>
+    </div><p class="note">Задайте величину каждого эффекта для +0…+5 в процентах или единицах Chain. Для удара укажите коэффициент одного попадания. У нового эффекта первая ячейка заполняет остальные, пока они не изменены.${source ? ' У сохранённых эффектов уровни редактируются по отдельности.' : ''}</p>
     <div id="customRows"></div>
     <div class="row">${btn('more', icon('plus', 15) + 'Эффект', 'outline')}<button class="primary">Сохранить и выбрать</button></div></form>`,
     true,
   );
-  function add(e = {}, i = 0) {
+  function add(e = {}, i = null) {
     const row = document.createElement('div');
     row.className = 'customRow';
+    if (i !== null) row.dataset.effect = i;
     const key = e.key || 'hit';
     row.innerHTML = `<div class="row"><select aria-label="Эффект">${option(keys, key)}</select><div class="opts"></div><button type="button" class="mini" title="Удалить эффект">${icon('x')}</button></div>
     <div class="six">${grades(6)
       .map(
         (grade, j) =>
-          `<label class="field">${grade}<input type="number" min="0" max="100000" required step="any" value="${source?.levels[j]['V' + i] ?? 100}"></label>`,
+          `<label class="field">${grade}<input type="number" min="0" max="100000" required step="any" value="${i === null ? 100 : source.levels[j]['V' + i]}"></label>`,
       )
       .join('')}</div>`;
     const type = row.querySelector('select');
@@ -1142,7 +1356,7 @@ function customEditor(edit = false) {
       (v, j) =>
         (v.oninput = () => {
           v.dataset.edited = 1;
-          if (!j)
+          if (!j && i === null)
             nums.slice(1).forEach((n) => {
               if (!n.dataset.edited) n.value = v.value;
             });
@@ -1153,7 +1367,9 @@ function customEditor(edit = false) {
     markTerms(row);
   }
   $('modal').querySelector('[data-a="more"]').onclick = () => {
-    if ($('customRows').children.length < 12) add();
+    if ($('customRows').children.length >= 12) return message('Лимит костюма — 12 эффектов');
+    add();
+    $('customRows').lastElementChild.querySelector('select').focus();
   };
   if (source) source.effects.forEach(add);
   else add();
@@ -1164,11 +1380,12 @@ function customEditor(edit = false) {
       skill = $('cs').value.trim();
     if (!hero || !name || !skill || !$('customRows').children.length)
       return message('Заполните названия и добавьте эффект');
-    if (st.team.some((s, i) => s && i !== st.pick && db[s.id].hero === hero))
+    if (st.team.some((s, i) => s && i !== slot && db[s.id].hero === hero))
       return message('Этот герой уже в отряде');
     const id = source?.id || 'user_' + Date.now();
     const levels = range(6).map(() => ({ SP: +$('cp').value, CD: +$('cool').value }));
-    const effects = Array.from($('customRows').children, (row, i) => {
+    const rows = [...$('customRows').children];
+    const effects = rows.map((row, i) => {
       const [k, opt, last] = row.querySelectorAll('select,input'),
         key = k.value;
       row.querySelectorAll('.six input').forEach((el, j) => (levels[j]['V' + i] = +el.value));
@@ -1202,13 +1419,24 @@ function customEditor(edit = false) {
     custom = custom.filter((x) => x.id !== id).concat(item);
     rebuild();
     if (source) {
-      current().changes = {};
-      for (const b of saved) {
-        for (const s of b.state.team) if (s?.id === id) s.changes = {};
-        if (b.state.profiles[id]) b.state.profiles[id].changes = {};
+      // Keep manual values attached to surviving effects when rows move. A
+      // renamed costume must not wipe overrides from every saved build.
+      for (const state of [st, ...saved.map((b) => b.state)]) {
+        for (const slot of new Set([...state.team, state.profiles[id]])) {
+          if (slot?.id !== id) continue;
+          const changes = {};
+          rows.forEach((row, i) => {
+            const old = row.dataset.effect;
+            if (old === undefined || !slot.changes[old]) return;
+            const previous = source.effects[old];
+            if (previous.key === effects[i].key && previous.type === effects[i].type)
+              changes[i] = slot.changes[old];
+          });
+          slot.changes = changes;
+        }
       }
     }
-    equip(id);
+    equip(id, slot);
   };
 }
 function validate(p) {
@@ -1217,19 +1445,22 @@ function validate(p) {
   };
   assert(p?.version === 1 && Array.isArray(p.custom) && Array.isArray(p.saved));
   const ok = (n) => Number.isFinite(n) && Math.abs(n) <= 1e12;
+  const integer = (n, low, high) => Number.isInteger(n) && n >= low && n <= high;
+  const record = (obj) => obj && typeof obj === 'object' && !Array.isArray(obj);
   assert(new Set(p.custom.map((c) => c.id)).size === p.custom.length);
   for (const c of p.custom) {
     assert(
       typeof c.id === 'string' &&
         /^user_\d+$/.test(c.id) &&
-        [c.name, c.hero, c.skill].every((v) => typeof v === 'string' && v.length < 100) &&
+        [c.name, c.hero, c.skill].every((v) => typeof v === 'string' && v.trim() && v.length < 100) &&
         typeof c.element === 'string' &&
         Object.hasOwn(ELEMENTS, c.element) &&
         typeof c.magic === 'boolean',
     );
     assert(
-      c.levels.length === 6 &&
-        c.levels.every((l) => ok(l.SP) && ok(l.CD) && Object.values(l).every(ok)) &&
+      Array.isArray(c.levels) &&
+        c.levels.length === 6 &&
+        c.levels.every((l) => integer(l.SP, 0, 99) && integer(l.CD, 0, 99) && Object.values(l).every(ok)) &&
         ['cr', 'cd', 'hp', 'power'].every((k) => ok(c.base[k])),
     );
     assert(
@@ -1237,7 +1468,8 @@ function validate(p) {
         !c.potential.length &&
         Array.isArray(c.burst) &&
         !c.burst.length &&
-        c.effects.length <= 12,
+        Array.isArray(c.effects) &&
+        integer(c.effects.length, 1, 12),
     );
     assert(c.stars == null || [3, 4, 5].includes(c.stars));
     assert(c.traits == null && c.skillText == null && c.resource == null);
@@ -1249,7 +1481,7 @@ function validate(p) {
           ['team', 'enemy', 'self', 'next'].includes(e.to) &&
           ['start', 'first', 'end'].includes(e.when) &&
           e.value === 'V' + i &&
-          c.levels.every((l) => ok(l[e.value])),
+          c.levels.every((l) => ok(l[e.value]) && l[e.value] >= 0 && l[e.value] <= 100000),
       );
       assert(
         Object.keys(e).every((k) =>
@@ -1297,7 +1529,7 @@ function validate(p) {
         state.mods.ticks >= 0 &&
         state.mods.ticks <= 20,
     );
-    assert(state.profiles && typeof state.profiles === 'object');
+    assert(record(state.profiles));
     for (const [id, profile] of Object.entries(state.profiles)) assert(profile?.id === id);
     for (const s of [...state.team, ...Object.values(state.profiles)]) {
       if (s === null) continue;
@@ -1317,15 +1549,24 @@ function validate(p) {
           Number.isInteger(s.taken),
       );
       check(s, newSlot(data[s.id]));
-      for (const v of Object.values(s.changes))
-        for (const [k, n] of Object.entries(v)) assert(ok(n) && (k !== 'hits' || n <= 60));
+      assert(s.hp > 0 && s.power >= 0 && s.guard >= 0 && s.cr >= 0 && s.cr <= 100 && s.cd >= 0);
+      assert(integer(s.coverage, 0, MAX_TARGETS));
+      assert(s.pots.every((v) => typeof v === 'boolean') && s.exclude.every((v) => typeof v === 'string'));
+      assert(record(s.changes));
+      for (const v of Object.values(s.changes)) {
+        assert(record(v));
+        for (const [k, n] of Object.entries(v)) {
+          if (k === 'off') assert(typeof n === 'boolean' || n === 0 || n === 1);
+          else assert(ok(n) && n >= 0 && (k !== 'hits' || integer(n, 1, 60)));
+        }
+      }
     }
     assert(isFinite(runBattle(state, data).avg));
   }
   p.saved.forEach((x) => assert(typeof x.name === 'string'));
 }
 function restore(p) {
-  selectedTurn = 0;
+  selectedTurn = Number.isInteger(p.selectedTurn) ? p.selectedTurn : 0;
   st = p.st;
   custom = p.custom;
   saved = p.saved;
@@ -1340,7 +1581,8 @@ $('restore').onchange = async (e) => {
   e.target.value = '';
   if (!file) return;
   try {
-    if (file.size > 5e6) throw Error();
+    // UTF-8 exports can be larger than their source in localStorage.
+    if (file.size > 16 * 1024 * 1024) return message('Файл сборок больше 16 МБ');
     const p = JSON.parse(await file.text());
     validate(p);
     confirmAction(
@@ -1349,6 +1591,7 @@ $('restore').onchange = async (e) => {
       'Импортировать',
       () => {
         restore(p);
+        persist(true);
         render();
       },
     );
@@ -1388,10 +1631,10 @@ function handle(action) {
       openSetup(i);
       break;
     case 'inspect':
-      st.pick = i;
-      view = String(i);
-      tab = 'plan';
-      break;
+      view = view === arg ? 'team' : arg;
+      drawResult();
+      $('result').querySelector('.total').scrollIntoView({ block: 'nearest' });
+      return;
     case 'tab':
       if (arg === 'hero') {
         openSetup(st.pick);
@@ -1429,26 +1672,26 @@ function handle(action) {
     case 'pickAll':
       return picker();
     case 'add':
-      openSetup(i);
-      render();
-      return picker();
+      return picker('all', i);
     case 'equip':
       return equip(arg);
     case 'remove': {
       const slot = arg === undefined ? st.pick : i,
         old = st.team[slot];
       if (!old) return;
+      const before = structuredClone(st);
       st.profiles[old.id] = old;
       st.team[slot] = null;
       resetSlot(slot);
       if (st.pick === slot) st.pick = Math.max(0, st.team.findIndex(Boolean));
       if (view === String(slot)) view = 'team';
-      break;
+      render();
+      return undoAfterChange('Из отряда убран герой · ' + db[old.id].hero, before);
     }
     case 'help':
       return help();
     case 'logPage':
-      return log(...arg.split('-').map(Number));
+      return log(...arg.split('-').map(Number), logScope);
     case 'log':
       return log();
     case 'builds':
@@ -1457,10 +1700,21 @@ function handle(action) {
       return save();
     case 'export':
       return exportAll();
+    case 'backup':
+      return exportAll(lastStored, 'brown-dust-original.json');
+    case 'retryStorage':
+      return message(persist() ? 'Изменения сохранены' : 'Сохранить не удалось. Экспортируйте JSON.');
+    case 'replaceStorage':
+      return confirmAction(
+        'Заменить данные в браузере?',
+        'В браузере останутся только сборки и костюмы из этой вкладки. Если прежние данные нужны, сначала скачайте исходный JSON.',
+        'Заменить',
+        () => message(persist(true) ? 'Автосохранение включено' : 'Данные не заменены. Проверьте хранилище.'),
+      );
     case 'import':
       return $('restore').click();
     case 'load':
-      selectedTurn = 0;
+      selectedTurn = Number.isInteger(saved[i].selectedTurn) ? saved[i].selectedTurn : 0;
       st = structuredClone(saved[i].state);
       view = 'team';
       tab = 'plan';
@@ -1490,7 +1744,11 @@ function handle(action) {
       return;
   }
   render();
-  if (cmd === 'inspect' || (cmd === 'tab' && tab !== 'hero' && window.innerWidth < 900))
+  if (
+    cmd === 'tab' &&
+    tab !== 'hero' &&
+    (window.innerWidth < 900 || $('editor').getBoundingClientRect().top < 0)
+  )
     $('editor').scrollIntoView({ block: 'nearest' });
 }
 document.addEventListener('click', (e) => {
@@ -1520,6 +1778,7 @@ function update(el, commit = false) {
     return;
   }
   if (group === 'edit') {
+    $('manualNote').hidden = false;
     s.changes[key] ??= {};
     s.changes[key][prop] = v;
   }
@@ -1535,7 +1794,8 @@ function update(el, commit = false) {
     render();
     return;
   }
-  battle = runBattle(st, db);
+  if ($('toast').querySelector('button')) dismissMessage();
+  calculate();
   drawResult();
   if ($('turnActions')) {
     $('turnActions').innerHTML = turnActions();
@@ -1576,13 +1836,14 @@ $('actions').innerHTML =
 rebuild();
 st = defaults(db);
 try {
-  const p = JSON.parse(localStorage.getItem(storageKey));
-  if (p) {
+  lastStored = localStorage.getItem(storageKey);
+  if (lastStored !== null) {
+    const p = JSON.parse(lastStored);
     validate(p);
     restore(p);
   }
 } catch {
-  message('Не удалось восстановить прошлую сессию');
+  storageNotice(lastStored === null ? 'write' : 'invalid');
 }
 sky();
 render();

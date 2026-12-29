@@ -25,6 +25,9 @@
 * {
   box-sizing: border-box;
 }
+[hidden] {
+  display: none !important;
+}
 body {
   margin: 0;
   background: var(--bg);
@@ -807,6 +810,11 @@ aside {
 .total h3 {
   color: #f5e1ba;
 }
+.totalScope {
+  display: block;
+  margin: 3px 0 -7px;
+  color: #cbc3cf;
+}
 .total .select select {
   background: #171625a8;
   border-color: #ffffff26;
@@ -879,6 +887,13 @@ aside {
   flex: 1;
   min-width: 0;
 }
+.contrib.selected {
+  color: var(--gold);
+}
+.contrib.selected .avatar {
+  outline: 1.5px solid var(--gold);
+  outline-offset: 2px;
+}
 .contrib .split {
   gap: 9px;
   font-size: 13px;
@@ -914,6 +929,9 @@ aside {
 .wide {
   width: 100%;
   margin-top: 7px;
+  white-space: normal;
+  min-height: 41px;
+  height: auto;
 }
 .tag {
   color: var(--tone);
@@ -987,6 +1005,7 @@ body:has(dialog[open]) {
   display: grid;
   text-align: left;
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 .choice .avatar {
   width: 46px;
@@ -1053,7 +1072,29 @@ body:has(dialog[open]) {
 .opts input {
   width: 60px;
 }
+#storageNotice:not([hidden]) {
+  display: flex;
+  gap: 8px 18px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  background: #332937;
+  border: 1px solid #986748;
+  border-radius: 12px;
+  padding: 14px 18px;
+  margin: 18px 0;
+  font-size: 13px;
+  color: #ffe2ae;
+}
+#storageNotice p {
+  flex: 1 1 330px;
+}
+#storageNotice .row {
+  flex-wrap: wrap;
+}
 #toast {
+  width: max-content;
+  max-width: min(440px, 94vw);
   position: fixed;
   bottom: 30px;
   left: 50%;
@@ -1070,6 +1111,18 @@ body:has(dialog[open]) {
 #toast.show {
   opacity: 1;
   transform: translate(-50%, 0);
+}
+#toast button {
+  pointer-events: auto;
+  color: #ffdb95;
+  padding: 5px 0 5px 12px;
+}
+.keepBasic {
+  color: #ded8ff;
+  font-size: 11px;
+  padding: 3px 4px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 @media (max-width: 1100px) {
   .layout {
@@ -1769,6 +1822,9 @@ dialog.searchDialog.tiny[open] {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+.turnNumbers div:last-child {
+  flex-shrink: 0;
+}
 .actionLine {
   display: grid;
   grid-template-columns: 36px 1fr minmax(0, 2fr) minmax(0, 1fr);
@@ -1801,6 +1857,34 @@ dialog.searchDialog.tiny[open] {
   width: 100%;
   padding: 5px 0;
   font-size: 13px;
+  border-radius: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.chartScope {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: -4px 0 8px;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--gold);
+}
+.chartScope b {
+  overflow-wrap: anywhere;
+}
+.chartScope small {
+  flex-shrink: 0;
+}
+.roundLine.current > span {
+  background: #503e2c;
+  border-radius: 5px;
+  color: #ffdb95;
+}
+.roundLine.current .track div {
+  background: linear-gradient(90deg, #c58c56, #ffdb95);
+}
+.roundLine:hover {
+  background: #ffffff08;
 }
 .roundLine > span {
   width: 18px;
@@ -1809,6 +1893,7 @@ dialog.searchDialog.tiny[open] {
 .roundLine > .track {
   flex: 1;
   margin: 0;
+  min-width: 20px;
 }
 .roundLine .track div {
   background: linear-gradient(90deg, #8076cd, #c6b7ff);
@@ -1819,6 +1904,8 @@ dialog.searchDialog.tiny[open] {
 }
 .roundLine > b {
   min-width: 88px;
+  max-width: 52%;
+  overflow-wrap: anywhere;
   text-align: right;
 }
 @media (max-width: 1110px) {
@@ -2020,6 +2107,73 @@ html {
 }
 #turnNav .group button:not(.future, .on) {
   background: #262a42;
+}
+/* Move only the indicator. Numbered buttons stay put during fast turn changes. */
+.turnMarker {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #turnNav .on:has(.turnMarker) {
+    position: relative;
+    isolation: isolate;
+    z-index: 1;
+    border-color: transparent;
+    background: transparent;
+  }
+  .turnMarker {
+    display: block;
+    position: absolute;
+    pointer-events: none;
+    z-index: -1;
+    inset: -1px;
+    border: 1px solid #bd985a;
+    border-radius: inherit;
+    background: #45382e;
+    animation: mark-turn 190ms cubic-bezier(0.23, 0.75, 0.32, 1);
+  }
+  .boss.painted::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 2px solid #9aeee0;
+    border-radius: inherit;
+    opacity: 0;
+    pointer-events: none;
+    animation: mark-zone 320ms ease-out;
+  }
+  .boss.painted.weak::after {
+    border-color: #ffdb95;
+  }
+  #actionOrder:has(.dragging) .orderRow:not(.dragging) {
+    transition: transform 110ms ease-out;
+  }
+}
+@keyframes mark-turn {
+  from {
+    transform: translateX(calc((100% + 2px) * var(--steps)));
+    opacity: 0.5;
+  }
+}
+@keyframes mark-zone {
+  from {
+    transform: scale(0.55);
+    opacity: 1;
+  }
+  55% {
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
 }
 #turnNav .select {
   width: 123px;
@@ -2230,6 +2384,21 @@ abbr[data-term]:focus-visible {
 .searchDialog .find .input {
   flex: 1;
 }
+dialog #choices:not(.showStats) .filterStats {
+  display: none;
+}
+#queryClear {
+  flex: none;
+  width: 25px;
+  height: 28px;
+  margin-right: -5px;
+  border-radius: 6px;
+  color: #c1c6de;
+}
+#queryClear:hover {
+  background: #ffffff10;
+  color: var(--gold);
+}
 .searchDialog .find select {
   width: 125px;
   font-size: 13px;
@@ -2353,7 +2522,7 @@ abbr[data-term]:focus-visible {
   }
 }
 @media (max-width: 370px) {
-  .searchDialog.tiny .find .input svg {
+  .searchDialog.tiny .find .input > svg {
     display: none;
   }
   #filterToggle {
@@ -2671,6 +2840,44 @@ body:not(.teamSetup) .backToBattle {
 
 #actionOrder {
   margin: 0 0 12px;
+}
+/* Allow long custom names, translations and high-damage builds to fit a phone. */
+.selectors > *,
+.skill b,
+.section h3,
+.dialogHead h2,
+.journal summary > span,
+.actChoice,
+.buildName small,
+.dialogBody p,
+.wide,
+#toast {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.dialogHead h2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.skill .section {
+  flex-wrap: wrap;
+}
+.contrib .split b {
+  min-width: 50px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.contrib .split strong {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+.bounds {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  overflow-wrap: anywhere;
 }
 .orderRow {
   width: 100%;

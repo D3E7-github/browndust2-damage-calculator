@@ -97,6 +97,63 @@ test('Cooldown reduction and Augmentation reach the same next attacker past a su
   s.plan.moves[0][1] = 'off';
   assert.equal(run(s).turns[1].party[2].s.mode, 'basic');
 });
+test('A pending Cooldown reduction previews an attack from Skip without consuming it', () => {
+  const s = setup('Helena_3', 'Loen_1', 'Levia_1');
+  // Use two different eligible allies. Only one of them can spend the effect.
+  s.plan.turns = 2;
+  s.plan.moves[0] = ['off', 'auto'];
+  s.plan.moves[1] = ['auto', 'off'];
+  const passed = run(s).turns[1].party;
+  assert.equal(passed[1].cooldowns.Loen_1, undefined);
+  assert.equal(passed[1].s.mode, 'off');
+  assert.equal(passed[2].rows[0].amp, 200);
+  s.plan.moves[1][1] = 'Loen_1';
+  const chosen = run(s).turns[1].party;
+  assert.equal(chosen[1].s.mode, 'skill');
+  assert.equal(chosen[1].rows[0].amp, 200);
+  assert.equal(chosen[2].rows[0].amp, 0);
+  s.plan.moves[0][1] = 'off';
+  s.plan.moves[1][1] = 'off';
+  assert.ok(run(s).turns[1].party[1].cooldowns.Loen_1 > 0);
+});
+test('Hit details expose both HP and Energy Guard terms and preserve the original source', () => {
+  const s = setup('Granhildr_3');
+  Object.assign(s.team[0], { hp: 11111, guard: 3333 });
+  const row = run(s).rows[0];
+  assert.equal(row.costume, db.Granhildr_3.name);
+  assert.equal(row.guardPower, 3333);
+  assert.ok(row.guardCoef > 0);
+  assert.equal(row.base, Math.floor((11111 * row.coef) / 100) + Math.floor((3333 * row.guardCoef) / 100));
+  const custom = structuredClone(db.Granhildr_3);
+  delete custom.effects[0].guard;
+  const customHit = runBattle(s, { ...db, Granhildr_3: custom }).rows[0];
+  assert.equal(customHit.guardCoef, customHit.coef);
+  s.team[0].mode = 'basic';
+  const basic = run(s).rows[0];
+  assert.equal(basic.guardPower, 0);
+  assert.equal(basic.costume, 'Basic Attack');
+});
+test('Custom After First Hit team buffs apply to attacks in other lanes, debuffs do not', () => {
+  const s = setup('Loen_1', 'Levia_1');
+  boss(s, { 0: 0, 11: 0 });
+  s.formation.aim = [0, 11];
+  const custom = structuredClone(db.Loen_1);
+  custom.range = '007';
+  custom.potential = [];
+  custom.effects.push(
+    { key: 'matk', when: 'first', to: 'team', value: 50, duration: 2 },
+    { key: 'vuln', when: 'first', to: 'enemy', value: 70, duration: 2 },
+  );
+  const data = { ...db, Loen_1: custom };
+  const r = runBattle(s, data);
+  assert.equal(r.party[0].rows[0].power, 1000);
+  const hit = r.party[1].rows.find((x) => x.cell === 11);
+  assert.equal(hit.power, 1500);
+  assert.equal(
+    hit.sources.some((x) => x.includes('Loen · Vulnerability')),
+    false,
+  );
+});
 test('Tyr uses the actual SP cost after reductions or increases', () => {
   const s = setup('Refithea_3', 'Tyr_2');
   let a = run(s).party[1];

@@ -196,6 +196,9 @@ function resolve(c, s) {
     if (edit?.off) return;
     if (edit)
       for (const k of ['value', 'hits', 'alt', 'per', 'guard']) if (Number.isFinite(edit[k])) e[k] = edit[k];
+    // Custom HP + Energy Guard effects expose one per-level coefficient.
+    // Built-in effects can specify separate multipliers for the two terms.
+    if (e.type === 'hpShield') e.guard ??= e.value;
     effects.push(e);
   });
   const resource = (c.resource || [])
@@ -383,7 +386,7 @@ function runBattle(state, data) {
     for (const a of r.party.filter(Boolean)) {
       const p = party[a.i];
       addTo(p, a);
-      p.rows.push(...a.rows);
+      for (const row of a.rows) p.rows.push(row);
       p.events.push(...a.events);
       p.warnings = [...new Set([...p.warnings, ...a.warnings])];
       if (!turn) {
@@ -392,7 +395,8 @@ function runBattle(state, data) {
         p.area = a.area;
       }
     }
-    summary.rows.push(...r.rows);
+    // Legal custom skills can exceed the JS argument limit on large groups.
+    for (const row of r.rows) summary.rows.push(row);
     summary.warnings = [...new Set([...summary.warnings, ...r.warnings])];
     summary.sp += r.sp;
     summary.restored += r.restored;
@@ -499,12 +503,18 @@ function runTurn(state, data, session) {
     pendingReduction = 0;
   }
   for (const a of participants) {
-    if (pendingReduction && attacks(a)) reduceCooldown(a);
+    // An attacker can be selected straight from Skip or a support costume.
+    // Preview the reduction per candidate, consuming it only for the real action.
     a.cooldowns = Object.fromEntries(
       [...ready]
         .filter(([id, at]) => data[id].hero === a.c.hero && at > time)
-        .map(([id, at]) => [id, at - time]),
+        .map(([id, at]) => {
+          const eligible = pendingReduction && attacks(resolve(data[id], costumeSlot(state, data, a.i, id)));
+          return [id, at - time - (eligible ? pendingReduction : 0)];
+        })
+        .filter(([, left]) => left > 0),
     );
+    if (pendingReduction && attacks(a)) reduceCooldown(a);
     a.available = result.remaining;
     if (a.s.mode === 'off') {
       a.cost = a.gain = 0;
@@ -726,6 +736,8 @@ function runTurn(state, data, session) {
         n = e.value;
       if (e.alt != null && !e.reduce) return check(e.test, a, e) ? e.alt : n;
       if (e.reduce) return (main ? e.alt : n) - e.per * a.area.hits.length;
+      if (e.per == null && !e.stacking && e.test !== 'perStatusTotal' && e.test !== 'perHitTargetDot')
+        return n;
       const units = {
         perTarget: a.area.hits.length,
         perBuff: countBuffs(a),
@@ -916,6 +928,9 @@ function runTurn(state, data, session) {
         phase: now,
         label,
         hero: c.hero,
+        costume: s.mode === 'basic' ? 'Basic Attack' : c.name,
+        guardPower: e.guard ? shield : 0,
+        guardCoef: e.guard || 0,
         i: a.i,
         chain,
         step,
@@ -989,6 +1004,9 @@ function runTurn(state, data, session) {
       const consumeBasic = (z) => !(z.consumeBasic && z.owner === a.i);
       if (!connects) {
         if (s.mode === 'basic') active = active.filter(consumeBasic);
+        // A buff granted after the first hit follows allies even if their
+        // targets differ from the caster's. Enemy debuffs stay on hit cells.
+        if (attacks(a) && a.area.hits.length) apply(a, 'first', true);
         apply(a, 'end', true);
         continue;
       }

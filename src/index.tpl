@@ -15,6 +15,7 @@
 </div></header>
 <section class="wrap" id="library" hidden></section>
 <main class="wrap">
+<div id="storageNotice" role="status" hidden></div>
 <div class="title"><h1>Калькулятор урона</h1><div id="actions"></div></div>
 <div id="turnNav"></div>
 <section id="squad"></section>

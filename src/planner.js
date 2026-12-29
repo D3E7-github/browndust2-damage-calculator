@@ -102,12 +102,17 @@ function validateStrategy(state, data, assert) {
       );
   });
 }
-function turnNavigation() {
+function turnNavigation(previous) {
   const n = st.plan.turns;
+  const delta = Number(previous?.dataset.a.split(':')[1]) - selectedTurn;
   const tabs = range(10)
     .map((i) => {
       const title = i < n ? 'Ход ' + (i + 1) : 'Продлить план до хода ' + (i + 1);
-      return `<button type="button" class="${i === selectedTurn ? 'on' : i >= n ? 'future' : ''}" data-a="turn:${i}" aria-pressed="${i === selectedTurn}" title="${title}" aria-label="${title}">${i + 1}</button>`;
+      const marker =
+        i === selectedTurn && delta
+          ? `<i class="turnMarker" aria-hidden="true" style="--steps:${delta}"></i>`
+          : '';
+      return `<button type="button" class="${i === selectedTurn ? 'on' : i >= n ? 'future' : ''}" data-a="turn:${i}" aria-pressed="${i === selectedTurn}" title="${title}" aria-label="${title}">${marker}${i + 1}</button>`;
     })
     .join('');
   return `<b>${icon('clock', 16)}Ход</b><div class="group" role="group" aria-label="Ход отряда">${tabs}</div>
@@ -180,39 +185,48 @@ function actionControl(i, a) {
   return `<div class="select"><select data-key="play.${i}" aria-label="Ход ${selectedTurn + 1} · ${esc(c.hero)}">${opts.join('')}</select>${icon('down', 15)}</div>`;
 }
 function turnActions() {
-  const p = st.plan,
-    t = battle.turns[selectedTurn];
-  let accumulated = sum(battle.turns.slice(0, selectedTurn + 1), (r) => r.avg);
-  const items = t.order
-    .map((i) => {
+  const t = battle.turns[selectedTurn];
+  const accumulated = sum(battle.turns.slice(0, selectedTurn + 1), (r) => r.avg);
+  const items = occupiedOrder(t.order)
+    .map((i, index) => {
       const a = t.party[i];
-      if (!a) return '';
       return `<div class="actionLine ${a.c.element}" data-actor="${i}">
-      ${btn('settings:' + i, portrait(a.c) + '<span>' + (t.order.indexOf(i) + 1) + '</span>', 'actionPortrait', 'Настроить ' + a.c.hero)}
-      <div class="actor"><b>${esc(a.c.hero)}</b><small>${a.cost ? '−' + a.cost : '0'} SP${a.gain ? ' · +' + a.gain : ''}</small></div>
+      ${btn('settings:' + i, portrait(a.c) + '<span>' + (index + 1) + '</span>', 'actionPortrait', 'Настроить ' + a.c.hero)}
+      <div class="actor"><b>${esc(a.c.hero)}</b><small title="SP отряда · ${a.available} → ${a.available - a.cost + a.gain}">${a.cost ? '−' + a.cost : '0'} SP${a.gain ? ' · +' + a.gain : ''}</small></div>
       <div class="actChoice">${actionControl(i, a)}
         ${a.rampage != null ? '<small class="rampage">' + rampageDetail(a) + '</small>' : ''}
-        ${a.reason ? '<small class="fallback">' + esc(a.c.name) + ' · ' + esc(a.reason) + ' → Basic Attack</small>' : ''}</div>
+        ${a.reason ? '<small class="fallback">' + esc(a.c.name) + ' · ' + esc(a.reason) + ' → Basic Attack ' + btn('keepBasic:' + i, 'Закрепить', 'keepBasic', 'Оставить Basic Attack на этом ходу даже после пересчёта') + '</small>' : ''}</div>
       <strong>${num(a.avg)}</strong></div>`;
     })
     .join('');
-  return `<div class="section"><h3>Ход ${selectedTurn + 1} <small>Turn ${t.time + 1}</small></h3>${btn('turnLog:' + selectedTurn, 'Разбор ' + icon('right', 14), 'link')}</div>
+  return `<div class="section"><h3>Ход ${selectedTurn + 1} <small>Turn ${t.time + 1}</small></h3>${btn('teamLog', 'Разбор ' + icon('right', 14), 'link', 'Разбор хода отряда')}</div>
     <div class="turnNumbers"><div><small>DMG за ход</small><b>${num(t.avg)}</b></div><div><small>Суммарный DMG</small><b>${num(accumulated)}</b></div><div><small>SP до / после</small><b class="${t.shortfall ? 'gold' : ''}">${t.start} → ${t.remaining}</b></div></div>
     <div class="turnTools">${btn('order', icon('swap', 16) + 'Порядок', 'link')}${btn('tab:board', icon('layers', 16) + 'Расстановка', 'link')}</div>
     ${items || '<p class="note">Добавьте персонажей в отряд.</p>'}
     <p class="note">Auto использует основной Costume. Нажмите на портрет, чтобы настроить героя. Лимит отряда — 20 SP.</p>
     ${st.team.some((s) => !s) ? btn('add:' + st.team.indexOf(null), icon('plus', 15) + 'Добавить персонажа', 'outline wide') : ''}`;
 }
+function occupiedOrder(order) {
+  return order.filter((i) => st.team[i]);
+}
+function resultFor(part, scope = view) {
+  return scope === 'team' ? part : part.party[scope];
+}
 function turnReport() {
   const turns = battle.turns;
   if (turns.length === 1) return '';
+  const values = turns.map((t) => resultFor(t).avg);
+  const peak = Math.max(1, ...values);
+  const hero = view === 'team' ? '' : resultFor(battle).c.hero;
   return `<div class="panel contribution rounds">${head('clock', 'DMG по ходам', btn('tab:plan', 'План ' + icon('right', 14), 'link'))}
+    ${hero ? '<div class="chartScope"><b>' + esc(hero) + '</b><small>SP отряда</small></div>' : ''}
     ${turns
       .map((t) =>
         btn(
           'turnLog:' + t.round,
-          `<span>${t.round + 1}</span><div class="track"><div style="width:${(100 * t.avg) / Math.max(1, ...turns.map((k) => k.avg))}%"></div></div><b>${num(t.avg)}</b><small>${t.remaining} SP</small>`,
-          'roundLine',
+          `<span>${t.round + 1}</span><div class="track"><div style="width:${(100 * values[t.round]) / peak}%"></div></div><b>${num(values[t.round])}</b><small>${t.remaining} SP</small>`,
+          'roundLine' + (t.round === selectedTurn ? ' current' : ''),
+          `Разбор · Ход ${t.round + 1} · ${hero || 'Весь отряд'} · ${num(values[t.round])} DMG · ${t.remaining} SP`,
         ),
       )
       .join('')}</div>`;
@@ -224,6 +238,7 @@ function boardEditor() {
   const t = battle.turns[selectedTurn],
     a = t.party[st.pick],
     area = f.enabled ? a?.area : null;
+  const order = occupiedOrder(f.order);
   const h = f.guild ? 5 : 3;
   const classFor = (flag, name) => (flag ? ' ' + name : '');
   const friends = range(w * h)
@@ -236,7 +251,7 @@ function boardEditor() {
         a?.effects.some((e) => e.to === 'team' && (!e.area || area?.allies.includes(k))) &&
         (!s || !a.s.exclude.includes(c.hero));
       return `<button type="button" class="tile unit ${c?.element || ''}${classFor(s && i === st.pick, 'selected')}${classFor(covered, 'covered')}" data-a="unit:${k}" data-cell="${k}" draggable="false" data-occupied="${!!s}" aria-label="${cell(k)} · ${s ? esc(c.hero) : 'Переместить сюда'}">
-      ${s ? portrait(c) + '<span>' + (f.order.indexOf(i) + 1) + '</span>' : cell(k)}</button>`;
+      ${s ? portrait(c) + '<span>' + (order.indexOf(i) + 1) + '</span>' : cell(k)}</button>`;
     })
     .join('');
   const boss = f.cells
@@ -358,7 +373,10 @@ function handleStrategy(cmd, arg) {
       selectedTurn = i;
       break;
     case 'turnLog':
-      log(i);
+      log(i, 0, modal.open ? logScope : view);
+      return true;
+    case 'teamLog':
+      log(selectedTurn, 0, 'team');
       return true;
     case 'clearPlan':
       confirmAction(
@@ -371,10 +389,17 @@ function handleStrategy(cmd, arg) {
         },
       );
       return true;
-    case 'copyTurn':
+    case 'keepBasic':
+      p.moves[i][selectedTurn] = 'basic';
+      break;
+    case 'copyTurn': {
+      const before = structuredClone(st);
       p.frames[selectedTurn] = structuredClone(frame(selectedTurn - 1));
       p.moves.forEach((m) => (m[selectedTurn] = m[selectedTurn - 1] || 'auto'));
-      break;
+      render();
+      undoAfterChange('Скопирован ход ' + selectedTurn, before);
+      return true;
+    }
     case 'unit': {
       const slot = frame().positions.indexOf(i);
       if (st.team[slot]) st.pick = slot;
@@ -422,8 +447,8 @@ function handleStrategy(cmd, arg) {
       return false;
   }
   render();
+  if (cmd === 'zone') document.querySelector(`.boss[data-a="zone:${i}"]`).classList.add('painted');
   if (cmd === 'turn') document.querySelector('#turnNav .on').focus({ preventScroll: true });
-  if (cmd === 'copyTurn') message('Скопирован ход ' + selectedTurn);
   return true;
 }
 function strategyUpdate(group, key, value) {
