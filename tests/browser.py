@@ -1,4 +1,5 @@
 """Smoke tests. Requires Python Playwright and a Chromium executable."""
+import json
 from pathlib import Path
 from shutil import which
 from tempfile import TemporaryDirectory
@@ -32,6 +33,31 @@ with sync_playwright() as pw, TemporaryDirectory() as folder:
         return loc('.damage').inner_text()
     assert loc('.member').count()==0
     initial=dmg()
+    # Reproduce the reported party, including the SP refund before Fallen Wings.
+    click('settings:1')
+    click('pickAll')
+    click('equip:Olivier_1')
+    assert not loc('[data-key="s.extraSP"]').count()
+    click('calc')
+    click('order')
+    loc('.orderRow[data-slot="1"]').drag_to(loc('.orderRow[data-slot="4"]'))
+    click('close')
+    assert '1 + 5 SP' in loc('.rampage').inner_text()
+    assert '750% MATK' in loc('.rampage').inner_text()
+    assert loc('.actionLine strong').last.inner_text()=='29 410'
+    assert '15 → 0' in loc('.turnNumbers').inner_text()
+    loc('.rampage [data-term="Rampage"]').hover()
+    assert 'Буйство' in loc('#termTip').inner_text()
+    loc('#spRules summary').click()
+    loc('[data-key="plan.rampage"]').select_option('planned')
+    assert '1 + 2 SP' in loc('.rampage').inner_text()
+    assert '15 → 3' in loc('.turnNumbers').inner_text()
+    page.reload()
+    assert '1 + 2 SP' in loc('.rampage').inner_text()
+    click('turn:1')
+    assert not loc('.rampage').count()
+    click('reset')
+    loc('#accept').click()
     click('settings:4')
     assert loc('.member').count()==5
     assert not loc('#turnNav').is_visible()
@@ -56,12 +82,49 @@ with sync_playwright() as pw, TemporaryDirectory() as folder:
     loc('.journal summary').first.click()
     click('close')
     click('order')
-    loc('dialog [data-a="back:4"]').click()
+    loc('.orderRow[data-slot="4"]').drag_to(loc('.orderRow[data-slot="3"]'))
     click('close')
     click('tab:plan')
     assert loc('.actionLine').nth(3).get_attribute('data-actor')=='4'
     click('catalog')
     assert loc('.choice').count()==194
+    before=page.evaluate('JSON.stringify(localStorage)')
+    assert page.evaluate('''() => {
+      const bad = [];
+      for (const btn of document.querySelectorAll('#choices .choice')) {
+        btn.click();
+        const record=document.querySelector('#record');
+        if (!record?.querySelector('.shape .origin') || /undefined|NaN|Infinity/.test(record.textContent)) bad.push(btn.dataset.a);
+        document.querySelector('dialog').close();
+      }
+      return bad;
+    }''')==[]
+    assert before==page.evaluate('JSON.stringify(localStorage)')
+    for width,height in [(1280,720),(390,740),(320,215),(740,320),(360,560)]:
+        page.set_viewport_size(dict(width=width,height=height))
+        for expanded in [False,True]:
+            page.wait_for_timeout(80)
+            y=loc('#query').bounding_box()['y']
+            loc('.choice').last.focus()
+            page.evaluate('window.scrollTo(0,document.documentElement.scrollHeight)')
+            loc('#choices').evaluate('el=>el.scrollTop=el.scrollHeight')
+            assert loc('#query').bounding_box()['y']==y,(width,height,expanded)
+            assert loc('#query').evaluate('el=>{let r=el.getBoundingClientRect();return r.bottom<=innerHeight && document.elementFromPoint(r.x+2,r.y+5)===el}')
+            assert loc('#choices').bounding_box()['height']>=34
+            loc('#filterToggle').click()
+    page.set_viewport_size(dict(width=1280,height=900))
+    loc('#filterToggle').click()
+    loc('#effectFilter').select_option('rampage')
+    assert loc('.choice').count()==1
+    click('record:Olivier_1')
+    loc('#skillSource summary').click()
+    assert '250%' in loc('#skillSource').inner_text()
+    click('previewLevel:0')
+    assert '170%' in loc('#skillSource').inner_text()
+    assert 'Rampage' in loc('.recordEffects').inner_text()
+    click('close')
+    loc('#clearFilters').click()
+    loc('#filterToggle').click()
     loc('#query').fill('Angelica')
     assert loc('.choice').count()==3
     before=page.evaluate('JSON.stringify(localStorage)')
@@ -111,6 +174,14 @@ with sync_playwright() as pw, TemporaryDirectory() as folder:
     loc('#accept').click()
     assert dmg()==initial
     click('builds')
+    # A malformed import must leave the working build untouched.
+    bad=json.loads(backup.read_text())
+    bad['st']['plan']['frames'][0]['order']=[0,0,2,3,4]
+    before=page.evaluate('JSON.stringify(localStorage)')
+    loc('#restore').set_input_files(dict(name='bad.json', mimeType='application/json',buffer=json.dumps(bad).encode()))
+    page.wait_for_function("document.querySelector('#toast').textContent.includes('Не удалось')")
+    assert page.evaluate('JSON.stringify(localStorage)')==before
+    assert not loc('#accept').count()
     loc('#restore').set_input_files(backup)
     loc('#accept').click()
     assert stored==dmg()
@@ -139,8 +210,38 @@ with sync_playwright() as pw, TemporaryDirectory() as folder:
     assert loc('.roundLine').count()==10
     click('turn:1')
     click('order')
-    loc('dialog [data-a="back:4"]').click()
+    assert not loc('dialog [data-a^="back:"],dialog [data-a^="forward:"]').count()
+    def order():
+        return loc('.orderRow').evaluate_all('els=>els.map(el=>Number(el.dataset.slot))')
+    first=loc('.orderRow[data-slot="0"]')
+    last=loc('.orderRow[data-slot="4"]')
+    last.focus()
+    page.keyboard.press('ArrowUp')
+    assert order()==[0,1,2,4,3]
+    page.keyboard.press('ArrowDown')
+    assert order()==[0,1,2,3,4]
+    a=first.bounding_box()
+    b=last.bounding_box()
+    page.mouse.move(a['x']+42,a['y']+28)
+    page.mouse.down()
+    page.mouse.move(b['x']+42,b['y']+28,steps=6)
+    assert loc('.orderRow.dragging').count()==1
+    page.keyboard.press('Escape')
+    page.mouse.up()
+    assert loc('dialog').is_visible()
+    assert order()==[0,1,2,3,4]
+    assert loc('.orderRow.dragging').count()==0
+    first.drag_to(last)
+    assert order()==[1,2,3,4,0]
+    first.drag_to(loc('.orderRow[data-slot="1"]'))
+    assert order()==[0,1,2,3,4]
+    last.drag_to(loc('.orderRow[data-slot="3"]'))
+    assert order()==[0,1,2,4,3]
     click('close')
+    click('turn:0')
+    assert loc('.actionLine').last.get_attribute('data-actor')=='4'
+    click('turn:1')
+    assert loc('.actionLine').last.get_attribute('data-actor')=='3'
     click('tab:board')
     click('unit:0')
     assert loc('[data-cell="0"].selected').count()==1
@@ -288,6 +389,22 @@ with sync_playwright() as pw, TemporaryDirectory() as folder:
     assert 'Шанс критического удара' in mobile.locator('#termTip').inner_text()
     rect=mobile.locator('#termTip').bounding_box()
     assert rect['x']>=0 and rect['x']+rect['width']<=360
+    mobile.locator('[data-a="calc"]').first.tap()
+    mobile.locator('[data-a="order"]:visible').first.tap()
+    start=mobile.locator('.orderRow').last.bounding_box()
+    end=mobile.locator('.orderRow').first.bounding_box()
+    cdp=mobile.context.new_cdp_session(mobile)
+    def touch(event,frac):
+        pts=[] if event=='touchEnd' else [dict(x=start['x']+49,y=start['y']+28+(end['y']-start['y'])*frac)]
+        cdp.send('Input.dispatchTouchEvent',dict(type=event,touchPoints=pts))
+    touch('touchStart',0)
+    for i in range(1,9):
+        touch('touchMove',i/8)
+    touch('touchEnd',1)
+    assert mobile.locator('.orderRow').first.get_attribute('data-slot')=='4'
+    mobile.locator('dialog .primary').tap()
+    mobile.reload()
+    assert mobile.locator('.actionLine').first.get_attribute('data-actor')=='4'
     mobile.close()
     assert not errors, errors
     print('Browser smoke tests passed')

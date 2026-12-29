@@ -12,6 +12,7 @@
       "cd": 50
     },
     "skill": "The Sword of Fresh Blood",
+    "skillText": "Take damage equal to 5% of your Current HP, and increase your ATK by 50% for 2 turn(s). Attack the enemy 2 times, dealing Physical DMG equal to {VALUE1}% of your ATK per hit.",
     "levels": [
       {
         "SP": 3,
@@ -101,6 +102,7 @@
       "cd": 50
     },
     "skill": "Ludbion Drive",
+    "skillText": "Take damage equal to 5% of your Current HP, and increase your ATK by 50% for 2 turn(s). Attack the enemy 3 times, dealing Physical DMG equal to {VALUE1}% of your ATK per hit.",
     "levels": [
       {
         "SP": 4,
@@ -191,6 +193,7 @@
       "cd": 50
     },
     "skill": "Bloody Howl",
+    "skillText": "Preemptive Action Apply an Energy Guard to yourself for {VALUE2} turn(s), equal to {VALUE1}% of your Max HP. Apply a {VALUE3}% Barrier (Physical) to yourself for {VALUE2} turn(s).",
     "levels": [
       {
         "SP": 2,
@@ -289,6 +292,7 @@
       "cd": 50
     },
     "skill": "Flame of Revenge",
+    "skillText": "Take damage equal to 5% of your Current HP, and increase your ATK by {VALUE2}% for 2 turn(s). Deal Physical DMG to the enemy equal to {VALUE1}% of your ATK.",
     "levels": [
       {
         "SP": 3,
@@ -385,6 +389,7 @@
       "cd": 50
     },
     "skill": "Shark Tornado",
+    "skillText": "Take damage equal to 5% of your Current HP, and increase your Crit Rate by 100% for 2 turn(s). Attack the enemy 3 times, dealing Physical DMG equal to {VALUE1}% of your ATK per hit.",
     "levels": [
       {
         "SP": 4,
@@ -474,6 +479,7 @@
       "cd": 50
     },
     "skill": "The Sacrifice of Fresh Blood",
+    "skillText": "Ally ATK is increased by {VALUE2}% for {VALUE1} turn(s). Ally ATK is increased by {VALUE3}% for 2 turn(s).",
     "levels": [
       {
         "SP": 2,
@@ -600,6 +606,7 @@
       "cd": 50
     },
     "skill": "Lunar Halo Slit",
+    "skillText": "Attack the enemy 3 times, dealing Fixed DMG (Physical) equal to {VALUE1}% of your ATK per hit.",
     "levels": [
       {
         "SP": 4,
@@ -682,6 +689,7 @@
       "cd": 50
     },
     "skill": "Quarter Moon Jab",
+    "skillText": "Deal Fixed DMG (Physical) to the enemy equal to {VALUE1}% of your ATK.",
     "levels": [
       {
         "SP": 3,
@@ -765,6 +773,7 @@
       "cd": 50
     },
     "skill": "The Fang of Gluttony",
+    "skillText": "Your Property DMG increases by {VALUE1}% for 8 turn(s). Heal yourself for equal to 35% of your Max HP. Deal Fixed DMG (Physical) to the enemy equal to {VALUE2}% of your ATK.",
     "levels": [
       {
         "SP": 3,
@@ -896,6 +905,7 @@
       "cd": 50
     },
     "skill": "Sakura Halo's Stroke",
+    "skillText": "Attack the enemy 3 times, dealing Fixed DMG (Physical) equal to {VALUE1}% of your ATK per hit.",
     "levels": [
       {
         "SP": 4,
@@ -979,6 +989,7 @@
       "cd": 50
     },
     "skill": "Food Fighter",
+    "skillText": "You have a 100% chance to evade enemy attacks until you successfully evade {VALUE1} times. Your ATK is increased by {VALUE2}% for {VALUE3} turn(s).",
     "levels": [
       {
         "SP": 2,
@@ -1110,6 +1121,7 @@
       "cd": 50
     },
     "skill": "Aqua Break",
+    "skillText": "Attack the enemy 3 times, dealing Magic DMG equal to {VALUE1}% of your Magic ATK per hit. Remove Buffs from the enemy.",
     "levels": [
       {
         "SP": 4,
@@ -1225,6 +1237,7 @@
       "cd": 50
     },
     "skill": "Aqua Silence",
+    "skillText": "Attack the enemy 7 times, dealing Magic DMG equal to {VALUE1}% of your Magic ATK per hit. Remove Buffs from the enemy.",
     "levels": [
       {
         "SP": 6,
@@ -1320,6 +1333,7 @@
       "cd": 50
     },
     "skill": "Sapphire Boomerang",
+    "skillText": "Attack the enemy 3 times, dealing Magic DMG equal to {VALUE1}% of your Magic ATK per hit. Remove Buffs from the enemy. Apply Silence to the enemy for {VALUE2} turn(s).",
     "levels": [
       {
         "SP": 4,
@@ -1422,6 +1436,7 @@
       "cd": 50
     },
     "skill": "Midsummer Heat Wave",
+    "skillText": "Attack the enemy 5 times, dealing Magic DMG equal to {VALUE1}% of your Magic ATK per hit. If this attack results in the enemy having a Chain count of 15 or more, deal Magic DMG equal to {VALUE2}% of your Magic ATK instead. Remove Buffs from the enemy.",
     "levels": [
       {
         "SP": 3,
@@ -1554,6 +1569,7 @@
       "cd": 50
     },
     "skill": "Triple Shot",
+    "skillText": "Attack the enemy 3 times, dealing Physical DMG equal to {VALUE2}% of your ATK per hit. Apply Poison to the enemy for 4 turn(s), dealing Physical DMG equal to {VALUE1}% of their ATK.",
     "levels": [
       {
         "SP": 3,
@@ -1653,6 +1669,7 @@
       "cd": 50
     },
     "skill": "The Flag of Honor",
+    "skillText": "Attack the enemy 5 times, dealing Physical DMG equal to {VALUE2}% of your ATK per hit. Apply Poison to the enemy for 4 turn(s), dealing Physical DMG equal to {VALUE1}% of their Magic ATK.",
     "levels": [
       {
         "SP": 5,
@@ -1753,6 +1770,7 @@
       "cd": 50
     },
     "skill": "A kick to shake off obsessive fans",
+    "skillText": "Attack the enemy 5 times, dealing Physical DMG equal to {VALUE1}% of your ATK per hit. Reduce enemy DEF by 50% for 2 turn(s).",
     "levels": [
       {
         "SP": 3,
@@ -1879,6 +1897,7 @@
       "cd": 50
     },
     "skill": "Waterbomb Launching!",
+    "skillText": "Your Crit Rate is increased by 50% for 4 turn(s). Your Crit DMG is increased by 50% for 4 turn(s). Attack the enemy 3 times, dealing Physical DMG equal to {VALUE1}% of your ATK per hit.",
     "levels": [
       {
         "SP": 5,
@@ -1976,6 +1995,7 @@
       "cd": 50
     },
     "skill": "Half Moon Kick",
+    "skillText": "For 2 turn(s), you have a 75% chance to evade enemy attacks. Each successful Evasion reduces the chance of evading future attacks by 5%. Deal 1 Physical DMG to the enemy and knock them back 3 tiles backward. Any enemies they collide with take Physical DMG equal to {VALUE1}% of the knocked-back enemy's Max HP. Apply Bleed to the enemy for 6 turn(s), dealing Physical DMG equal to {VALUE2}% of your ATK.",
     "levels": [
       {
         "SP": 2,
@@ -2111,6 +2131,7 @@
       "cd": 50
     },
     "skill": "Let's Play Hide-and-seek!",
+    "skillText": "For 2 turn(s), you have a 75% chance to evade enemy attacks. Each successful Evasion reduces the chance of evading future attacks by 5%. Attack the enemy 5 times, dealing Physical DMG equal to {VALUE1}% of their Max HP per hit.",
     "levels": [
       {
         "SP": 5,
@@ -2203,6 +2224,7 @@
       "cd": 50
     },
     "skill": "It's Snack Time!",
+    "skillText": "Ally Crit Rate is increased by {VALUE1}% for 6 turn(s). Ally Crit DMG is increased by {VALUE3}% for 6 turn(s). Apply an Energy Guard to allies for 4 turn(s), equal to {VALUE2}% of your Max HP.",
     "levels": [
       {
         "SP": 4,
@@ -2312,6 +2334,7 @@
       "cd": 50
     },
     "skill": "Terra Burst",
+    "skillText": "Your Crit Rate is increased by 50% for 1 turn(s). Deal Physical DMG to the enemy equal to {VALUE1}% of your ATK.",
     "levels": [
       {
         "SP": 5,
@@ -2402,6 +2425,7 @@
       "cd": 50
     },
     "skill": "Silent Fury",
+    "skillText": "Restore {VALUE1} SP to allies and reduce the enemy's SP by {VALUE2} each time an attack hits an enemy. Deal Magic DMG to the enemy equal to {VALUE3}% of your Magic ATK. Apply Silence to the enemy for 4 turn(s).",
     "levels": [
       {
         "SP": 4,
@@ -2510,6 +2534,7 @@
       "cd": 50
     },
     "skill": "The Arrival of the Cloud Dragon",
+    "skillText": "Attack the enemy 7 times, dealing Magic DMG equal to 25% of your Magic ATK per hit. Remove Stat Reinforcement effects from the enemy. Reduce the enemy's ATK by {VALUE1}% for {VALUE3} turn(s). If the enemy is a Magic Type, reduce their Magic ATK by {VALUE2}% for {VALUE3} turn(s) instead.",
     "levels": [
       {
         "SP": 2,
@@ -2620,6 +2645,7 @@
       "cd": 50
     },
     "skill": "The Sword Fortress",
+    "skillText": "For 4 turn(s), Counter whenever you receive an attack. Each Counter deals Physical DMG to the enemy equal to {VALUE1}% of your ATK. Apply a {VALUE2}% Barrier to yourself for 4 turn(s).",
     "levels": [
       {
         "SP": 4,
@@ -2713,6 +2739,7 @@
       "cd": 50
     },
     "skill": "The Punisher",
+    "skillText": "Apply an Energy Guard to yourself equal to {VALUE2}% of your ATK. This effect wears off after being hit {VALUE1} times. Attack the enemy 5 times, dealing Physical DMG equal to {VALUE3}% of your ATK per hit.",
     "levels": [
       {
         "SP": 4,
@@ -2788,7 +2815,8 @@
         "key": "guard",
         "from": "power",
         "value": "VALUE2",
-        "duration": -1
+        "duration": -1,
+        "takenLimit": "VALUE1"
       },
       {
         "to": "enemy",
@@ -2816,6 +2844,7 @@
       "cd": 50
     },
     "skill": "Continuous Blossom Flying Sword",
+    "skillText": "Your ATK is increased by {VALUE1}% for {VALUE3} turn(s). Attack the enemy 4 times, dealing Physical DMG equal to {VALUE2}% of your ATK per hit.",
     "levels": [
       {
         "SP": 1,
@@ -2918,6 +2947,7 @@
       "cd": 50
     },
     "skill": "Bikini Blaster",
+    "skillText": "Extend the duration of all Buffs you currently have by 2 turn(s). Deal Physical DMG to the enemy equal to {VALUE1}% of your ATK.",
     "levels": [
       {
         "SP": 5,
@@ -3041,6 +3071,7 @@
       "cd": 50
     },
     "skill": "Dagger Dance",
+    "skillText": "Attack the enemy 3 times, dealing Physical DMG equal to {VALUE1}% of your ATK per hit. Apply Burn to the enemy for {VALUE3} turn(s), dealing Physical DMG equal to {VALUE2}% of your ATK.",
     "levels": [
       {
         "SP": 4,
@@ -3172,6 +3203,7 @@
       "cd": 50
     },
     "skill": "Break Bullet",
+    "skillText": "Attack the enemy 6 times, dealing Physical DMG equal to {VALUE1}% of your ATK per hit. If the enemy has a DoT, instead deal Physical DMG equal to {VALUE3}% of your ATK. Reduce enemy DEF by {VALUE2}% for 4 turn(s).",
     "levels": [
       {
         "SP": 4,
@@ -3277,6 +3309,7 @@
       "cd": 50
     },
     "skill": "Secret Service",
+    "skillText": "You have a 100% chance to evade enemy attacks until you successfully evade {VALUE2} times. Your ATK is increased by 50% for {VALUE3} turn(s). Attack the enemy 2 times, dealing Physical DMG equal to {VALUE1}% of your ATK per hit.",
     "levels": [
       {
         "SP": 3,
@@ -3382,6 +3415,7 @@
       "cd": 50
     },
     "skill": "Secret Order",
+    "skillText": "Deal Physical DMG to the enemy equal to 150% of your ATK. Apply Burn to the enemy for 2 turn(s), dealing Physical DMG equal to {VALUE1}% of your ATK. Apply a {VALUE2}% DoT Vulnerability to the enemy for 4 turn(s).",
     "levels": [
       {
         "SP": 4,
@@ -3489,6 +3523,7 @@
       "cd": 50
     },
     "skill": "Terra Drain",
+    "skillText": "Heal yourself for equal to 35% of your Max HP. Reduce the enemy's SP by 3 each time an attack hits an enemy. Attack the enemy 3 times, dealing Magic DMG equal to {VALUE1}% of your Magic ATK per hit.",
     "levels": [
       {
         "SP": 4,
@@ -3575,6 +3610,7 @@
       "cd": 50
     },
     "skill": "Dream Eater",
+    "skillText": "Restore 1 SP to allies and reduce the enemy's SP by 1 each time an attack hits an enemy. Reduce enemy Magic Resistance by {VALUE2}% for 4 turn(s). Attack the enemy 3 times, dealing Magic DMG equal to {VALUE1}% of your Magic ATK per hit.",
     "levels": [
       {
         "SP": 3,
@@ -3677,6 +3713,7 @@
       "cd": 50
     },
     "skill": "Summer Climax",
+    "skillText": "Attack the enemy 2 times, dealing Magic DMG equal to {VALUE1}% of your Magic ATK per hit.",
     "levels": [
       {
         "SP": 5,
@@ -3786,6 +3823,7 @@
       "cd": 50
     },
     "skill": "Honeymoon Getaway",
+    "skillText": "Your Magic ATK is increased by {VALUE2}% for 6 turn(s). Deal Magic DMG to the enemy equal to {VALUE1}% of your Magic ATK.",
     "levels": [
       {
         "SP": 5,
@@ -3882,6 +3920,7 @@
       "cd": 50
     },
     "skill": "Berserk Smash",
+    "skillText": "Restore 3 SP to allies. Deal 1 Physical DMG to the enemy and knock them back 2 tiles backward. Any enemies they collide with take Physical DMG equal to {VALUE1}% of the knocked-back enemy's Max HP. Apply Bleed to the enemy for 6 turn(s), dealing Physical DMG equal to {VALUE2}% of your ATK.",
     "levels": [
       {
         "SP": 2,
@@ -3994,6 +4033,7 @@
       "cd": 50
     },
     "skill": "I-I'll Help!",
+    "skillText": "For {VALUE3} turn(s), increase each ally's ATK or Magic ATK by {VALUE1}%, depending on their attack type. Heal allies at the end of each turn for {VALUE3} turn(s), equal to {VALUE2}% of your Current HP.",
     "levels": [
       {
         "SP": 4,
@@ -4126,6 +4166,7 @@
       "cd": 50
     },
     "skill": "P-Proud to Show Skin!",
+    "skillText": "Apply an Augmentation effect to allies for {VALUE1} turn(s), increasing their damage dealt by {VALUE2}% when attacking enemies with a Chain count of 5 or less.",
     "levels": [
       {
         "SP": 4,
@@ -4216,6 +4257,7 @@
       "cd": 75
     },
     "skill": "Air Piercing",
+    "skillText": "Attack the enemy 5 times, dealing Physical DMG equal to {VALUE1}% of your ATK per hit. Apply a stacking Burn to the enemy for 5 turn(s), dealing Physical DMG equal to {VALUE2}% of your ATK per stack. Can stack up to 10 times.",
     "levels": [
       {
         "SP": 6,
@@ -4317,6 +4359,7 @@
       "cd": 75
     },
     "skill": "Fire Execution",
+    "skillText": "Attack the enemy 5 times, dealing Physical DMG equal to {VALUE1}% of your ATK per hit. Apply a stacking Burn to the enemy for {VALUE3} turn(s), dealing Physical DMG equal to {VALUE2}% of your ATK per stack. Can stack up to 10 times.",
     "levels": [
       {
         "SP": 4,
@@ -4424,6 +4467,7 @@
       "cd": 75
     },
     "skill": "Maid Love♡Fire",
+    "skillText": "Deal Physical DMG to the enemy equal to {VALUE1}% of your ATK. If the enemy is under DoT effects, deal Physical DMG equal to {VALUE2}% of your ATK instead.",
     "levels": [
       {
         "SP": 4,
@@ -4547,6 +4591,7 @@
       "cd": 0
     },
     "skill": "Raging Strike",
+    "skillText": "Deal Fixed DMG (Physical) to the enemy equal to {VALUE1}% of your ATK.",
     "levels": [
       {
         "SP": 3,
@@ -4630,6 +4675,7 @@
       "cd": 0
     },
     "skill": "Broken Sword Attack",
+    "skillText": "Attack the enemy 3 times, dealing Fixed DMG (Physical) equal to {VALUE1}% of your ATK per hit.",
     "levels": [
       {
         "SP": 4,
@@ -4718,6 +4764,13 @@
         "type": "fixed",
         "hits": 3,
         "value": "VALUE1"
+      },
+      {
+        "to": "enemy",
+        "when": "start",
+        "key": "dispelGuard",
+        "value": 1,
+        "burst": 1
       }
     ],
     "target": "front",
@@ -4737,6 +4790,7 @@
       "cd": 50
     },
     "skill": "Protective Instinct",
+    "skillText": "For {VALUE3} turn(s), each time you receive an attack, Heal for equal to {VALUE1}% of your Max HP. Apply a {VALUE2}% Barrier to yourself for {VALUE3} turn(s).",
     "levels": [
       {
         "SP": 3,
@@ -4826,6 +4880,7 @@
       "cd": 50
     },
     "skill": "He is Bullying Me!",
+    "skillText": "For {VALUE3} turn(s), each time you receive an attack, your allies restore {VALUE1} SP. Apply a {VALUE2}% Barrier to yourself for 2 turn(s).",
     "levels": [
       {
         "SP": 2,
@@ -4929,6 +4984,7 @@
       "cd": 50
     },
     "skill": "P, please Sign the Contract!",
+    "skillText": "For {VALUE3} turn(s), apply a {VALUE2}% Augmentation effect to allies whenever you receive an attack. The Augmentation effect lasts for {VALUE1} turn(s), and stacks 1 time(s) with each hit received. This can increase to a maximum of 99 stacks.",
     "levels": [
       {
         "SP": 3,
@@ -5059,6 +5115,7 @@
       "cd": 50
     },
     "skill": "Miming Clowns",
+    "skillText": "Attack the enemy 7 times, dealing Magic DMG equal to {VALUE1}% of your Magic ATK per hit. Reduce enemy ATK by {VALUE2}% for 4 turn(s).",
     "levels": [
       {
         "SP": 5,
@@ -5161,6 +5218,7 @@
       "cd": 50
     },
     "skill": "The Ancient Curse",
+    "skillText": "Attack the enemy {HIT1} times, dealing Magic DMG equal to {VALUE1}% of your Magic ATK per hit. Reduce enemy Magic ATK by {VALUE2}% for 4 turn(s).",
     "levels": [
       {
         "SP": 5,
@@ -5304,6 +5362,7 @@
       "cd": 50
     },
     "skill": "Cheers for All",
+    "skillText": "Apply 1 Chain Reinforcement to yourself for {VALUE1} turn(s). Attack the enemy 3 times, dealing Magic DMG equal to {VALUE2}% of your Magic ATK per hit.",
     "levels": [
       {
         "SP": 4,
@@ -5400,6 +5459,7 @@
       "cd": 50
     },
     "skill": "Cluster Bombardment",
+    "skillText": "Your Crit DMG is increased by {VALUE3}% for 1 turn(s). Attack the enemy 3 times, dealing Physical DMG equal to {VALUE1}% of your ATK per hit. For the Main Target enemy, deal Physical DMG equal to {VALUE2}% of your ATK instead.",
     "levels": [
       {
         "SP": 5,
@@ -5504,6 +5564,7 @@
       "cd": 50
     },
     "skill": "Burst, Burst, Burst!",
+    "skillText": "Your Crit DMG is increased by {VALUE2}% for {VALUE3} turn(s). Attack the enemy 10 times, dealing Physical DMG equal to {VALUE1}% of your ATK per hit. For the Main Target enemy, deal Physical DMG equal to {VALUE4}% of your ATK instead.",
     "levels": [
       {
         "SP": 4,
@@ -5640,6 +5701,7 @@
       "cd": 50
     },
     "skill": "Curse Replica",
+    "skillText": "Apply a {VALUE1}% Barrier to yourself for {VALUE2} turn(s). Apply Taunt to yourself for {VALUE2} turn(s).",
     "levels": [
       {
         "SP": 4,
@@ -5724,6 +5786,7 @@
       "cd": 50
     },
     "skill": "Auto Defense Mode",
+    "skillText": "For 4 turn(s), Counter whenever you receive an attack. Each Counter deals Physical DMG to the enemy equal to {VALUE1}% of your Max HP. Apply an Energy Guard to yourself for 4 turn(s), equal to {VALUE2}% of your Max HP.",
     "levels": [
       {
         "SP": 4,
@@ -5823,6 +5886,7 @@
       "cd": 50
     },
     "skill": "Mechanical Dive",
+    "skillText": "Remove the enemy's Barrier and Energy Guard. Deal Physical DMG to the enemy equal to {VALUE1}% of your ATK.",
     "levels": [
       {
         "SP": 4,
@@ -5949,6 +6013,7 @@
       "cd": 50
     },
     "skill": "Machina Call",
+    "skillText": "Attack the enemy 5 times, dealing Physical DMG equal to {VALUE1}% of your ATK per hit. Reduce enemy DEF by 50% for 4 turn(s).",
     "levels": [
       {
         "SP": 5,
@@ -6039,6 +6104,7 @@
       "cd": 50
     },
     "skill": "Cyber Ninja, Deploy!",
+    "skillText": "Attack the enemy 3 times, dealing Physical DMG equal to {VALUE1}% of your ATK per hit. Apply a {VALUE2}% Vulnerability (Physical) to the enemy for 4 turn(s).",
     "levels": [
       {
         "SP": 5,
@@ -6136,6 +6202,7 @@
       "cd": 50
     },
     "skill": "Death Ending Love",
+    "skillText": "Attack the enemy 3 times, dealing Physical DMG equal to {VALUE1}% of your ATK per hit. Reduce enemy DEF by 50% for {VALUE2} turn(s). Reduce enemy Magic Resistance by 50% for {VALUE2} turn(s).",
     "levels": [
       {
         "SP": 5,
@@ -6239,6 +6306,7 @@
       "cd": 50
     },
     "skill": "Steady... Bang!",
+    "skillText": "Restore {VALUE2} SP to allies. Deal Physical DMG to the enemy equal to {VALUE1}% of your ATK.",
     "levels": [
       {
         "SP": 3,
@@ -6364,6 +6432,7 @@
       "cd": 50
     },
     "skill": "I Wanna Win!",
+    "skillText": "Apply an Augmentation effect to yourself for 6 turn(s), increasing your damage dealt by {VALUE2}%. Resonate with a target affected by Stat Weakening on the battlefield. For 6 turn(s), apply {VALUE4} stack(s) of {VALUE3}% Augmentation to yourself for each target. Can stack up to 30 times. Attack the enemy 3 times, dealing Physical DMG equal to {VALUE1}% of your ATK per hit.",
     "levels": [
       {
         "SP": 4,
@@ -6509,6 +6578,7 @@
       "cd": 50
     },
     "skill": "Let's Sing Together!",
+    "skillText": "Restore {VALUE2} SP to allies. Apply a {VALUE1}% Barrier to allies for 4 turn(s).",
     "levels": [
       {
         "SP": 2,
@@ -6598,6 +6668,7 @@
       "cd": 50
     },
     "skill": "I'm rooting for you!",
+    "skillText": "Ally Magic ATK is increased by {VALUE1}% for 4 turn(s). Heal allies for at the end of each turn for 4 turn(s), equal to {VALUE2}% of your Magic ATK. Ally Crit Rate is increased by {VALUE3}% for 4 turn(s).",
     "levels": [
       {
         "SP": 3,
@@ -6727,6 +6798,7 @@
       "cd": 50
     },
     "skill": "A Big, Warm Hug!",
+    "skillText": "Apply an Augmentation effect to the Next-Attacking Ally for {VALUE1} turn(s), increasing their damage dealt by {VALUE2}%. Reduce the cooldown of all Costumes owned by the Next-Attacking Ally by {VALUE3}.",
     "levels": [
       {
         "SP": 5,
@@ -6860,6 +6932,7 @@
       "cd": 50
     },
     "skill": "Triple Arrow",
+    "skillText": "Attack the enemy {HIT1} times, dealing Physical DMG equal to {VALUE1}% of your ATK per hit. Remove Buffs from the enemy.",
     "levels": [
       {
         "SP": 3,
@@ -6988,6 +7061,7 @@
       "cd": 50
     },
     "skill": "Sick and Tired of This!",
+    "skillText": "Attack the enemy 3 times, dealing Physical DMG equal to {VALUE1}% of your ATK per hit. Apply Silence to the enemy for 2 turn(s).",
     "levels": [
       {
         "SP": 5,
@@ -7084,6 +7158,7 @@
       "cd": 50
     },
     "skill": "Ashen Storm",
+    "skillText": "Your ATK is increased by {VALUE1}% for 10 turn(s). Create a domain on the battlefield for 10 turn(s), increasing allies' ATK or Magic ATK by {VALUE2}% based on their attack type. Apply {VALUE3}% Vulnerability on the enemy.",
     "levels": [
       {
         "SP": 6,
@@ -7205,6 +7280,7 @@
       "cd": 100
     },
     "skill": "Sacred Swing",
+    "skillText": "Apply a 75% Barrier to yourself for 2 turn(s). Attack the enemy 3 times, dealing Magic DMG equal to {VALUE1}% of their Max HP per hit.",
     "levels": [
       {
         "SP": 5,
@@ -7291,6 +7367,7 @@
       "cd": 100
     },
     "skill": "Jormun Reverse Mode",
+    "skillText": "Apply a 75% Barrier to yourself for 2 turn(s). Deal Magic DMG to the enemy equal to 5% of their Max HP. Apply Rot to the enemy for 8 turn(s), dealing Magic DMG equal to {VALUE1}% of their MAX HP. This can increase to a maximum of 3 stacks.",
     "levels": [
       {
         "SP": 6,
@@ -7389,6 +7466,7 @@
       "cd": 100
     },
     "skill": "Corrupted Divine Retribution",
+    "skillText": "Apply a 50% Barrier to yourself for 2 turn(s). Attack the enemy {HIT1} times, dealing Magic DMG equal to {VALUE1}% of the enemy's Max HP per hit.",
     "levels": [
       {
         "SP": 3,
@@ -7514,6 +7592,7 @@
       "cd": 50
     },
     "skill": "Eternal Tea Party",
+    "skillText": "Apply Taunt to yourself for {VALUE1} turn(s). Apply an Energy Guard to yourself for 2 turn(s), equal to {VALUE2}% of your Magic ATK. Apply Revive to yourself for 4 turn(s). Revive with 100% HP upon Death and apply Taunt to yourself for 2turn(s).",
     "levels": [
       {
         "SP": 4,
@@ -7607,6 +7686,7 @@
       "cd": 50
     },
     "skill": "Rules Are Non-Negotiable!",
+    "skillText": "Apply a 50% Barrier (Magic) to yourself for 2 turn(s). Attack the enemy 3 times, dealing Fixed DMG (Magic) equal to {VALUE1}% of your Magic ATK per hit.",
     "levels": [
       {
         "SP": 3,
@@ -7693,6 +7773,7 @@
       "cd": 50
     },
     "skill": "True Dragon Manifest",
+    "skillText": "Attack the enemy 5 times, dealing Fixed DMG (Magic) equal to {VALUE1}% of your Magic ATK per hit. Apply {VALUE3} Chain Retention to the enemy for {VALUE2} turn(s).",
     "levels": [
       {
         "SP": 5,
@@ -7827,6 +7908,7 @@
       "cd": 50
     },
     "skill": "End of Fairytale",
+    "skillText": "Deal Physical DMG to the enemy equal to {VALUE1}% of your ATK. If the enemy is in a Taunt or Concentrated Fire state, deal Physical DMG equal to {VALUE2}% of your ATK instead.",
     "levels": [
       {
         "SP": 5,
@@ -7952,6 +8034,7 @@
       "cd": 50
     },
     "skill": "Idol Drive!",
+    "skillText": "Your ATK is increased by {VALUE1}% for 4 turn(s). Deal Physical DMG to the enemy equal to {VALUE2}% of your ATK. If the enemy is in a Taunt or Concentrated Fire state, deal Pure DMG (Physical) equal to {VALUE3}% of your ATK instead.",
     "levels": [
       {
         "SP": 5,
@@ -8058,6 +8141,7 @@
       "cd": 50
     },
     "skill": "Towel Blade Style: Point Breakthrough",
+    "skillText": "If the enemy is in a Taunt or Concentrated Fire state, apply a {VALUE2}% Light Vulnerability to the enemy for {VALUE1} turn(s). Deal Physical DMG to the enemy equal to {VALUE3}% of your ATK.",
     "levels": [
       {
         "SP": 3,
@@ -8163,6 +8247,7 @@
       "cd": 50
     },
     "skill": "Elemental Reverse",
+    "skillText": "Apply an Aura to yourself for 8 turn(s). Allies within the Aura gain a {VALUE1}% increase in Property DMG and a {VALUE2}% increase in Crit Rate.",
     "levels": [
       {
         "SP": 3,
@@ -8287,6 +8372,7 @@
       "cd": 50
     },
     "skill": "Champagne Shower",
+    "skillText": "Apply an Aura to yourself for 2 turn(s). Allies within the Aura gain an Energy Guard equal to {VALUE1}% of your Magic ATK, which regenerates each turn.",
     "levels": [
       {
         "SP": 2,
@@ -8370,6 +8456,7 @@
       "cd": 50
     },
     "skill": "Magical Field Expansion",
+    "skillText": "Preemptive ActionUse Allied Zone Summon to create 1 Magic Amplifier ET001.",
     "levels": [
       {
         "SP": 5,
@@ -8456,6 +8543,7 @@
       "cd": 50
     },
     "skill": "Aim the Apple",
+    "skillText": "Attack the enemy {HIT1} times, dealing Physical DMG equal to 25% of your ATK per hit. Apply Concentrated Fire to the enemy for 2 turn(s). Apply a {VALUE1}% Vulnerability to the enemy for 4 turn(s).",
     "levels": [
       {
         "SP": 2,
@@ -8585,6 +8673,7 @@
       "cd": 50
     },
     "skill": "Foul Play!",
+    "skillText": "Attack the enemy 6 times, dealing Physical DMG equal to 50% of your ATK per hit. Apply Concentrated Fire to the enemy for 2 turn(s). Apply a {VALUE1}% Increase Chain DMG taken to the enemy for {VALUE2} turn(s).",
     "levels": [
       {
         "SP": 4,
@@ -8688,6 +8777,7 @@
       "cd": 50
     },
     "skill": "Becoming Lightning",
+    "skillText": "Apply 1 stacks of an effect that increases your ATK by {VALUE2}% for 6 turn(s). This can increase to a maximum of 2 stacks. Attack the enemy 4 times, dealing Physical DMG equal to {VALUE1}% of your ATK per hit. Remove Buffs from the enemy.",
     "levels": [
       {
         "SP": 4,
@@ -8792,6 +8882,7 @@
       "cd": 50
     },
     "skill": "Fluttering Heart... Bang!",
+    "skillText": "Apply {VALUE3} stacks of an effect that increases your Crit DMG by {VALUE2}% for 6 turn(s). Can stack up to 3 times. Apply Target Avoidance to yourself for 4 turn(s). Deal Physical DMG to the enemy equal to {VALUE1}% of your ATK.",
     "levels": [
       {
         "SP": 4,
@@ -8923,6 +9014,7 @@
       "cd": 75
     },
     "skill": "Moonlit Fox's Tale",
+    "skillText": "For 6 turn(s), Transforms by releasing the power of the Nine-tailed fox. Attack the enemy 2 times, dealing Magic DMG equal to {VALUE1}% of your Magic ATK per hit. Apply a stacking Bleed to the enemy for 4 turn(s), dealing Magic DMG equal to {VALUE2}% of your Magic ATK per stack. Can stack up to 99 times.",
     "levels": [
       {
         "SP": 5,
@@ -9024,6 +9116,7 @@
       "cd": 75
     },
     "skill": "Spirit Storm",
+    "skillText": "Attack the enemy 4 times, dealing Magic DMG equal to {VALUE1}% of your Magic ATK per hit. Apply a stacking Bleed to the enemy for {VALUE3} turn(s), dealing Magic DMG equal to {VALUE2}% of your Magic ATK per stack. Can stack up to 99 times.",
     "levels": [
       {
         "SP": 5,
@@ -9131,6 +9224,7 @@
       "cd": 75
     },
     "skill": "Playtime is Over",
+    "skillText": "Deal Magic DMG to the enemy equal to {VALUE1}% of your Magic ATK. If the enemy has Bleed, deal Magic DMG equal to {VALUE2}% of your Magic ATK per Bleed stack making up the Total Bleed instead. Remove Bleed from the enemy.",
     "levels": [
       {
         "SP": 7,
@@ -9254,6 +9348,7 @@
       "cd": 75
     },
     "skill": "Half-Demon Divine Palm",
+    "skillText": "Apply a 75% Barrier (Magic) to yourself for 4 turn(s). Deal Magic DMG to the enemy equal to {VALUE1}% of your Magic ATK. If the enemy is a Physical Type, deal Magic DMG equal to {VALUE2}% of your Magic ATK.",
     "levels": [
       {
         "SP": 5,
@@ -9348,6 +9443,7 @@
       "cd": 50
     },
     "skill": "Comeback Spotlight",
+    "skillText": "Preemptive Action Apply Taunt to yourself for 2 turn(s). Apply an Energy Guard to yourself for 4 turn(s), equal to {VALUE1}% of your Max HP.",
     "levels": [
       {
         "SP": 6,
@@ -9434,6 +9530,7 @@
       "cd": 50
     },
     "skill": "Goddess' Protection",
+    "skillText": "Preemptive Action Counter whenever you receive an attack. Each Counter deals Physical DMG to the enemy, equal to {VALUE2}% of the damage you received. This effect wears off after being hit {VALUE1} times.",
     "levels": [
       {
         "SP": 4,
@@ -9526,6 +9623,7 @@
       "cd": 50
     },
     "skill": "Boo! I Scared You!",
+    "skillText": "Attack the enemy 8 times, dealing Physical DMG equal to {VALUE1}% of your Max HP per hit. Simultaneously, deal Physical DMG equal to {VALUE2}% of your Energy Guard.",
     "levels": [
       {
         "SP": 6,
@@ -9616,6 +9714,7 @@
       "cd": 50
     },
     "skill": "Drastic Measures",
+    "skillText": "Your Crit DMG is increased by {VALUE2}% for {VALUE3} turn(s). If your Number of Buffs is 5 or more, Extend the duration of each Buff by {VALUE4} turn(s). Deal Physical DMG to the enemy equal to {VALUE1}% of your Max HP.",
     "levels": [
       {
         "SP": 5,
@@ -9733,6 +9832,7 @@
       "cd": 50
     },
     "skill": "Let's Be Happy Together!",
+    "skillText": "Ally Property DMG increases by {VALUE1}% for 2 turn(s). Apply 1 Chain Reinforcement to allies for 2 turn(s). Apply an Energy Guard to allies equal to {VALUE2}% of their own Max HP for 2 turn(s).",
     "levels": [
       {
         "SP": 3,
@@ -9838,6 +9938,7 @@
       "cd": 50
     },
     "skill": "Glutti Showtime!",
+    "skillText": "Ally Crit DMG is increased by {VALUE1}% for 6 turn(s). Apply an Aura to yourself for 6 turn(s). Allies within the Aura gain a {VALUE3}% Barrier. Restore {VALUE2} SP to allies.",
     "levels": [
       {
         "SP": 3,
@@ -9967,6 +10068,7 @@
       "cd": 50
     },
     "skill": "Water Fight!",
+    "skillText": "Ally Property DMG is increased by {VALUE2}% for {VALUE3} turn(s). If the target has the Light Property, increase their Property DMG by {VALUE1}% for {VALUE3} turn(s) instead. Apply 1 SP Cost Reduction to allies for {VALUE3} turn(s).",
     "levels": [
       {
         "SP": 7,
@@ -10072,6 +10174,7 @@
       "cd": 100
     },
     "skill": "Descending Inferno",
+    "skillText": "Deal Magic DMG to the enemy equal to {VALUE1}% of your Magic ATK.",
     "levels": [
       {
         "SP": 5,
@@ -10186,6 +10289,7 @@
       "cd": 100
     },
     "skill": "Explosive Dive!",
+    "skillText": "Your Magic ATK is increased by {VALUE1}% for 4 turn(s). Attack the enemy 2 times, dealing Magic DMG equal to {VALUE2}% of your Magic ATK per hit.",
     "levels": [
       {
         "SP": 5,
@@ -10282,6 +10386,7 @@
       "cd": 100
     },
     "skill": "EMP Flash",
+    "skillText": "Deal Magic DMG to the enemy equal to 300% of your Magic ATK. Damage increases by {VALUE1}% per target.",
     "levels": [
       {
         "SP": 7,
@@ -10366,6 +10471,7 @@
       "cd": 100
     },
     "skill": "Cumulonimbus",
+    "skillText": "Deal Magic DMG to the enemy equal to {VALUE1}% of your Magic ATK. For the Main Target enemy, deal Magic DMG equal to {VALUE2}% of your Magic ATK instead.",
     "levels": [
       {
         "SP": 7,
@@ -10457,6 +10563,7 @@
       "cd": 100
     },
     "skill": "Silent Night",
+    "skillText": "Attack the enemy 3 times, dealing Magic DMG equal to {VALUE1}% of your Magic ATK per hit. Apply Silence to the enemy for 2 turn(s).",
     "levels": [
       {
         "SP": 2,
@@ -10546,6 +10653,7 @@
       "cd": 50
     },
     "skill": "Crimson Flash",
+    "skillText": "Deal Physical DMG to the enemy equal to {VALUE1}% of your ATK. If this attack results in the enemy having a Chain count of 7 or less, deal Physical DMG equal to {VALUE2}% of your ATK instead.",
     "levels": [
       {
         "SP": 4,
@@ -10638,6 +10746,7 @@
       "cd": 50
     },
     "skill": "Doldia Tribe's Secret Technique",
+    "skillText": "Attack the enemy 5 times, dealing Physical DMG equal to {VALUE1}% of your ATK per hit. Apply a {VALUE2}% Vulnerability (Physical) to the Main Target enemy for 4 turn(s).",
     "levels": [
       {
         "SP": 6,
@@ -10735,6 +10844,7 @@
       "cd": 75
     },
     "skill": "Stand Up, Music On!",
+    "skillText": "Reduce enemy Magic Resistance by 50% for 4 turn(s). Deal Magic DMG to the enemy equal to {VALUE1}% of your Magic ATK.",
     "levels": [
       {
         "SP": 4,
@@ -10857,6 +10967,7 @@
       "cd": 75
     },
     "skill": "Zephyr's Waltz",
+    "skillText": "Apply a {VALUE1}% Wind Vulnerability to the enemy for 4 turn(s). Deal Magic DMG to the enemy equal to {VALUE2}% of your Magic ATK.",
     "levels": [
       {
         "SP": 4,
@@ -10954,6 +11065,7 @@
       "cd": 75
     },
     "skill": "Nonstop Cheer",
+    "skillText": "Your Crit DMG is increased by {VALUE2}% for {VALUE1} turn(s). For {VALUE1} turn(s), apply {VALUE3} SP Cost Reduction to yourself. For {VALUE1} turn(s), your allies restore {VALUE4} SP at the end of each turn.",
     "levels": [
       {
         "SP": 5,
@@ -11091,6 +11203,7 @@
       "cd": 75
     },
     "skill": "You Started It!",
+    "skillText": "Increase your ATK by 50% for {VALUE1} turn(s). If you're in a Stat Reinforcement state, increase your Property DMG by 50% for 2 turn(s) instead. Attack the enemy 2 times, dealing Physical DMG equal to {VALUE2}% of your ATK per hit.",
     "levels": [
       {
         "SP": 4,
@@ -11195,6 +11308,7 @@
       "cd": 75
     },
     "skill": "Gatekeeper's Power",
+    "skillText": "Apply an Augmentation effect to yourself for 6 turn(s), increasing your damage dealt by {VALUE1}%. If you already have an Augmentation effect, increase Crit DMG by {VALUE2}% for 6 turn(s) instead. Attack the enemy 2 times, dealing Physical DMG equal to {VALUE3}% of your ATK per hit.",
     "levels": [
       {
         "SP": 4,
@@ -11306,6 +11420,7 @@
       "cd": 75
     },
     "skill": "Let Me Give It a Go",
+    "skillText": "Attack the enemy 3 times, dealing Physical DMG equal to {VALUE1}% of your ATK per hit. Simultaneously, the damage increases by {VALUE2}% of your ATK for each Buff you have.",
     "levels": [
       {
         "SP": 4,
@@ -11422,6 +11537,7 @@
       "cd": 50
     },
     "skill": "Sword of Fidelity",
+    "skillText": "Deal Physical DMG to the enemy equal to {VALUE1}% of your ATK. Damage increases by {VALUE2}% per target.",
     "levels": [
       {
         "SP": 6,
@@ -11537,6 +11653,7 @@
       "cd": 50
     },
     "skill": "Santa's Gift",
+    "skillText": "For {VALUE1} turn(s), increase your ATK by {VALUE2}% per target. Apply 1 SP Cost Reduction to yourself per target for {VALUE1} turn(s). Deal Physical DMG to the enemy equal to {VALUE3}% of your ATK.",
     "levels": [
       {
         "SP": 6,
@@ -11676,6 +11793,7 @@
       "cd": 75
     },
     "skill": "Explosive Rush!",
+    "skillText": "Attack the enemy 4 times, dealing Magic DMG equal to {VALUE1}% of your Magic ATK per hit. Apply a {VALUE2}% Vulnerability (Magic) to the enemy for 4 turn(s). For the Main Target enemy, apply a {VALUE3}% Vulnerability (Magic) for 4 turn(s) instead.",
     "levels": [
       {
         "SP": 5,
@@ -11782,6 +11900,7 @@
       "cd": 75
     },
     "skill": "Gates of Tartarus",
+    "skillText": "Attack the enemy 4 times, dealing Magic DMG equal to {VALUE1}% of your Magic ATK per hit. For the Main Target enemy, deal Magic DMG equal to {VALUE2}% of your Magic ATK instead.",
     "levels": [
       {
         "SP": 5,
@@ -11908,6 +12027,7 @@
       "cd": 75
     },
     "skill": "Beast Overdrive",
+    "skillText": "Deal Magic DMG to the enemy equal to {VALUE1}% of your Magic ATK. If the enemy is in a Vulnerability state, deal Magic DMG equal to {VALUE2}% of your Magic ATK instead. Remove the Vulnerability effect from the enemy.",
     "levels": [
       {
         "SP": 4,
@@ -12005,6 +12125,7 @@
       "cd": 50
     },
     "skill": "Villain Persona",
+    "skillText": "Preemptive Action Use Allied Zone Summon to create 1 Persona of Worship. Creates 1 Persona of Slander.",
     "levels": [
       {
         "SP": 6,
@@ -12090,6 +12211,7 @@
       "cd": 50
     },
     "skill": "Daydream's Call",
+    "skillText": "Use Allied Zone Summon to create 1 Bunny Spectre.",
     "levels": [
       {
         "SP": 3,
@@ -12182,6 +12304,7 @@
       "cd": 50
     },
     "skill": "Black Order",
+    "skillText": "Deal Magic DMG to the enemy equal to {VALUE1}% of your Magic ATK. Apply Concentrated Fire to the Main Target enemy for2 turn(s). Apply a {VALUE2}% Summons Vulnerability to the enemy for 2 turn(s).",
     "levels": [
       {
         "SP": 3,
@@ -12312,6 +12435,7 @@
       "cd": 100
     },
     "skill": "Justice Reveals",
+    "skillText": "Take damage equal to 80% of your Current HP, and increase your Magic ATK by {VALUE3}% for {VALUE2} turn(s). Deal Magic DMG to the enemy equal to {VALUE1}% of your Magic ATK.",
     "levels": [
       {
         "SP": 4,
@@ -12438,6 +12562,7 @@
       "cd": 100
     },
     "skill": "Praise the Fire",
+    "skillText": "Ally SP decreases by 6 points. Attack the enemy 3 times, dealing Magic DMG equal to {VALUE1}% of your Magic ATK per hit.",
     "levels": [
       {
         "SP": 3,
@@ -12527,6 +12652,7 @@
       "cd": 100
     },
     "skill": "Bleeding Stigmata",
+    "skillText": "Your Crit DMG is increased by {VALUE2}% for {VALUE1} turn(s). Apply a 100% Vulnerability to yourself for 4 turn(s). Deal Magic DMG to the enemy equal to {VALUE3}% of your Magic ATK.",
     "levels": [
       {
         "SP": 4,
@@ -12629,6 +12755,7 @@
       "cd": 50
     },
     "skill": "Sigmund",
+    "skillText": "Attack the enemy 4 times, dealing Physical DMG equal to {VALUE1}% of your ATK per hit.",
     "levels": [
       {
         "SP": 7,
@@ -12712,6 +12839,7 @@
       "cd": 50
     },
     "skill": "10,000 Palm Fists of Paradise Hell",
+    "skillText": "Apply an Augmentation effect to yourself, increasing your Basic Attack DMG by {VALUE1}%. This effect lasts until you perform 1 Basic Attacks. Attack the enemy 3 times, dealing Magic DMG equal to {VALUE2}% of your Magic ATK per hit.",
     "levels": [
       {
         "SP": 5,
@@ -12782,6 +12910,15 @@
         "type": "normal",
         "hits": 3,
         "value": "VALUE2"
+      },
+      {
+        "to": "self",
+        "when": "start",
+        "key": "amp",
+        "value": "VALUE1",
+        "filter": "basic",
+        "duration": -1,
+        "consumeBasic": true
       }
     ],
     "target": "front",
@@ -12801,6 +12938,7 @@
       "cd": 100
     },
     "skill": "Gouging",
+    "skillText": "Attack the enemy 12 times, dealing Physical DMG equal to {VALUE1}% of your ATK per hit.",
     "levels": [
       {
         "SP": 5,
@@ -12884,6 +13022,7 @@
       "cd": 100
     },
     "skill": "Ice Pillar Fan",
+    "skillText": "Attack the enemy 5 times, dealing Magic DMG equal to {VALUE1}% of your Magic ATK per hit. Apply stacking Frostbite to the enemy for 3 turn(s), dealing Magic DMG equal to {VALUE2}% of your Magic ATK per stack. Can stack up to 99 times.",
     "levels": [
       {
         "SP": 5,
@@ -12984,6 +13123,7 @@
       "cd": 100
     },
     "skill": "Finish Blaster",
+    "skillText": "Attack the enemy 8 times, dealing Physical DMG equal to {VALUE1}% of your ATK per hit. For the Main Target enemy, deal Physical DMG equal to {VALUE2}% of your ATK instead. Damage is reduced by 5% per target. Damage reduction is fixed based on the first hit.",
     "levels": [
       {
         "SP": 6,
@@ -13077,6 +13217,7 @@
       "cd": 100
     },
     "skill": "Wildbyte R-3",
+    "skillText": "Attack the enemy 8 times, dealing Physical DMG equal to {VALUE1}% of your ATK per hit. If the enemy has a Chain count that is a multiple of 3, deal Physical DMG equal to {VALUE2}% of your ATK instead.",
     "levels": [
       {
         "SP": 5,
@@ -13194,6 +13335,7 @@
       "cd": 100
     },
     "skill": "Overclocked Run N' Gun",
+    "skillText": "For 6 turn(s), accelerate (Acceleration), applying 1 stacks of an effect that increases your ATK by {VALUE2}% whenever you stack a Chain with an attack. Can stack up to 60 times. If you have more than 24 ATK Boost stacks, apply a {VALUE3}% Chain DMG Increase to yourself for 2 turn(s). Attack the enemy 8 times, dealing Physical DMG equal to {VALUE1}% of your ATK per hit.",
     "levels": [
       {
         "SP": 6,
@@ -13312,7 +13454,8 @@
         "stacking": true,
         "value": "VALUE2",
         "max": 60,
-        "duration": 3
+        "duration": 3,
+        "triggerDuration": 6
       }
     ],
     "target": "front",
@@ -13332,6 +13475,7 @@
       "cd": 50
     },
     "skill": "It's the Protection of the Oni!",
+    "skillText": "Apply an Augmentation effect to allies for {VALUE1} turn(s), increasing the damage dealt to enemies with 10 Chains or more by {VALUE2}%. Heal allies for {VALUE3}% of their own Max HP at the end of each turn for 4 turn(s).",
     "levels": [
       {
         "SP": 3,
@@ -13456,6 +13600,7 @@
       "cd": 50
     },
     "skill": "Prayer of Duality",
+    "skillText": "Restore 3 SP to allies. Ally ATK is increased by {VALUE1}% for 4 turn(s). Ally Crit Rate is increased by {VALUE2}% for 4 turn(s).",
     "levels": [
       {
         "SP": 3,
@@ -13557,6 +13702,7 @@
       "cd": 50
     },
     "skill": "Rose☆Soul Empower",
+    "skillText": "Your Crit Rate is increased by {VALUE2}% for 1 turn(s). Attack the enemy 5 times, dealing Physical DMG equal to {VALUE1}% of your Max HP per hit.",
     "levels": [
       {
         "SP": 2,
@@ -13654,6 +13800,7 @@
       "cd": 75
     },
     "skill": "Abyssal Gaze",
+    "skillText": "Counter whenever you receive an attack. Each Counter deals Physical DMG to all enemies equal to {VALUE1}% of your ATK. This effect wears off after being hit {VALUE2} times. Deal Physical DMG to the enemy equal to {VALUE3}% of your ATK.",
     "levels": [
       {
         "SP": 4,
@@ -13759,6 +13906,7 @@
       "cd": 75
     },
     "skill": "Ruthless Fervor",
+    "skillText": "Attack the enemy 4 times, dealing Physical DMG equal to {VALUE1}% of your ATK per hit. Apply a {VALUE2}% Vulnerability (Physical) to the Main Target enemy for 4 turn(s).",
     "levels": [
       {
         "SP": 5,
@@ -13889,6 +14037,7 @@
       "cd": 75
     },
     "skill": "Moonfall Slash",
+    "skillText": "Deal Physical DMG to the enemy equal to {VALUE1}% of your ATK. Deal additonal damage equal to {VALUE2}% of ATK for each Debuff on the enemy.",
     "levels": [
       {
         "SP": 4,
@@ -13980,6 +14129,7 @@
       "cd": 100
     },
     "skill": "I am Beirun",
+    "skillText": "Attack the enemy 12 times, dealing Physical DMG equal to {VALUE1}% of your ATK per hit.",
     "levels": [
       {
         "SP": 5,
@@ -14063,6 +14213,7 @@
       "cd": 100
     },
     "skill": "Wave Breaker",
+    "skillText": "Apply 1 Chain Reinforcement to yourself for {VALUE2} turn(s). Attack the enemy 9 times, dealing Physical DMG equal to {VALUE1}% of your ATK per hit.",
     "levels": [
       {
         "SP": 5,
@@ -14159,6 +14310,7 @@
       "cd": 100
     },
     "skill": "Frozen Resolve",
+    "skillText": "Your Property DMG increases by {VALUE2}% for {VALUE1} turn(s). Attack the enemy {HIT1} times, dealing Physical DMG equal to {VALUE3}% of your ATK per hit.",
     "levels": [
       {
         "SP": 5,
@@ -14292,6 +14444,7 @@
       "cd": 50
     },
     "skill": "Goblin Annihilation",
+    "skillText": "Apply a {VALUE2}% Barrier to yourself for 2 turn(s). Restore 6 SP to allies. Attack the enemy 2 times, dealing Physical DMG equal to {VALUE1}% of your ATK per hit.",
     "levels": [
       {
         "SP": 5,
@@ -14390,6 +14543,7 @@
       "cd": 100
     },
     "skill": "Holy Light",
+    "skillText": "Apply a {VALUE1}% Vulnerability (Magic) to the enemy for 2 turn(s). Deal Magic DMG to the enemy equal to {VALUE2}% of your Magic ATK.",
     "levels": [
       {
         "SP": 4,
@@ -14487,6 +14641,7 @@
       "cd": 100
     },
     "skill": "High Elf Archery",
+    "skillText": "Your Crit Rate is increased by 100% for 2 turn(s). Attack the enemy 4 times, dealing Physical DMG equal to {VALUE1}% of your ATK per hit.",
     "levels": [
       {
         "SP": 4,
@@ -14576,6 +14731,7 @@
       "cd": 50
     },
     "skill": "Holy Smite",
+    "skillText": "Attack the enemy 5 times, dealing Magic DMG equal to {VALUE1}% of your Magic ATK per hit.",
     "levels": [
       {
         "SP": 6,
@@ -14659,6 +14815,7 @@
       "cd": 100
     },
     "skill": "Purging Flash",
+    "skillText": "Deal Magic DMG equal to {VALUE1}% of your Magic ATK. Triggers Rampage, dealing additional damage. Damage is increased by {VALUE2}% for each additional SP consumed.",
     "levels": [
       {
         "SP": 2,
@@ -14729,12 +14886,18 @@
         "hits": 1,
         "value": "VALUE1",
         "per": "VALUE2",
-        "test": "perCostSp"
+        "test": "perCostSp",
+        "spSource": "rampage"
       }
     ],
     "target": "front",
     "range": "051",
-    "stars": 5
+    "stars": 5,
+    "resource": [
+      {
+        "kind": "rampage"
+      }
+    ]
   },
   {
     "id": "Olivier_2",
@@ -14749,6 +14912,7 @@
       "cd": 100
     },
     "skill": "Faithful Flash",
+    "skillText": "Restore {VALUE3} SP to allies each time an attack hits an enemy. Deal Magic DMG to the enemy equal to {VALUE1}% of your Magic ATK. Damage increases by {VALUE2}% per target.",
     "levels": [
       {
         "SP": 3,
@@ -14878,6 +15042,7 @@
       "cd": 100
     },
     "skill": "Unbreakable Command",
+    "skillText": "Preemptive Action You have a 100% chance to evade enemy attacks until you successfully evade {VALUE1} times. Your Magic ATK is increased by {VALUE2}% for {VALUE3} turn(s).",
     "levels": [
       {
         "SP": 2,
@@ -14975,6 +15140,7 @@
       "cd": 100
     },
     "skill": "Sparkle☆Shower!",
+    "skillText": "Create a Domain on the battlefield for 10 turn(s), increasing allies' Magic ATK by {VALUE1}%. Attack the enemy 6 times, dealing Magic DMG equal to {VALUE2}% of your Magic ATK per hit.",
     "levels": [
       {
         "SP": 6,
@@ -15072,6 +15238,7 @@
       "cd": 50
     },
     "skill": "It's Your Time, Tanya",
+    "skillText": "Apply a {VALUE1}% Vulnerability to the enemy for 4 turn(s). If this attack results in the enemy having a Chain count of 6 or more, apply {VALUE2}% Dark Vulnerability for 4 turn(s) instead. Deal Magic DMG to the enemy equal to {VALUE3}% of your Magic ATK.",
     "levels": [
       {
         "SP": 4,
@@ -15180,6 +15347,7 @@
       "cd": 50
     },
     "skill": "Hehe, It's Tanya Time!",
+    "skillText": "Deal Magic DMG to the enemy equal to {VALUE1}% of your Magic ATK. Apply Nightmare to the enemy for {VALUE2} turn(s), dealing Magic DMG equal to {VALUE3}% of your Magic ATK.",
     "levels": [
       {
         "SP": 5,
@@ -15285,6 +15453,7 @@
       "cd": 50
     },
     "skill": "If Only I Could Protect",
+    "skillText": "Apply 2 SP Cost Increase to yourself for 6 turn(s). Deal Physical DMG to the enemy equal to {VALUE1}% of your ATK.",
     "levels": [
       {
         "SP": 6,
@@ -15404,6 +15573,7 @@
       "cd": 50
     },
     "skill": "I'll Be Brave",
+    "skillText": "Apply 2 SP Cost Increase to yourself for 8 turn(s). Deal Physical DMG to the enemy equal to {VALUE1}% of your ATK. Damage dealt increases by {VALUE2}% for each SP consumed when using this skill.",
     "levels": [
       {
         "SP": 4,
@@ -15475,7 +15645,8 @@
         "hits": 1,
         "value": "VALUE1",
         "per": "VALUE2",
-        "test": "perCostSp"
+        "test": "perCostSp",
+        "spSource": "skillCost"
       }
     ],
     "target": "front",
@@ -15502,6 +15673,7 @@
       "cd": 100
     },
     "skill": "For Mother's Dream",
+    "skillText": "Deal Physical DMG to the enemy equal to {VALUE1}% of your ATK. For the Main Target enemy, deal Physical DMG equal to {VALUE2}% of your ATK instead.",
     "levels": [
       {
         "SP": 4,
@@ -15621,6 +15793,7 @@
       "cd": 100
     },
     "skill": "Snow Flower",
+    "skillText": "For every target, this skill's cooldown is reduced by 2. Deal Physical DMG to the enemy equal to {VALUE1}% of your ATK. If the enemy is under DoT effects, deal Physical DMG equal to {VALUE2}% of your ATK instead. Apply stacking Frostbite to the enemy for 5 turn(s), dealing Physical DMG equal to {VALUE3}% of your ATK per stack. Can stack up to 7 times.",
     "levels": [
       {
         "SP": 7,
@@ -15763,6 +15936,7 @@
       "cd": 50
     },
     "skill": "Mana Convergence",
+    "skillText": "For 4 turn(s), your allies restore 1 SP at the end of each turn. Ally Magic ATK is increased by {VALUE1}% for 4 turn(s). Ally Magic ATK is increased by {VALUE2}% for 2 turn(s).",
     "levels": [
       {
         "SP": 2,
@@ -15865,6 +16039,7 @@
       "cd": 50
     },
     "skill": "Blessing of Purification",
+    "skillText": "Apply an Augmentation effect to allies for {VALUE2} turn(s), increasing their damage dealt by {VALUE1}%. Absorb Debuffs from allies. For each debuff absorbed, grant that ally 1 stacks of 10% Augmentation for {VALUE3} turn(s). Can stack up to 15 times.",
     "levels": [
       {
         "SP": 4,
@@ -15972,6 +16147,7 @@
       "cd": 50
     },
     "skill": "My Masterpiece...!",
+    "skillText": "Deal Magic DMG to the enemy equal to {VALUE1}% of your Magic ATK. Extend the duration of all Debuffs on the enemy by 2 turn(s).",
     "levels": [
       {
         "SP": 4,
@@ -16060,6 +16236,7 @@
       "cd": 50
     },
     "skill": "Violet☆Ultra Rush",
+    "skillText": "Attack the enemy {HIT1} times, dealing Magic DMG equal to {VALUE1}% of your Magic ATK per hit. If the target has 7 or more Debuffs, deals Magic DMG equal to {VALUE2}% of your Magic ATK instead.",
     "levels": [
       {
         "SP": 5,
@@ -16191,6 +16368,7 @@
       "cd": 50
     },
     "skill": "Go, Octovius!",
+    "skillText": "For 6 turn(s), Transforms by releasing the power of Octovius. Your Crit DMG is increased by {VALUE2}% for 6 turn(s). Attack the enemy 8 times, dealing Magic DMG equal to {VALUE1}% of your Max HP per hit.",
     "levels": [
       {
         "SP": 4,
@@ -16287,6 +16465,7 @@
       "cd": 50
     },
     "skill": "Marine☆Deep Endure",
+    "skillText": "Whenever you receive an attack, apply {VALUE1}% Vulnerability to the enemy. This effect disappears after 8 hit(s) received. Vulnerability lasts for {VALUE2} turn(s) and applies 1 stacks per hit, up to a maximum of 8 stack(s). Apply a {VALUE3}% Barrier to yourself for 6 turn(s).",
     "levels": [
       {
         "SP": 3,
@@ -16412,6 +16591,7 @@
       "cd": 50
     },
     "skill": "Christmas Isn't Over!",
+    "skillText": "Apply Revive to yourself for 4 turn(s). Upon death, revive with {VALUE1}% HP and gain a {VALUE2}% Barrier for 2 turn(s). Attack the enemy {HIT1} times, dealing Magic DMG equal to {VALUE3}% of your Max HP per hit.",
     "levels": [
       {
         "SP": 6,
@@ -16543,6 +16723,7 @@
       "cd": 100
     },
     "skill": "Hien Hōsen: Mode One",
+    "skillText": "Apply 1 stacks of an effect that increases ATK by {VALUE2}%. Can stack up to 3 times. This effect wears off after being hit 1 times. Attack the enemy 6 times, dealing Physical DMG equal to {VALUE1}% of your ATK per hit.",
     "levels": [
       {
         "SP": 6,
@@ -16613,7 +16794,8 @@
         "stacking": true,
         "value": "VALUE2",
         "max": 3,
-        "duration": -1
+        "duration": -1,
+        "takenLimit": 1
       },
       {
         "to": "enemy",
@@ -16641,6 +16823,7 @@
       "cd": 75
     },
     "skill": "Fatal Line",
+    "skillText": "For {VALUE2} turn(s), apply a Mark to the enemy. Attack the enemy {HIT1} times, dealing Magic DMG equal to {VALUE1}% of your Magic ATK.",
     "levels": [
       {
         "SP": 4,
@@ -16774,6 +16957,7 @@
       "cd": 75
     },
     "skill": "Initiating Cleanup",
+    "skillText": "Resonate with targets who have a Mark on the battlefield. For 2 turn(s), apply 1 stack(s) of 2% Chain DMG Increase (Dealt) to yourself per target. Can stack up to 10 times. Attack the enemy {HIT1} times, dealing Magic DMG equal to {VALUE1}% of your Magic ATK per hit.",
     "levels": [
       {
         "SP": 6,
@@ -16900,6 +17084,7 @@
       "cd": 50
     },
     "skill": "Thrill of Battle",
+    "skillText": "For 4 turn(s), whenever you receive an attack, apply 1 stacks of an effect that increases your ATK by {VALUE2}% for 4 turn(s). This can increase to a maximum of 99 stacks. For 2 turn(s), whenever you receive an attack, reduce the cooldown of the current Costume by 2. Attack the enemy 3 times, dealing Physical DMG equal to {VALUE1}% of your ATK per hit.",
     "levels": [
       {
         "SP": 5,
@@ -17037,6 +17222,7 @@
       "cd": 50
     },
     "skill": "Time to Hunt!",
+    "skillText": "Use 95% of your Current HP to increase your Property DMG by 100% for {VALUE2} turn(s). For 2 turn(s), apply Heal Immunity to yourself. This effect cannot be removed by removal effects. Attack the enemy 2 times, dealing Physical DMG equal to {VALUE1}% of your ATK per hit.",
     "levels": [
       {
         "SP": 5,
@@ -17165,6 +17351,7 @@
       "cd": 50
     },
     "skill": "Time to Submit!",
+    "skillText": "Attack the enemy 1 times, dealing Physical DMG equal to {VALUE1}% of your ATK per hit.",
     "levels": [
       {
         "SP": 5,
@@ -17279,6 +17466,7 @@
       "cd": 50
     },
     "skill": "Right Where I Want You!",
+    "skillText": "Attack the enemy 3 times, dealing Magic DMG equal to {VALUE1}% of your Magic ATK per hit.",
     "levels": [
       {
         "SP": 6,
@@ -17388,6 +17576,7 @@
       "cd": 100
     },
     "skill": "Time for Discipline!",
+    "skillText": "You have a {VALUE2}% chance to evade enemy attacks until you successfully evade {VALUE1} times. Deal Magic DMG to the enemy equal to {VALUE3}% of your Magic ATK.",
     "levels": [
       {
         "SP": 5,
@@ -17511,6 +17700,7 @@
       "cd": 50
     },
     "skill": "Blade of Betrayal",
+    "skillText": "Apply {VALUE2} stacks of Bloodfever to yourself for 6 turn(s), increasing damage dealt from your DoTs by 5%. Can stack up to 20 times. Attack the enemy 2 times, dealing Magic DMG equal to {VALUE1}% of your Magic ATK per hit for every Bloodfever stack making up the Total Bloodfever. Apply Bleed to the enemy for {VALUE3} turn(s), dealing Magic DMG equal to {VALUE4}% of your Magic ATK.",
     "levels": [
       {
         "SP": 5,
@@ -17671,6 +17861,7 @@
       "cd": 50
     },
     "skill": "Better Not Cry",
+    "skillText": "Deal Magic DMG to the enemy equal to {VALUE1}% of your Magic ATK. Apply Bleed to the enemy for 6 turn(s), dealing Magic DMG equal to {VALUE2}% of your Magic ATK. Exploit DoT effects on enemies, and for each one, apply 1 stacks of Bloodfever to yourself for 6 turn(s), increasing your DoT damage dealt by 5%. Can stack up to 40 times.",
     "levels": [
       {
         "SP": 4,
@@ -17807,6 +17998,7 @@
       "cd": 50
     },
     "skill": "Prayer for Healing",
+    "skillText": "Heal allies for equal to {VALUE1}% of your Magic ATK. Remove DoT effects from allies.",
     "levels": [
       {
         "SP": 3,
@@ -17878,6 +18070,7 @@
       "cd": 50
     },
     "skill": "Drain Dagger",
+    "skillText": "Restore {VALUE1} SP to allies each time an attack hits an enemy. Attack the enemy 2 times, dealing Physical DMG equal to {VALUE2}% of your ATK per hit. Apply Silence to the enemy for 2 turn(s).",
     "levels": [
       {
         "SP": 4,
@@ -17966,6 +18159,7 @@
       "cd": 50
     },
     "skill": "Anvil of Destruction",
+    "skillText": "Restore 1 SP to allies each time an attack hits an enemy. Attack the enemy 2 times, dealing Physical DMG equal to {VALUE1}% of your ATK per hit.",
     "levels": [
       {
         "SP": 6,
@@ -18041,6 +18235,7 @@
       "cd": 50
     },
     "skill": "Seductive Gesture",
+    "skillText": "Restore {VALUE1} SP to allies each time an attack hits an enemy. Attack the enemy 2 times, dealing Magic DMG equal to {VALUE3}% of your Magic ATK per hit. Apply Silence to the enemy for {VALUE2} turn(s).",
     "levels": [
       {
         "SP": 3,
@@ -18135,6 +18330,7 @@
       "cd": 50
     },
     "skill": "Blade of Hesitation",
+    "skillText": "Attack the enemy 2 times, dealing Magic DMG equal to {VALUE1}% of your Magic ATK per hit. Reduce enemy Magic Resistance by 50% for 4 turn(s).",
     "levels": [
       {
         "SP": 5,
@@ -18211,6 +18407,7 @@
       "cd": 50
     },
     "skill": "I'm Trusting You!",
+    "skillText": "Ally ATK is increased by {VALUE1}% for 2 turn(s). Ally Magic ATK is increased by {VALUE1}% for 2 turn(s). Heal allies for at the end of each turn for 2 turn(s), equal to 25% of your Magic ATK.",
     "levels": [
       {
         "SP": 2,
@@ -18289,6 +18486,7 @@
       "cd": 50
     },
     "skill": "Armor Attack",
+    "skillText": "Attack the enemy 2 times, dealing Physical DMG equal to {VALUE1}% of your ATK per hit. Reduce enemy DEF by 50% for 4 turn(s).",
     "levels": [
       {
         "SP": 5,
@@ -18365,6 +18563,7 @@
       "cd": 50
     },
     "skill": "Leave It to Me!",
+    "skillText": "Restore 3 SP to allies. Deal 1 Physical DMG to the enemy and knock them back 2 tiles backward. Any enemies they collide with take Physical DMG equal to 100% of the knocked-back enemy's Max HP. Apply Bleed to the enemy for 6 turn(s), dealing Physical DMG equal to {VALUE1}% of your ATK.",
     "levels": [
       {
         "SP": 2,
@@ -18457,6 +18656,7 @@
       "cd": 0
     },
     "skill": "Power of Beauty",
+    "skillText": "Heal yourself for at the end of each turn for {VALUE2} turn(s), equal to {VALUE1}% of your Max HP. Apply a {VALUE3}% Barrier (Magic) to yourself for {VALUE2} turn(s).",
     "levels": [
       {
         "SP": 3,
@@ -18533,6 +18733,7 @@
       "cd": 0
     },
     "skill": "Meteor Fall",
+    "skillText": "Attack the enemy 3 times, dealing Magic DMG equal to {VALUE1}% of your Magic ATK per hit.",
     "levels": [
       {
         "SP": 6,
@@ -18601,6 +18802,7 @@
       "cd": 50
     },
     "skill": "Life Steal",
+    "skillText": "Heal yourself for equal to 12% of your Max HP. Reduce the enemy's SP by 5 each time an attack hits an enemy. Attack the enemy 2 times, dealing Physical DMG equal to {VALUE1}% of your ATK per hit.",
     "levels": [
       {
         "SP": 5,
@@ -18673,6 +18875,7 @@
       "cd": 50
     },
     "skill": "What Are You Looking At?",
+    "skillText": "For 2 turn(s), you have a {VALUE1}% chance to evade enemy attacks. Each successful Evasion reduces the chance of evading future attacks by 5%. Apply Taunt to yourself for 2 turn(s).",
     "levels": [
       {
         "SP": 5,
@@ -18737,6 +18940,7 @@
       "cd": 50
     },
     "skill": "Prayer of the Sanctuary",
+    "skillText": "Ally Magic ATK is increased by {VALUE1}% for 6 turn(s). Ally Crit Rate is increased by {VALUE2}% for 6 turn(s).",
     "levels": [
       {
         "SP": 3,
@@ -18818,6 +19022,7 @@
       "cd": 50
     },
     "skill": "Shield Slam",
+    "skillText": "Restore {VALUE1} SP to allies. Deal 1 Physical DMG to the enemy and knock them back 2 tiles backward. Any enemies they collide with take Physical DMG equal to {VALUE2}% of the knocked-back enemy's Max HP. Apply Bleed to the enemy for 6 turn(s), dealing Physical DMG equal to 50% of your ATK.",
     "levels": [
       {
         "SP": 2,
@@ -18917,6 +19122,7 @@
       "cd": 50
     },
     "skill": "Jump Shot",
+    "skillText": "Attack the enemy 2 times, dealing Physical DMG equal to {VALUE1}% of your ATK per hit. Reduce enemy ATK by 50% for 4 turn(s).",
     "levels": [
       {
         "SP": 4,
@@ -18993,6 +19199,7 @@
       "cd": 50
     },
     "skill": "Steady Hands",
+    "skillText": "Attack the enemy 2 times, dealing Physical DMG equal to {VALUE1}% of your ATK per hit. Reduce enemy ATK by 50% for 4 turn(s).",
     "levels": [
       {
         "SP": 4,
@@ -19069,6 +19276,7 @@
       "cd": 75
     },
     "skill": "Destructive Magic",
+    "skillText": "Attack the enemy 2 times, dealing Magic DMG equal to {VALUE1}% of your Magic ATK per hit.",
     "levels": [
       {
         "SP": 5,
@@ -19138,6 +19346,7 @@
       "cd": 50
     },
     "skill": "Fair and Square",
+    "skillText": "Ally ATK is increased by {VALUE1}% for 6 turn(s). Ally Crit Rate is increased by {VALUE2}% for 6 turn(s).",
     "levels": [
       {
         "SP": 3,
@@ -19219,6 +19428,7 @@
       "cd": 0
     },
     "skill": "I'm the best!",
+    "skillText": "Your ATK is increased by {VALUE1}% for 6 turn(s).",
     "levels": [
       {
         "SP": 2,
@@ -19293,6 +19503,7 @@
       "cd": 0
     },
     "skill": "Get Lost, I'm Busy!",
+    "skillText": "Restore 3 SP to allies. Deal 1 Physical DMG to the enemy and knock them back 2 tiles to the left. Any enemies they collide with take Physical DMG equal to {VALUE1}% of the knocked-back enemy's Max HP. Apply Bleed to the enemy for 6 turn(s), dealing Physical DMG equal to {VALUE2}% of your ATK.",
     "levels": [
       {
         "SP": 3,
@@ -19392,6 +19603,7 @@
       "cd": 25
     },
     "skill": "Dancing Barrel",
+    "skillText": "Attack the enemy 3 times, dealing Physical DMG equal to {VALUE1}% of your ATK per hit.",
     "levels": [
       {
         "SP": 4,
@@ -19461,6 +19673,7 @@
       "cd": 50
     },
     "skill": "Blizzard",
+    "skillText": "Attack the enemy 2 times, dealing Magic DMG equal to 25% of your Magic ATK per hit. Apply Frostbite to the enemy, dealing Magic DMG equal to {VALUE1}% of your Magic ATK. This effect wears off after being hit 8 times, including this attack.",
     "levels": [
       {
         "SP": 4,
@@ -19520,7 +19733,8 @@
         "hits": 1,
         "dot": "frostbite",
         "value": "VALUE1",
-        "duration": -1
+        "duration": -1,
+        "hitLimit": 8
       }
     ],
     "target": "front",
@@ -19540,6 +19754,7 @@
       "cd": 50
     },
     "skill": "Regeneration Bestowal",
+    "skillText": "Heal allies for at the end of each turn for 6 turn(s), equal to {VALUE1}% of your Magic ATK.",
     "levels": [
       {
         "SP": 3,
@@ -19603,6 +19818,7 @@
       "cd": 50
     },
     "skill": "Unbreakable Will",
+    "skillText": "Apply a {VALUE1}% Barrier (Physical) to yourself for {VALUE2} turn(s).",
     "levels": [
       {
         "SP": 3,
@@ -19672,6 +19888,7 @@
       "cd": 50
     },
     "skill": "Spear Throw",
+    "skillText": "Deal Physical DMG to the enemy equal to {VALUE1}% of your ATK.",
     "levels": [
       {
         "SP": 4,
@@ -19741,6 +19958,7 @@
       "cd": 50
     },
     "skill": "The next target is you!",
+    "skillText": "Attack the enemy 2 times, dealing Physical DMG equal to {VALUE1}% of your ATK per hit. Apply Concentrated Fire to the enemy for {VALUE2} turn(s).",
     "levels": [
       {
         "SP": 2,
@@ -19823,6 +20041,7 @@
       "cd": 0
     },
     "skill": "I'll Beat You!",
+    "skillText": "Attack the enemy 2 times, dealing Fixed DMG (Physical) equal to {VALUE1}% of your ATK per hit.",
     "levels": [
       {
         "SP": 4,
@@ -19892,6 +20111,7 @@
       "cd": 50
     },
     "skill": "Wiggle? Explosion!",
+    "skillText": "Self-destruct to deal Physical DMG to the enemy equal to {VALUE1}% of your ATK. Self-destruct attacks cannot be evaded.",
     "levels": [
       {
         "SP": 5,
@@ -19961,6 +20181,7 @@
       "cd": 50
     },
     "skill": "Dancing with Bombs",
+    "skillText": "Attack the enemy 3 times, dealing Physical DMG equal to 20% of your ATK per hit. Apply Burn to the enemy for 3 turn(s), dealing Physical DMG equal to {VALUE1}% of your ATK.",
     "levels": [
       {
         "SP": 6,

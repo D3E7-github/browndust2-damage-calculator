@@ -221,7 +221,8 @@ function desc(e, c) {
     chainMulti: 'Chain × ' + e.threshold,
     chainOver: 'Chain ≥ ' + e.threshold,
     chainUnder: 'Chain ≤ ' + e.threshold,
-    perCostSp: 'за SP',
+    perCostSp:
+      e.spSource === 'rampage' ? 'Rampage · за каждый дополнительный SP' : 'за каждый потраченный SP',
     perTarget: 'за цель',
     perBuff: 'за Buff',
     perDebuff: 'за Debuff',
@@ -244,7 +245,7 @@ function desc(e, c) {
                   ? 'MATK'
                   : 'ATK';
     return (
-      (k === 'hit' ? e.hits + ' × ' : KEYS[k] + ' ') +
+      (k === 'hit' ? e.hits + ' × ' : (e.dot ? e.dot[0].toUpperCase() + e.dot.slice(1) : KEYS[k]) + ' ') +
       e.value +
       (e.type === 'constant' ? ' ' : '% ') +
       source +
@@ -255,7 +256,11 @@ function desc(e, c) {
       (condition ? ' (' + condition + ')' : '')
     );
   }
-  if (['ignoreEvade', 'focus', 'dispel', 'status', 'summon', 'cleanVuln', 'cleanBleed'].includes(k))
+  if (
+    ['ignoreEvade', 'focus', 'dispel', 'dispelGuard', 'status', 'summon', 'cleanVuln', 'cleanBleed'].includes(
+      k,
+    )
+  )
     return KEYS[k];
   return (
     KEYS[k] +
@@ -269,7 +274,55 @@ function desc(e, c) {
   );
 }
 function describeEffect(e, c) {
-  return desc(e, c) + (e.duration > 0 ? ' · ' + e.duration + ' Turns' : '');
+  return (
+    desc(e, c) +
+    (e.duration > 0 ? ' · ' + e.duration + ' Turns' : '') +
+    (e.consumeBasic ? ' · на следующую Basic Attack' : '') +
+    (e.hitLimit ? ' · до ' + e.hitLimit + ' Hits, включая текущую атаку' : '') +
+    (e.takenLimit ? ' · до ' + e.takenLimit + ' Hits Taken' : '')
+  );
+}
+function skillLines(skill, c) {
+  const lines = skill.effects.map((e) => describeEffect(e, c));
+  for (const { kind, n, duration } of skill.resource) {
+    const line = {
+      rampage: 'Rampage автоматически расходует свободные SP сверх стоимости Skill.',
+      hits: '+' + n + ' SP за каждое попадание по цели',
+      gain: '+' + n + ' SP после действия',
+      end: '+' + n + ' SP в конце каждой фазы',
+      use: 'Дополнительный расход ' + n + ' SP',
+      taken: '+' + n + ' SP за каждый полученный удар',
+      costTargets: 'Стоимость Skill −' + n + ' SP за каждую цель',
+      costUp: 'Стоимость Skill +' + n + ' SP',
+      costDown: 'Стоимость Skill −' + n + ' SP',
+      discount: 'Стоимость Skill союзников −' + n + ' SP',
+      cdNext: 'Cooldown всех Costume следующего атакующего союзника −' + n,
+      cdTargets: 'Cooldown −' + n + ' за каждую цель',
+      cdTaken: 'Cooldown −' + n + ' за каждый полученный удар',
+    }[kind];
+    if (line) lines.push(line + (duration > 0 ? ' · ' + duration + ' Turns' : ''));
+  }
+  return lines;
+}
+function rampageDetail(a) {
+  const e = a.effects.find((e) => e.spSource === 'rampage');
+  if (!e || a.rampage == null) return '';
+  return (
+    'Rampage · ' +
+    (a.cost - a.rampage) +
+    ' + ' +
+    a.rampage +
+    ' SP · ' +
+    e.value +
+    '% + ' +
+    a.rampage +
+    ' × ' +
+    e.per +
+    '% = ' +
+    (e.value + a.rampage * e.per) +
+    '% ' +
+    (a.c.magic ? 'MATK' : 'ATK')
+  );
 }
 function skillEditor(a) {
   const { s, c, effects } = a;
@@ -281,7 +334,7 @@ function skillEditor(a) {
     })
     .join('');
   const pot = c.potential.map((p, i) => tick('pot.' + i, p.label, s.pots[i])).join('');
-  const descriptions = effects.map((e) => describeEffect(e, c)).join('  ·  ');
+  const descriptions = skillLines(a, c).join('  ·  ');
   return `<div class="skill"><div class="section"><b>${icon('magic', 18)}${esc(c.skill)}</b><span class="sp">${icon('bolt', 14)}${a.sp} SP &nbsp; ${icon('clock', 14)}${a.cd} CD</span></div>
     <div class="note">${descriptions || 'Нет эффектов, влияющих на DMG'}</div></div>
     ${c.effects.some((e) => e.summoned) ? '<div class="checks">' + tick('s.summon', 'Использовать Summon в этом ходу', s.summon) + '</div>' : ''}
@@ -313,7 +366,7 @@ function heroEditor() {
     ['buffs', 'Other Buffs', 0, 999, ''],
     ['taken', 'Hits Taken', 0, 40, ''],
     ['received', 'DMG Taken / Hit', 0, 1e8, ''],
-    ['extraSP', 'Доп. расход SP', 0, 99, ''],
+    ...(a.resource.some((r) => r.kind === 'rampage') ? [] : [['extraSP', 'Доп. расход SP', 0, 99, '']]),
     ['marks', 'Marked Targets', 0, 99, ''],
     ['weak', 'Weakened Targets', 0, 99, ''],
     ['clean', 'Removed Debuffs', 0, 99, ''],
@@ -477,6 +530,7 @@ function drawResult() {
   markTerms($('result'));
 }
 function render() {
+  document.body.classList.remove('libraryOpen', 'compactLibrary', 'tinyLibrary');
   $('library').hidden = true;
   $('library').replaceChildren();
   document.querySelector('main').hidden = false;
@@ -558,7 +612,9 @@ function log(turn = selectedTurn, page = 0) {
             '</b> · ' +
             (a.s.mode === 'off' ? 'Пропуск' : '−' + a.cost + ' / +' + a.gain + ' SP') +
             ' · ' +
-            (a.effects.map((e) => describeEffect(e, a.c)).join(' · ') || 'Без влияния на DMG') +
+            (a.rampage != null
+              ? rampageDetail(a)
+              : esc(skillLines(a, a.c).join(' · ') || 'Без влияния на DMG')) +
             '</p>'
           : '',
       )
@@ -582,8 +638,10 @@ function catalogFacts(c) {
     if (e.summoned) tags.add('summon');
   }
   if (effects.some((e) => e.key === 'guard')) tags.add('guard');
+  if (tags.has('dispel')) tags.add('dispelGuard');
   if (tags.has('teamBarrier')) tags.add('barrier');
   if (resource.some((r) => ['gain', 'hits', 'end', 'taken', 'discount'].includes(r.kind))) tags.add('sp');
+  if (resource.some((r) => r.kind === 'rampage')) tags.add('rampage');
   if (resource.some((r) => r.kind.startsWith('cd'))) tags.add('cooldown');
   if (effects.some((e) => ['hit', 'counter', 'dot', 'mark', 'collision'].includes(e.key))) tags.add('damage');
   if (team.length || ['teamBarrier', 'heal', 'revive', 'sp'].some((k) => tags.has(k))) tags.add('support');
@@ -608,7 +666,7 @@ function catalogFilters() {
     <div class="filterGrid">
       ${item('attack', 'Attack Type', { physical: 'Physical', magic: 'Magic' })}
       ${item('role', 'Роль', { damage: 'DPS', support: 'Support', debuff: 'Debuff', defense: 'Defense', heal: 'Heal', summon: 'Summon', counter: 'Counter', dot: 'DoT' })}
-      ${item('effect', 'Эффект', { atk: 'ATK Buff', matk: 'MATK Buff', cr: 'Crit Rate Buff', cd: 'Crit DMG Buff', prop: 'Property DMG Buff', amp: 'Augmentation Buff', chain: 'Chain Reinforcement', step: 'Chain DMG', retention: 'Chain Retention', vuln: 'Vulnerability', downDEF: 'DEF Reduction', downMDEF: 'Magic Resistance Reduction', downATK: 'ATK Reduction', downMATK: 'MATK Reduction', sp: 'SP Recovery / Discount', cooldown: 'Cooldown Reduction', focus: 'Concentrated Fire', collision: 'Knockback', dispel: 'Remove Barrier', guard: 'Energy Guard', barrier: 'Barrier', taunt: 'Taunt', evasion: 'Evasion', heal: 'Heal', revive: 'Revive', bleed: 'Bleed', burn: 'Burn', poison: 'Poison' })}
+      ${item('effect', 'Эффект', { atk: 'ATK Buff', matk: 'MATK Buff', cr: 'Crit Rate Buff', cd: 'Crit DMG Buff', prop: 'Property DMG Buff', amp: 'Augmentation Buff', chain: 'Chain Reinforcement', step: 'Chain DMG', retention: 'Chain Retention', vuln: 'Vulnerability', downDEF: 'DEF Reduction', downMDEF: 'Magic Resistance Reduction', downATK: 'ATK Reduction', downMATK: 'MATK Reduction', sp: 'SP Recovery / Discount', cooldown: 'Cooldown Reduction', rampage: 'Rampage', dispelGuard: 'Remove Energy Guard', focus: 'Concentrated Fire', collision: 'Knockback', dispel: 'Remove Barrier', guard: 'Energy Guard', barrier: 'Barrier', taunt: 'Taunt', evasion: 'Evasion', heal: 'Heal', revive: 'Revive', bleed: 'Bleed', burn: 'Burn', poison: 'Poison' })}
       ${item('rarity', 'Rarity', { 5: '5 ★', 4: '4 ★', 3: '3 ★' })}
       ${item('type', 'DMG Type', { normal: 'Normal DMG', fixed: 'Fixed DMG', pure: 'Pure DMG', hp: 'Enemy Max HP', hpShield: 'Max HP + Energy Guard', constant: 'Constant DMG' })}
       ${item('target', 'Target', { front: 'Front', skip: 'Skip' })}
@@ -637,7 +695,11 @@ function libraryEntry(id) {
           '<i class="' + (k === Math.floor((w * w) / 2) ? 'origin' : cells.has(k) ? 'hit' : '') + '"></i>',
       )
       .join('');
-    const lines = skill.effects.map((e) => '<li>' + esc(describeEffect(e, c)) + '</li>').join('');
+    const sourceOpen = $('skillSource')?.open;
+    const reference = c.skillText?.replace(/{(\w+)}/g, (_, key) => skill.values[key]);
+    const lines = skillLines(skill, c)
+      .map((line) => '<li>' + esc(line) + '</li>')
+      .join('');
     const upgrades = c.potential
       .map(
         (u, i) =>
@@ -655,12 +717,15 @@ function libraryEntry(id) {
       <div class="gold">${skill.sp} SP · ${skill.cd} Cooldown · Range ${code === 'all' ? 'All' : shape.length}</div></div>
       <div class="shape" style="--size:${w}" aria-label="Range">${diagram}</div></div>
       <div class="sub">Costume Level</div>${group('previewLevel', grades(6), sample.lvl)}
+      ${reference ? '<div class="sub">Учитывается в расчёте</div>' : ''}
       <ul class="recordEffects">${lines || '<li>Нет эффектов, влияющих на DMG в калькуляторе.</li>'}</ul>
+      ${reference ? fold('Описание Skill · BD2DB', '<p lang="en">' + esc(reference) + '</p><p class="note">Базовое описание с выбранными значениями. Дополнительные эффекты Burst перечислены отдельно. Действия противника, Heal и Revive не моделируются.</p>', 'skillSource') : ''}
       ${upgrades ? '<div class="sub">Skill Potential</div><div class="checks">' + upgrades + '</div>' : ''}
       ${c.burst.length ? '<div class="sub">Burst</div>' + group('previewBurst', grades(c.burst.length + 1), sample.burst) + c.burst.map((u, i) => '<div class="note ' + (i < sample.burst ? 'gold' : '') + '">+' + (i + 1) + ' · ' + esc(u.label) + '</div>').join('') : ''}
       <hr><div class="sub">Базовые характеристики</div>
       <div>${c.magic ? 'MATK' : 'ATK'} ${num(c.base.power)} · HP ${num(c.base.hp)} · Crit Rate ${c.base.cr}% · Crit DMG ${c.base.cd}%</div>
       <p class="note">Предпросмотр не меняет настройки отряда.</p>`;
+    if (sourceOpen && $('skillSource')) $('skillSource').open = true;
     markTerms($('record'));
   }
   $('record').onclick = (e) => {
@@ -692,12 +757,14 @@ function picker(mode = 'all') {
     document.querySelector('main').hidden = true;
     for (const item of $('nav').children) item.classList.toggle('active', item.dataset.a === 'catalog');
     $('library').hidden = false;
+    document.body.classList.add('libraryOpen');
     $('library').innerHTML =
       '<div class="title"><h1>База костюмов</h1>' +
       btn('backLibrary', icon('left', 16) + 'Назад', 'outline') +
       '</div><div class="panel searchDialog">' +
       search +
       '</div>';
+    fitSearch();
     window.scrollTo(0, 0);
   } else {
     openDialog(
@@ -779,25 +846,134 @@ function picker(mode = 'all') {
   list();
 }
 function reorder() {
+  const order = frame().order;
+  const actionName = (a) =>
+    a.s.mode === 'skill' ? a.c.name : a.s.mode === 'basic' ? 'Basic Attack' : 'Пропуск';
   openDialog(
     'Порядок действий · Ход ' + (selectedTurn + 1),
-    '<p class="note">Действия выполняются сверху вниз. Стрелки меняют порядок только на выбранном ходу.</p>' +
-      frame()
-        .order.map((slot, i) => {
-          const s = plannedSlot(st, db, slot, selectedTurn);
-          const c = s && db[s.id];
-          return `<div class="reorder"><span>${i + 1}</span>${c ? portrait(c) + esc(c.hero) : 'Пусто'}<div>${i ? mini('back:' + i, 'left', 'Раньше') : ''}${i < 4 ? mini('forward:' + i, 'right', 'Позже') : ''}</div></div>`;
+    '<p class="note">Перетащите строку вверх или вниз. Порядок изменится только на этом ходу.</p>' +
+      '<div id="actionOrder" role="group" aria-label="Порядок действий">' +
+      order
+        .map((slot, i) => {
+          const a = battle.turns[selectedTurn].party[slot];
+          const title = a ? actionName(a) : '';
+          return `<button type="button" class="orderRow" data-slot="${slot}" aria-keyshortcuts="ArrowUp ArrowDown" draggable="false">
+          <span class="orderIndex">${i + 1}</span>
+          ${a ? portrait(a.c) : '<span class="avatar placeholder"></span>'}
+          <span class="orderName"><b>${a ? esc(a.c.hero) : 'Пусто'}</b><small>${esc(title)}</small></span>
+          ${icon('grip', 22)}</button>`;
         })
         .join('') +
+      '</div>' +
       btn('close', 'Готово', 'primary wide'),
   );
-}
-function move(i, j) {
-  if (i === j || i < 0 || j < 0 || i > 4 || j > 4) return;
-  const order = frame().order;
-  order.splice(j, 0, order.splice(i, 1)[0]);
-  render();
-  if (modal.open) reorder();
+  const list = $('actionOrder');
+  const rows = () => Array.from(list.children);
+  let drag;
+  function commit(row, to) {
+    const from = order.indexOf(+row.dataset.slot);
+    if (from === to || to < 0 || to >= order.length) return;
+    order.splice(to, 0, order.splice(from, 1)[0]);
+    const neighbor = list.children[to];
+    if (to > from) neighbor.after(row);
+    else neighbor.before(row);
+    // Only redraw the battle behind the dialog. Keep the scroll position and keyboard focus.
+    render();
+    for (const el of rows()) {
+      const a = battle.turns[selectedTurn].party[+el.dataset.slot];
+      if (a) el.querySelector('small').textContent = actionName(a);
+    }
+    row.focus({ preventScroll: true });
+    row.scrollIntoView({ block: 'nearest' });
+  }
+  function preview() {
+    const { row, from, height, y, offset } = drag;
+    const top = list.getBoundingClientRect().top;
+    const dy = clamp(y - top - offset, 0, (order.length - 1) * height);
+    const to = Math.round(dy / height);
+    drag.to = to;
+    row.classList.add('dragging');
+    rows().forEach((el, i) => {
+      const shift = i > from && i <= to ? -1 : i < from && i >= to ? 1 : 0;
+      el.style.transform = 'translateY(' + (el === row ? dy - from * height : shift * height) + 'px)';
+      el.firstElementChild.textContent = (el === row ? to : i + shift) + 1;
+    });
+    // In landscape the list can extend below the bottom edge of the dialog.
+    const rect = modal.getBoundingClientRect();
+    const head = modal.querySelector('.dialogHead').getBoundingClientRect();
+    const delta = y < head.bottom + 22 ? -8 : y > rect.bottom - 22 ? 8 : 0;
+    const previous = modal.scrollTop;
+    if (delta) modal.scrollTop += delta;
+    if (previous !== modal.scrollTop) drag.raf = requestAnimationFrame(preview);
+  }
+  function finish(save) {
+    if (!drag) return;
+    const { row, pointer, to, raf } = drag;
+    drag = null;
+    cancelAnimationFrame(raf);
+    if (row.hasPointerCapture(pointer)) row.releasePointerCapture(pointer);
+    row.classList.remove('dragging');
+    for (const el of rows()) el.style.transform = '';
+    if (save) commit(row, to);
+    rows().forEach((el, i) => (el.firstElementChild.textContent = i + 1));
+  }
+  list.onpointerdown = (e) => {
+    const row = e.target.closest('.orderRow');
+    if (!row || !e.isPrimary || e.button !== 0 || drag) return;
+    const from = rows().indexOf(row),
+      rect = row.getBoundingClientRect();
+    drag = {
+      row,
+      from,
+      to: from,
+      pointer: e.pointerId,
+      y: e.clientY,
+      offset: e.clientY - rect.top,
+      height: rect.height,
+    };
+    row.setPointerCapture(e.pointerId);
+  };
+  list.onpointermove = (e) => {
+    if (e.pointerId !== drag?.pointer) return;
+    if (!drag.row.classList.contains('dragging') && Math.abs(e.clientY - drag.y) < 4) return;
+    drag.y = e.clientY;
+    cancelAnimationFrame(drag.raf);
+    preview();
+  };
+  list.onpointerup = (e) => {
+    if (e.pointerId === drag?.pointer) finish(true);
+  };
+  list.onlostpointercapture = list.onpointercancel = (e) => {
+    if (e.pointerId === drag?.pointer) finish(false);
+  };
+  list.onkeydown = (e) => {
+    if (drag || !['ArrowUp', 'ArrowDown'].includes(e.key)) return;
+    e.preventDefault();
+    const row = e.target.closest('.orderRow');
+    commit(row, rows().indexOf(row) + (e.key === 'ArrowUp' ? -1 : 1));
+    rows().forEach((el, i) => (el.firstElementChild.textContent = i + 1));
+  };
+  const controller = new AbortController();
+  const options = { signal: controller.signal };
+  modal.addEventListener(
+    'cancel',
+    (e) => {
+      if (drag) {
+        e.preventDefault();
+        finish(false);
+      }
+    },
+    options,
+  );
+  for (const event of ['blur', 'resize']) window.addEventListener(event, () => finish(false), options);
+  modal.addEventListener(
+    'close',
+    () => {
+      finish(false);
+      controller.abort();
+    },
+    { once: true },
+  );
 }
 function equip(id) {
   const c = db[id];
@@ -879,14 +1055,15 @@ function help() {
   openDialog(
     'Как считается DMG',
     `<h3>Отряд и порядок</h3>
-    <p>Откройте «Отряд», чтобы набрать до пяти героев и настроить их Costume. Нажмите × для удаления героя из всех ходов. Редактирование параметров действует на все применения этого Costume. Основной Costume используется в режиме Auto. Кнопка «К бою» возвращает к текущему ходу. В «Ходы» задайте действие каждого героя и откройте «Порядок» для перестановки.</p>
+    <p>Откройте «Отряд», чтобы набрать до пяти героев и настроить их Costume. Нажмите × для удаления героя из всех ходов. Редактирование параметров действует на все применения этого Costume. Основной Costume используется в режиме Auto. Кнопка «К бою» возвращает к текущему ходу. В «Ходы» задайте действие каждого героя и откройте «Порядок». Перетащите строку героя вверх или вниз. С клавиатуры используйте ↑ и ↓, когда строка в фокусе.</p>
     <p>Наведите курсор на подчёркнутый термин или коснитесь его, чтобы открыть пояснение.</p>
     <h3>Расстановка и Weak Points</h3>
     <p>В «Поле» включите расчёт по клеткам. Выберите персонажа, затем свободное место или перетащите его. Позиция задаёт ряд атаки и охват Aura. Поле босса читается слева направо. При пустом ряде берётся ближайший занятый, при равенстве — верхний. Front выбирает первую клетку, Skip пропускает её, если есть следующая. В режиме Main Target можно указать клетку вручную. Этот выбор важнее Concentrated Fire и автоматического наведения.</p>
-    <p>У каждой части босса свои Chain, Weak Point и Debuff. Показатель HP общий. Начальные параметры у частей одинаковы. Range обрезается у краёв. Ручные исключения из Buff учитываются и здесь. Шаблоны задают геометрию, характеристики босса редактируются отдельно.</p>
+    <p>У каждой части босса свои Chain, Weak Point и Debuff. HP и Energy Guard общие для всего босса. Начальные параметры у частей одинаковы. Range обрезается у краёв. Ручные исключения из Buff учитываются и здесь. Шаблоны задают геометрию, характеристики босса редактируются отдельно.</p>
     <h3>План на 1–10 ходов отряда</h3>
     <p>По умолчанию шаг равен двум игровым фазам. При шаге 2 Buff на 4 Turns охватывает два хода отряда. У каждого Costume отдельный Cooldown. Например, при CD 3 после применения в Turn 1 навык доступен с Turn 5. Недоступные варианты заблокированы в списке. В Auto, при копировании и пересчёте несостоявшийся Skill заменяется на Basic Attack с указанием причины.</p>
-    <p>У отряда максимум 20 SP. Начисления сверх лимита сгорают сразу. Возврат SP считается после каждой атаки. В конце хода учитываются отложенные эффекты, перед следующим ходом — SP Recovery.</p>
+    <p>У отряда максимум 20 SP. Начисления сверх лимита сгорают сразу. Возврат SP считается после каждой атаки. В серии отложенное восстановление SP срабатывает в конце каждой игровой фазы в пределах Duration. Перед следующим ходом отряда добавляется SP Recovery.</p>
+    <p>Rampage у Olivier · Fallen Wings расходует свободные SP. По умолчанию в расчёт входят возвраты до действия Olivier. На следующие запланированные Skill сохраняется необходимый запас. В разделе «SP и длительность хода» можно выбрать расчёт до действий по BD2DB. Тогда возвраты этого хода не усиливают Rampage.</p>
     <h3>Расчёт DMG</h3>
     <p>Base DMG × Crit × (1 − DEF или Magic Resistance) × (1 − Barrier) × (1 + Augmentation + Vulnerability) × Property × (1 + Chain до попадания × Chain DMG) × Weak Point × Final DMG.</p>
     <p>Защита после Debuff ограничена 0–90%. Fixed DMG и Pure DMG игнорируют её и Vulnerability. Fixed DMG не получает Crit. При преимуществе учитывается Property DMG, включая базовые 50%. Fire сильнее Wind, Wind сильнее Water, Water сильнее Fire. Light и Dark сильны друг против друга.</p>
@@ -1028,7 +1205,7 @@ function customEditor(edit = false) {
       current().changes = {};
       for (const b of saved) {
         for (const s of b.state.team) if (s?.id === id) s.changes = {};
-        delete b.state.profiles[id];
+        if (b.state.profiles[id]) b.state.profiles[id].changes = {};
       }
     }
     equip(id);
@@ -1040,6 +1217,7 @@ function validate(p) {
   };
   assert(p?.version === 1 && Array.isArray(p.custom) && Array.isArray(p.saved));
   const ok = (n) => Number.isFinite(n) && Math.abs(n) <= 1e12;
+  assert(new Set(p.custom.map((c) => c.id)).size === p.custom.length);
   for (const c of p.custom) {
     assert(
       typeof c.id === 'string' &&
@@ -1062,7 +1240,7 @@ function validate(p) {
         c.effects.length <= 12,
     );
     assert(c.stars == null || [3, 4, 5].includes(c.stars));
-    assert(c.traits == null);
+    assert(c.traits == null && c.skillText == null && c.resource == null);
     assert(!c.range || (typeof c.range === 'string' && Object.hasOwn(PATTERNS, c.range)));
     assert(!c.target || ['front', 'skip'].includes(c.target));
     c.effects.forEach((e, i) => {
@@ -1101,6 +1279,8 @@ function validate(p) {
         typeof state.enemy.element === 'string' &&
         Object.hasOwn(ELEMENTS, state.enemy.element),
     );
+    const members = state.team.filter(Boolean);
+    assert(new Set(members.map((s) => data[s.id]?.hero)).size === members.length);
     validateStrategy(state, data, assert);
     check(state.enemy, init.enemy);
     check(state.mods, init.mods);
@@ -1108,6 +1288,13 @@ function validate(p) {
       Number.isInteger(state.enemy.targets) &&
         state.enemy.targets >= 1 &&
         state.enemy.targets <= MAX_TARGETS &&
+        state.enemy.evade >= 0 &&
+        state.enemy.evade <= 100 &&
+        state.enemy.guard >= 0 &&
+        state.enemy.hp > 0 &&
+        Number.isInteger(state.mods.sp) &&
+        Number.isInteger(state.mods.ticks) &&
+        state.mods.ticks >= 0 &&
         state.mods.ticks <= 20,
     );
     assert(state.profiles && typeof state.profiles === 'object');
@@ -1119,6 +1306,12 @@ function validate(p) {
           Object.hasOwn(data, s.id) &&
           ['skill', 'basic', 'off'].includes(s.mode) &&
           range(6).includes(s.lvl) &&
+          Number.isInteger(s.extraSP) &&
+          s.extraSP >= 0 &&
+          s.extraSP <= 99 &&
+          Number.isInteger(s.burst) &&
+          s.burst >= 0 &&
+          s.burst <= data[s.id].burst.length &&
           s.taken <= 40 &&
           s.taken >= 0 &&
           Number.isInteger(s.taken),
@@ -1213,10 +1406,6 @@ function handle(action) {
       break;
     case 'order':
       return reorder();
-    case 'forward':
-      return move(i, i + 1);
-    case 'back':
-      return move(i, i - 1);
     case 'clearEdit':
       s.changes = {};
       break;
@@ -1355,9 +1544,7 @@ function update(el, commit = false) {
   persist();
   if (commit && group === 'edit') {
     const a = editActor();
-    document.querySelector('.skill .note').textContent = a.effects
-      .map((e) => describeEffect(e, a.c))
-      .join(' · ');
+    document.querySelector('.skill .note').textContent = skillLines(a, a.c).join(' · ');
     el.closest('.override').querySelector('b').textContent = desc(
       a.effects.find((e) => e.index === +key),
       a.c,

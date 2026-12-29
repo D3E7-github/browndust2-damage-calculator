@@ -23,15 +23,26 @@ function resetSlot(i) {
   st.plan.moves[i] = [];
   for (const entry of [st.formation, ...st.plan.frames]) if (entry) entry.aim[i] = -1;
 }
-// Old saves retain the original game board underneath the retired practice field.
 // Only the result list scrolls. A phone keyboard can shrink the visible viewport
 // without changing the layout viewport used by <dialog>.
 function fitSearch() {
   const dlg = document.querySelector('dialog.searchDialog[open]');
-  if (!dlg) return;
+  const library = document.body.classList.contains('libraryOpen');
+  if (!dlg && !library) return;
   const vp = window.visualViewport;
   const h = vp?.height || innerHeight,
     w = vp?.width || innerWidth;
+  if (library) {
+    const body = document.body;
+    body.classList.toggle('compactLibrary', h < 520);
+    body.classList.toggle('tinyLibrary', h < 350);
+    body.style.setProperty('--library-height', h + 'px');
+    body.style.setProperty('--library-top', (vp?.offsetTop || 0) + 'px');
+    body.style.setProperty('--library-width', w + 'px');
+    body.style.setProperty('--library-left', (vp?.offsetLeft || 0) + 'px');
+    $('query').placeholder = w < 540 ? 'Поиск' : 'Поиск по имени или костюму';
+  }
+  if (!dlg) return;
   dlg.style.setProperty('--visible-w', w + 'px');
   dlg.style.setProperty('--visible-left', (vp?.offsetLeft || 0) + 'px');
   document.getElementById('query').placeholder = w < 540 ? 'Поиск' : 'Поиск по имени или костюму';
@@ -54,6 +65,8 @@ function validateStrategy(state, data, assert) {
   delete f.practiceCells;
   delete f.practiceAim;
   delete p.strict;
+  p.rampage ??= 'action';
+  assert(['action', 'planned'].includes(p.rampage));
   state.mods.sp = clamp(state.mods.sp, 0, MAX_SP);
   const size = f.guild ? 25 : 12;
   assert(typeof f.enabled === 'boolean' && typeof f.guild === 'boolean');
@@ -134,6 +147,7 @@ function timeline() {
       ${field('plan.regen', 'SP Recovery', p.regen, 0, 999, '')}
       ${field('plan.basic', 'SP / Basic Attack', p.basic, 0, 99, '')}
     </div><div class="stepOptions">${select('plan.stride', { 2: 'Шаг 2 · отряд и босс', 1: 'Шаг 1 · только отряд' }, p.stride, 'Игровые Turns между ходами')}</div>
+    ${st.team.some((x) => x && db[x.id].hero === 'Olivier') ? '<div class="stepOptions">' + select('plan.rampage', { action: 'Rampage · при действии Olivier', planned: 'Rampage · до действий (BD2DB)' }, p.rampage, 'Момент расхода SP на Rampage') + '</div><p class="note">' + (p.rampage === 'action' ? 'Включены возвраты до действия Olivier. На следующие Skill остаётся нужный запас.' : 'Бонус зависит от Start SP за вычетом стоимости всех действий. Возвраты не усиливают Rampage.') + '</p>' : ''}
     <p class="note">Максимум 20 SP. При нехватке SP или активном Cooldown срабатывает Basic Attack.</p>`,
       'spRules',
     )}
@@ -177,6 +191,7 @@ function turnActions() {
       ${btn('settings:' + i, portrait(a.c) + '<span>' + (t.order.indexOf(i) + 1) + '</span>', 'actionPortrait', 'Настроить ' + a.c.hero)}
       <div class="actor"><b>${esc(a.c.hero)}</b><small>${a.cost ? '−' + a.cost : '0'} SP${a.gain ? ' · +' + a.gain : ''}</small></div>
       <div class="actChoice">${actionControl(i, a)}
+        ${a.rampage != null ? '<small class="rampage">' + rampageDetail(a) + '</small>' : ''}
         ${a.reason ? '<small class="fallback">' + esc(a.c.name) + ' · ' + esc(a.reason) + ' → Basic Attack</small>' : ''}</div>
       <strong>${num(a.avg)}</strong></div>`;
     })
@@ -431,6 +446,7 @@ function strategyUpdate(group, key, value) {
       if (db[value] && value !== base.id) st.profiles[value] ??= costumeSlot(st, db, i, value);
     }
   } else if (group === 'plan' && key === 'stride') st.plan.stride = Number(value);
+  else if (group === 'plan' && key === 'rampage') st.plan.rampage = value;
   else return false;
   render();
   return true;

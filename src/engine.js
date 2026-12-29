@@ -38,6 +38,7 @@ const KEYS = {
   downMATK: 'MATK Reduction',
   focus: 'Concentrated Fire',
   dispel: 'Remove Barrier',
+  dispelGuard: 'Remove Energy Guard',
   cleanVuln: 'Remove Vulnerability',
   cleanBleed: 'Remove Bleed',
   mark: 'Nightmare',
@@ -52,6 +53,7 @@ const KEYS = {
 const FILTERS = {
   all: 'All',
   physical: 'Physical',
+  basic: 'Basic Attack',
   magic: 'Magic',
   dot: 'DoT',
   summon: 'Summon',
@@ -185,6 +187,7 @@ function resolve(c, s) {
       'mult',
       'fallback',
       'maxCounter',
+      'takenLimit',
       'duration',
     ]) {
       if (typeof e[k] === 'string') e[k] = v[e[k]] ?? 0;
@@ -204,6 +207,7 @@ function resolve(c, s) {
     }));
   return {
     resource,
+    values: v,
     sp: Math.max(0, v.SP) + (s.id === 'Diana_3' && s.summon ? 1 : 0),
     cd: Math.max(0, v.CD),
     effects,
@@ -229,6 +233,7 @@ function newPlan() {
     turns: 1,
     stride: 2,
     regen: 6,
+    rampage: 'action',
     basic: 1,
     frames: [],
     moves: Array.from({ length: 5 }, () => []),
@@ -346,9 +351,12 @@ function runBattle(state, data) {
     time: 0,
     round: 0,
     sp: clamp(mods.sp, 0, MAX_SP),
+    bossHP: enemy.hp + enemy.guard,
+    bossGuard: enemy.guard,
     ready: new Map(),
     resources: [],
     fields: new Map(),
+    acceleration: new Map(),
     focus: -1,
     focusUntil: 0,
   };
@@ -397,6 +405,55 @@ function runBattle(state, data) {
   return summary;
 }
 const lasts = (time, duration) => (duration < 0 ? Infinity : time + Math.max(1, duration || 1));
+// Reserve just enough SP to execute the remaining scheduled actions. Refunds
+// cannot be spent before the action that grants them. Reapply the cap when
+// Rampage creates room for refunds that would otherwise have been lost.
+function settleRampage(participants, result, timing) {
+  let reserve = 0;
+  for (let i = participants.length - 1; i >= 0; i--) {
+    const a = participants[i];
+    if (a.rampage === 0) {
+      const free = Math.max(0, a.available - a.cost - reserve);
+      a.rampage = timing === 'planned' ? Math.min(free, Math.max(0, result.start - result.sp)) : free;
+      a.cost += a.rampage;
+      result.sp += a.rampage;
+    }
+    reserve = a.cost + Math.max(0, reserve - (a.refund || 0));
+  }
+  result.remaining = result.start;
+  result.restored = 0;
+  for (const a of participants) {
+    a.available = result.remaining;
+    result.remaining -= a.cost;
+    a.gain = clamp(a.refund || 0, 0, MAX_SP - result.remaining);
+    result.remaining += a.gain;
+    result.restored += a.gain;
+  }
+}
+
+// Count distinct affected cells before each action, including cells outside
+// the attacker's range. A single target with two stat reductions counts once.
+function countResonance(order, session, mods) {
+  const weakening = new Set(['downDEF', 'downMDEF', 'downATK', 'downMATK']);
+  const weakened = new Set(mods.downDEF || mods.downMDEF ? session.cells : []);
+  const marked = new Set();
+  for (const [cell, field] of session.fields) {
+    for (const effect of field.active) {
+      if (effect.until <= session.time) continue;
+      if (weakening.has(effect.key) && effect.n) weakened.add(cell);
+      if (effect.key === 'ignoreEvade') marked.add(cell);
+    }
+  }
+  for (const a of order) {
+    a.weakened = weakened.size + a.s.weak;
+    a.marked = marked.size + a.s.marks;
+    for (const e of a.effects) {
+      const set = weakening.has(e.key) && e.value ? weakened : e.key === 'ignoreEvade' ? marked : null;
+      if (set) for (const cell of a.area.hits) if (!e.main || cell === a.area.main) set.add(cell);
+    }
+  }
+}
+
 function runTurn(state, data, session) {
   const { enemy: b, mods: g } = state;
   const { round, time, plan, cells, ready } = session;
@@ -433,7 +490,16 @@ function runTurn(state, data, session) {
   session.resources = session.resources.filter((r) => r.until > time);
   // SP & cooldown checks use the effective range and the actual action chosen for this turn.
   // Capture legal choices at this exact point, including earlier cooldown reductions.
+  // Keep Next-Attacking Ally effects together, skipping supports and passes.
+  const attacks = (a) => a.effects.some((e) => e.key === 'hit');
+  const nextAttacker = (a) => order.slice(order.indexOf(a) + 1).find(attacks);
+  let pendingReduction = 0;
+  function reduceCooldown(a) {
+    for (const [id, at] of ready) if (data[id].hero === a.c.hero) ready.set(id, at - pendingReduction);
+    pendingReduction = 0;
+  }
   for (const a of participants) {
+    if (pendingReduction && attacks(a)) reduceCooldown(a);
     a.cooldowns = Object.fromEntries(
       [...ready]
         .filter(([id, at]) => data[id].hero === a.c.hero && at > time)
@@ -449,12 +515,15 @@ function runTurn(state, data, session) {
     a.area = targeting(state, a, cells, focusCell);
     const costModifiers = session.resources.filter((r) => r.owners.includes(a.i) && r.kind !== 'end');
     const offset = sum(costModifiers, (r) => r.delta);
-    const skillCost = a.s.mode === 'skill' ? Math.max(0, a.sp + offset) + a.s.extraSP : 0;
+    const rampage = a.resource.some((r) => r.kind === 'rampage');
+    const skillCost = a.s.mode === 'skill' ? Math.max(0, a.sp + offset) + (rampage ? 0 : a.s.extraSP) : 0;
     const cost = skillCost + sum(a.resource, (r) => (r.kind === 'use' ? r.n : 0));
     const wait = a.cooldowns[a.c.id] || 0;
     a.reason = '';
     if (a.s.mode === 'skill' && (wait || result.remaining < cost)) {
       a.reason = wait ? 'Cooldown · ' + wait + ' Turns' : 'SP · ' + result.remaining + ' / ' + cost;
+      // A support without a usable skill becomes the next attacker too.
+      if (pendingReduction) reduceCooldown(a);
       const basic = { ...a.s, mode: 'basic', extraSP: 0 };
       Object.assign(a, { s: basic }, resolve(a.c, basic));
       a.area = targeting(state, a, cells, focusCell);
@@ -466,12 +535,13 @@ function runTurn(state, data, session) {
       hits = sum(a.effects, (e) => (e.key === 'hit' ? e.hits : 0));
     let reduction = 0;
     for (const r of a.resource) {
+      if (r.kind === 'rampage') {
+        a.rampage = 0;
+        continue;
+      }
       if (r.kind === 'use') continue;
       if (r.kind === 'cdNext') {
-        const next = order[order.indexOf(a) + 1];
-        if (next)
-          for (const id of ready.keys())
-            if (data[id].hero === next.c.hero) ready.set(id, ready.get(id) - r.n);
+        pendingReduction += r.n;
       } else if (r.kind === 'cdTargets') reduction += r.n * targets;
       else if (r.kind === 'cdTaken') reduction += r.n * a.s.taken;
       else if (['discount', 'costTargets', 'costUp', 'costDown', 'end'].includes(r.kind)) {
@@ -498,22 +568,51 @@ function runTurn(state, data, session) {
     result.sp += a.cost;
     result.remaining -= a.cost;
     result.shortfall = Math.max(result.shortfall, -result.remaining);
-    a.gain = clamp(a.gain, 0, MAX_SP - result.remaining);
+    a.refund = a.gain;
+    a.gain = clamp(a.refund, 0, MAX_SP - result.remaining);
     result.remaining += a.gain;
     result.restored += a.gain;
   }
+  if (participants.some((a) => a.rampage === 0)) settleRampage(participants, result, plan.rampage);
+  if (order.some((a) => a.effects.some((e) => ['perStatWeakeningTarget', 'perMarkTarget'].includes(e.test))))
+    countResonance(order, session, g);
   const deferred = clamp(
-    sum(session.resources, (r) => (r.kind === 'end' ? r.n : 0)),
+    sum(session.resources, (r) =>
+      r.kind === 'end' ? r.n * Math.min(multi ? plan.stride : 1, r.until - time) : 0,
+    ),
     0,
     MAX_SP - result.remaining,
   );
   result.restored += deferred;
   result.remaining += deferred;
+  // The engine visits one cell at a time. Resolve a shared shield in action
+  // order, separating damage before and after the first hit of each skill.
+  // Acceleration belongs to its owner. A hit covering several cells grants
+  // the largest chain increase of that hit once, even when the owner moves.
+  for (const a of order) {
+    const trigger = a.effects.find((e) => e.when === 'gain' && e.triggerDuration);
+    let record = session.acceleration.get(a.i);
+    if (record) record.stacks = record.stacks.filter((x) => x.until > time);
+    if (trigger) {
+      const stacks = record?.stacks || [];
+      if (!stacks.length && a.s.stacks) stacks.push({ n: a.s.stacks, until: lasts(time, trigger.duration) });
+      record = { trigger, source: a, until: lasts(time, trigger.triggerDuration), stacks };
+      session.acceleration.set(a.i, record);
+    }
+    if (record) {
+      a.acceleration = sum(record.stacks, (x) => x.n);
+      if (record.until > time) a.chainGains = [];
+    }
+  }
+  const shared = state.formation?.enabled;
+  const damageByStage = Array(order.length * 2 + 1).fill(0);
+  let dispelStage = Infinity;
   // Every boss part has its own debuffs, chain and DoT clock.
   for (let target = 0; target < cells.length; target++) {
     const cell = cells[target],
       prev = session.fields.get(cell);
     const weakPoint = state.formation?.enabled ? state.formation.cells[cell] : b.weak;
+    let stage = 0;
     let main = false,
       now = time;
     let manualVuln = prev?.manualVuln ?? true,
@@ -526,6 +625,20 @@ function runTurn(state, data, session) {
       lost = prev?.lost || 0,
       otherDot = b.dot,
       extraDebuffs = b.debuffs;
+    for (const [owner, record] of session.acceleration) {
+      const a = party[owner];
+      if (!a) continue;
+      const e = record.trigger;
+      let stacks = a.acceleration ?? sum(record.stacks, (x) => (x.until > time ? x.n : 0));
+      if (!stacks && !a.chainGains) continue;
+      active.push({
+        ...e,
+        owner,
+        source: record.source,
+        n: Math.min(stacks, e.max) * e.value,
+        until: time + plan.stride,
+      });
+    }
     let bleed = (prev?.bleedBase ?? b.bleed) + sum(dots, (d) => (d.e.dot === 'bleed' ? d.stacks : 0));
     let bleedBase = prev?.bleedBase ?? b.bleed;
     const focus = () => b.focus || active.some((z) => z.key === 'focus');
@@ -535,7 +648,8 @@ function runTurn(state, data, session) {
     const groups = (list) => new Set(list.map((z) => z.group || z)).size;
     const debuffs = () =>
       extraDebuffs +
-      groups(active.filter((z) => z.to === 'enemy')) +
+      groups(active.filter((z) => z.to === 'enemy' && z.key !== 'focus')) +
+      marks.length +
       dots.length +
       Number(otherDot) +
       Number(focus()) +
@@ -546,6 +660,7 @@ function runTurn(state, data, session) {
       z.filter === a.c.element ||
       z.filter === (a.c.magic ? 'magic' : 'physical') ||
       (dot && z.filter === 'dot') ||
+      (!dot && z.filter === 'basic' && a.s.mode === 'basic') ||
       (z.filter === 'summon' && a.effects.some((e) => e.summoned));
     function buffs(a, dot = false) {
       return active.filter(
@@ -593,7 +708,7 @@ function runTurn(state, data, session) {
         case 'isVulnerability':
           return isVulnerable();
         case 'stateStackAtLeast':
-          return a.s.stacks > 24;
+          return (a.acceleration ?? a.s.stacks) > 24;
         case 'hasStatBuffs':
           return a.statsAtStart;
         case 'noStatBuffs':
@@ -615,12 +730,14 @@ function runTurn(state, data, session) {
         perTarget: a.area.hits.length,
         perBuff: countBuffs(a),
         perDebuff: e.to === 'team' ? s.clean : debuffs(),
-        perMarkTarget: s.marks,
-        perStatWeakeningTarget: s.weak,
-        perCostSp: s.extraSP + (s.id === 'Tyr_2' ? a.sp : 0),
-        perHitTargetDot: dots.length + Number(otherDot) + Number(bleed > 0),
+        perMarkTarget: a.marked,
+        perStatWeakeningTarget: a.weakened,
+        perCostSp: e.spSource === 'rampage' ? a.rampage : a.cost,
+        perHitTargetDot: dots.length + Number(otherDot) + Number(bleedBase > 0),
         perStatusTotal:
-          s.id === 'Valze_1' ? Math.min(20, s.stacks + (a.effects.find((x) => x.count)?.count || 0)) : bleed,
+          s.id === 'Valze_1'
+            ? sum(buffs(a, true), (z) => (z.group === 'Bloodfever' && z.value ? z.n / z.value : 0))
+            : bleed,
       }[e.test];
       if (e.test === 'perHitTargetDot') return n * Math.min(e.max, s.stacks + units + 1);
       if (e.test === 'perStatusTotal') return units ? units * e.per : e.fallback || 0;
@@ -652,8 +769,10 @@ function runTurn(state, data, session) {
           (e.if && !check(e.if, a, e))
         )
           continue;
-        if (e.key === 'dispel') {
-          barrier = guard = 0;
+        if (e.key === 'dispel' || e.key === 'dispelGuard') {
+          if (shared) dispelStage = Math.min(dispelStage, stage);
+          if (e.key === 'dispel') barrier = 0;
+          guard = 0;
           continue;
         }
         if (e.key === 'extendEnemy' || e.key === 'extendSelf') {
@@ -683,12 +802,7 @@ function runTurn(state, data, session) {
         }
         let n = amount(a, e);
         let filter = e.altFilter && check(e.test, a, e) ? e.altFilter : e.filter;
-        const owner =
-          e.to === 'self'
-            ? a
-            : e.to === 'next'
-              ? order.slice(order.indexOf(a) + 1).find((x) => x.effects.some((v) => v.key === 'hit'))
-              : null;
+        const owner = e.to === 'self' ? a : e.to === 'next' ? nextAttacker(a) : null;
         if (e.key === 'guard' && e.from !== 'ownHP')
           n = floor((n * (e.from === 'power' ? atk(a, buffs(a)) : a.s.hp)) / 100);
         if (e.domain) active = active.filter((z) => !z.domain || z.source === a);
@@ -834,11 +948,16 @@ function runTurn(state, data, session) {
       result.rows.push(row);
       addTo(party[a.i], row);
       addTo(result, row);
+      if (shared) {
+        damageByStage[stage] += avg;
+        return;
+      }
       const absorbed = Math.min(avg, guard);
       guard -= absorbed;
       lost += avg - absorbed;
     }
-    for (const a of order) {
+    for (const [index, a] of order.entries()) {
+      stage = index * 2;
       const { s, effects } = a;
       main = a.area.main === cell;
       const connects = a.area.hits.includes(cell);
@@ -861,15 +980,15 @@ function runTurn(state, data, session) {
       a.ampAtStart = !!(s.amp || g.amp || total(buffs(a), 'amp'));
       apply(a, 'start', !connects);
       apply(a, 'react', !connects);
-      apply(a, 'gain', !connects);
+      if (!a.chainGains) apply(a, 'gain', !connects);
       if (effects.some((e) => e.summoned)) warn(a, 'Summon действует сразу с параметрами владельца.');
       if (effects.some((e) => e.key === 'counter' || e.when === 'react'))
         warn(a, 'Реакции зависят от заданного числа входящих атак.');
       if (effects.some((e) => e.key === 'collision'))
         warn(a, 'Knockback DMG доступен в режиме простых целей при включённом столкновении.');
-      if (effects.some((e) => ['perCostSp', 'perStatWeakeningTarget', 'perMarkTarget'].includes(e.test)))
-        warn(a, 'Проверьте дополнительные условия Skill.');
+      const consumeBasic = (z) => !(z.consumeBasic && z.owner === a.i);
       if (!connects) {
+        if (s.mode === 'basic') active = active.filter(consumeBasic);
         apply(a, 'end', true);
         continue;
       }
@@ -879,11 +998,17 @@ function runTurn(state, data, session) {
           const inc = gain(a);
           strike(a, e, 'Hit ' + ++hits, Math.max(0, amount(a, e)));
           for (const m of marks) strike(m.a, m.e, 'Nightmare', m.e.value);
+          if (a.chainGains) a.chainGains[hits - 1] = Math.max(a.chainGains[hits - 1] || 0, inc);
           chain += inc;
-          if (hits === 1) apply(a, 'first');
+          if (dots.some((d) => d.left != null)) dots = dots.filter((d) => d.left == null || --d.left > 0);
+          if (hits === 1) {
+            stage++;
+            apply(a, 'first');
+          }
           apply(a, 'each');
           for (const z of active)
-            if (z.source.i === a.i && z.when === 'gain') z.n = Math.min(z.max * z.value, z.n + inc * z.value);
+            if (z.source.i === a.i && z.when === 'gain' && (!z.triggerDuration || a.chainGains))
+              z.n = Math.min(z.max * z.value, z.n + inc * z.value);
         }
       }
       for (const e of effects) {
@@ -897,7 +1022,9 @@ function runTurn(state, data, session) {
             : e.perHit
               ? hits
               : e.hits || 1;
-          dots.push({ a, e, stacks, until: lasts(time, e.duration) });
+          const left = e.hitLimit == null ? null : e.hitLimit - hits;
+          if (left != null && left <= 0) continue;
+          dots.push({ a, e, stacks, left, until: lasts(time, e.duration) });
           if (e.dot === 'bleed') bleed += stacks;
         }
         if (e.key === 'mark') {
@@ -908,8 +1035,10 @@ function runTurn(state, data, session) {
           for (let j = 0; j < Math.min(s.taken, e.maxCounter ?? 40); j++) strike(a, e, 'Counter', e.value);
       }
       apply(a, 'end');
+      if (s.mode === 'basic') active = active.filter(consumeBasic);
     }
 
+    stage = order.length * 2;
     const lastChain = chain;
     const retained = active.some((z) => z.key === 'retention')
       ? Math.min(chain, total(active, 'retention'))
@@ -928,20 +1057,34 @@ function runTurn(state, data, session) {
           );
     }
 
+    // Hits Taken represents the response after the allied phase.
+    active = active.filter((z) => {
+      if (z.triggerDuration) return false;
+      if (z.takenLimit == null) return true;
+      z.takenLimit -= party[z.owner]?.s.taken || 0;
+      return z.takenLimit > 0;
+    });
     session.fields.set(cell, { manualVuln, barrier, guard, active, dots, marks, lost, retained, bleedBase });
     result.chains.push(lastChain);
-    result.health.push(Math.max(0, b.hp + guard - lost));
+    if (!shared) result.health.push(Math.max(0, b.hp + guard - lost));
   }
-  session.damage = (session.damage || 0) + result.avg;
-  result.bossHP = Math.max(
-    0,
-    b.hp -
-      session.damage +
-      Math.min(
-        b.guard,
-        sum([...session.fields.values()], (v) => v.guard),
-      ),
-  );
+  for (const a of order) {
+    if (!a.chainGains?.length) continue;
+    const record = session.acceleration.get(a.i);
+    record.stacks.push({ n: sum(a.chainGains, (x) => x), until: lasts(time, record.trigger.duration) });
+  }
+  if (shared) {
+    for (const [stage, dmg] of damageByStage.entries()) {
+      if (stage === dispelStage) {
+        session.bossHP -= session.bossGuard;
+        session.bossGuard = 0;
+      }
+      session.bossGuard = Math.max(0, session.bossGuard - dmg);
+      session.bossHP = Math.max(0, session.bossHP - dmg);
+    }
+    result.bossHP = session.bossHP;
+    result.health = cells.map(() => result.bossHP);
+  } else result.bossHP = result.health[0];
   return result;
 }
 if (typeof module !== 'undefined')
