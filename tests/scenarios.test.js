@@ -503,7 +503,8 @@ test('Alec Burst strips Energy Guard while leaving Barrier intact on both target
     for (const burst of [0, 1]) {
       s.team[0].burst = burst;
       const r = run(s);
-      assert.equal(r.rows[0].barrier, 50);
+      assert.equal(r.rows[0].targetBarrier, 50);
+      assert.equal(r.rows[0].barrier, 0); // Fixed DMG ignores the existing Barrier
       assert.equal(r.bossHP, s.enemy.hp + (burst ? 0 : s.enemy.guard) - r.avg);
     }
   }

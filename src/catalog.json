@@ -270,6 +270,13 @@
         "from": "casterHP",
         "value": "VALUE1",
         "duration": "VALUE2"
+      },
+      {
+        "to": "self",
+        "when": "start",
+        "key": "buffState",
+        "label": "Barrier",
+        "duration": "VALUE2"
       }
     ],
     "target": "front",
@@ -836,7 +843,7 @@
     ],
     "burst": [
       {
-        "label": "DMG +45%,[Bonus][Priority] Remove Barrier and Energy Guard on the Main Target enemy",
+        "label": "DMG +45%, [Bonus][Priority] Remove Barrier and Energy Guard on the Main Target enemy",
         "delta": {
           "VALUE2": 45,
           "SP": 2
@@ -1087,6 +1094,14 @@
         "key": "atk",
         "value": "VALUE2",
         "duration": "VALUE3"
+      },
+      {
+        "to": "self",
+        "when": "start",
+        "key": "buffState",
+        "label": "Evasion",
+        "duration": -1,
+        "takenLimit": "VALUE1"
       }
     ],
     "resource": [
@@ -1179,7 +1194,7 @@
     ],
     "burst": [
       {
-        "label": "DMG +80%,Increase skill range",
+        "label": "DMG +80%, Increase skill range",
         "delta": {
           "VALUE1": 80,
           "SP": 2
@@ -1217,7 +1232,8 @@
         "to": "enemy",
         "when": "first",
         "key": "dispel",
-        "value": 1
+        "value": 1,
+        "allBuffs": true
       }
     ],
     "target": "front",
@@ -1305,7 +1321,8 @@
         "to": "enemy",
         "when": "first",
         "key": "dispel",
-        "value": 1
+        "value": 1,
+        "allBuffs": true
       },
       {
         "to": "enemy",
@@ -1409,14 +1426,16 @@
         "to": "enemy",
         "when": "first",
         "key": "dispel",
-        "value": 1
+        "value": 1,
+        "allBuffs": true
       },
       {
         "to": "enemy",
         "when": "first",
         "key": "status",
         "value": 1,
-        "duration": "VALUE2"
+        "duration": "VALUE2",
+        "label": "Silence"
       }
     ],
     "target": "front",
@@ -1477,7 +1496,7 @@
     ],
     "potential": [
       {
-        "label": "Skill damage +10%,Conditional skill damage +20%",
+        "label": "Skill damage +10%, Conditional skill damage +20%",
         "delta": {
           "VALUE1": 10,
           "VALUE2": 20
@@ -1485,7 +1504,7 @@
         "plus": false
       },
       {
-        "label": "Skill damage +10%,Conditional skill damage +20%",
+        "label": "Skill damage +10%, Conditional skill damage +20%",
         "delta": {
           "VALUE1": 10,
           "VALUE2": 20
@@ -1549,7 +1568,8 @@
         "to": "enemy",
         "when": "first",
         "key": "dispel",
-        "value": 1
+        "value": 1,
+        "allBuffs": true
       }
     ],
     "target": "front",
@@ -2036,7 +2056,7 @@
     ],
     "potential": [
       {
-        "label": "Skill damage +12%",
+        "label": "Knockback damage +12%",
         "delta": {
           "VALUE1": 12
         },
@@ -2109,6 +2129,13 @@
         "dot": "bleed",
         "value": "VALUE2",
         "duration": 6
+      },
+      {
+        "to": "self",
+        "when": "start",
+        "key": "buffState",
+        "label": "Evasion",
+        "duration": 2
       }
     ],
     "target": "front",
@@ -2201,6 +2228,13 @@
         "plus": true,
         "key": "downDEF",
         "value": 20,
+        "duration": 2
+      },
+      {
+        "to": "self",
+        "when": "start",
+        "key": "buffState",
+        "label": "Evasion",
         "duration": 2
       }
     ],
@@ -2486,7 +2520,7 @@
         "plus": false
       },
       {
-        "label": "Reduced SP +1",
+        "label": "Enemy SP reduction +1",
         "delta": {
           "VALUE2": 1
         },
@@ -2508,7 +2542,8 @@
         "when": "end",
         "key": "status",
         "value": 1,
-        "duration": 4
+        "duration": 4,
+        "label": "Silence"
       }
     ],
     "resource": [
@@ -2626,6 +2661,11 @@
         "key": "downMATK",
         "value": "VALUE2",
         "duration": "VALUE3"
+      },
+      {
+        "to": "enemy",
+        "when": "first",
+        "key": "removeStat"
       }
     ],
     "target": "skip",
@@ -2686,7 +2726,7 @@
     ],
     "potential": [
       {
-        "label": "Skill damage +50%",
+        "label": "Counter damage +50%",
         "delta": {
           "VALUE1": 50
         },
@@ -2716,7 +2756,16 @@
         "type": "normal",
         "hits": 1,
         "value": "VALUE1",
-        "test": "counter"
+        "test": "counter",
+        "duration": 4,
+        "scope": "attacker"
+      },
+      {
+        "to": "self",
+        "when": "start",
+        "key": "buffState",
+        "label": "Barrier",
+        "duration": 4
       }
     ],
     "target": "front",
@@ -3141,7 +3190,7 @@
     ],
     "burst": [
       {
-        "label": "Burn DMG +100%,Increase skill range",
+        "label": "Burn DMG +100%, Increase skill range",
         "delta": {
           "VALUE2": 100,
           "SP": 2
@@ -3257,7 +3306,7 @@
         "plus": false
       },
       {
-        "label": "Skill damage +10%,Conditional skill damage +20%",
+        "label": "Skill damage +10%, Conditional skill damage +20%",
         "delta": {
           "VALUE1": 10,
           "VALUE3": 20
@@ -3393,6 +3442,14 @@
         "type": "normal",
         "hits": 2,
         "value": "VALUE1"
+      },
+      {
+        "to": "self",
+        "when": "start",
+        "key": "buffState",
+        "label": "Evasion",
+        "duration": -1,
+        "takenLimit": "VALUE2"
       }
     ],
     "target": "front",
@@ -3470,7 +3527,7 @@
         "plus": false
       },
       {
-        "label": "DoT damage +50%",
+        "label": "Burn damage +50%",
         "delta": {
           "VALUE1": 50
         },
@@ -3771,7 +3828,7 @@
     ],
     "burst": [
       {
-        "label": "Cooldown -10 turns,Increase skill range",
+        "label": "Cooldown -10 turns, Increase skill range",
         "delta": {
           "CD": -10,
           "SP": 4
@@ -3968,7 +4025,7 @@
         "plus": false
       },
       {
-        "label": "Skill damage +25%",
+        "label": "Knockback damage +25%",
         "delta": {
           "VALUE1": 25
         },
@@ -4118,7 +4175,7 @@
         "plus": false
       },
       {
-        "label": "ATK or Magic ATK Reinforcement Effect +2 Turns,Healing Effect +2 Turns",
+        "label": "ATK or Magic ATK Reinforcement Effect +2 Turns, Healing Effect +2 Turns",
         "delta": {
           "VALUE3": 2,
           "SP": 1
@@ -4144,6 +4201,15 @@
         "value": "VALUE1",
         "duration": "VALUE3",
         "area": true
+      },
+      {
+        "to": "team",
+        "when": "start",
+        "key": "buffState",
+        "label": "Heal over Time",
+        "duration": "VALUE3",
+        "area": true,
+        "healing": true
       }
     ],
     "target": "front",
@@ -4305,7 +4371,7 @@
         "plus": false
       },
       {
-        "label": "Burn damage+4%",
+        "label": "Burn damage +4%",
         "delta": {
           "VALUE2": 4
         },
@@ -4530,7 +4596,7 @@
     ],
     "burst": [
       {
-        "label": "[Bonus] Extend Debuffs you've applied by 2 turns,Conditional DMG (Targets with DoT) +350%",
+        "label": "[Bonus] Extend Debuffs you've applied by 2 turns, Conditional DMG (Targets with DoT) +350%",
         "delta": {
           "VALUE2": 350,
           "SP": 2
@@ -4857,7 +4923,31 @@
       }
     ],
     "burst": [],
-    "effects": [],
+    "effects": [
+      {
+        "to": "self",
+        "when": "start",
+        "key": "buffState",
+        "label": "Heal on Hit",
+        "duration": "VALUE3",
+        "healing": true
+      },
+      {
+        "to": "self",
+        "when": "start",
+        "key": "buffState",
+        "label": "Barrier",
+        "duration": "VALUE3"
+      },
+      {
+        "to": "self",
+        "when": "start",
+        "key": "buffState",
+        "label": "Taunt",
+        "duration": 4,
+        "plus": true
+      }
+    ],
     "target": "front",
     "range": "007",
     "stars": 5,
@@ -4934,7 +5024,7 @@
         "plus": false
       },
       {
-        "label": "Buff duration +2 turns",
+        "label": "SP recovery on hit duration +2 turns",
         "delta": {
           "VALUE3": 2
         },
@@ -4956,12 +5046,20 @@
         "from": "casterHP",
         "value": 100,
         "duration": 2
+      },
+      {
+        "to": "self",
+        "when": "start",
+        "key": "buffState",
+        "label": "Barrier",
+        "duration": 2
       }
     ],
     "resource": [
       {
         "kind": "taken",
-        "n": "VALUE1"
+        "n": "VALUE1",
+        "duration": "VALUE3"
       }
     ],
     "target": "front",
@@ -5054,7 +5152,7 @@
     ],
     "burst": [
       {
-        "label": "When Hit Effect +2 Turns,Augmentation +5%",
+        "label": "When Hit Effect +2 Turns, Augmentation +5%",
         "delta": {
           "VALUE3": 2,
           "VALUE2": 5,
@@ -5086,7 +5184,8 @@
         "stacking": true,
         "value": "VALUE2",
         "max": 99,
-        "duration": "VALUE1"
+        "duration": "VALUE1",
+        "triggerDuration": "VALUE3"
       },
       {
         "to": "self",
@@ -5096,6 +5195,13 @@
         "from": "casterHP",
         "value": 100,
         "duration": 2
+      },
+      {
+        "to": "self",
+        "when": "start",
+        "key": "buffState",
+        "label": "On Attacked",
+        "duration": "VALUE3"
       }
     ],
     "target": "front",
@@ -5617,7 +5723,7 @@
     ],
     "potential": [
       {
-        "label": "Skill damage +5%,Main target damage +5%",
+        "label": "Skill damage +5%, Main target damage +5%",
         "delta": {
           "VALUE1": 5,
           "VALUE4": 5
@@ -5625,7 +5731,7 @@
         "plus": false
       },
       {
-        "label": "Skill damage +5%,Main target damage +5%",
+        "label": "Skill damage +5%, Main target damage +5%",
         "delta": {
           "VALUE1": 5,
           "VALUE4": 5
@@ -5764,7 +5870,22 @@
       }
     ],
     "burst": [],
-    "effects": [],
+    "effects": [
+      {
+        "to": "self",
+        "when": "start",
+        "key": "buffState",
+        "label": "Barrier",
+        "duration": "VALUE2"
+      },
+      {
+        "to": "self",
+        "when": "start",
+        "key": "buffState",
+        "label": "Taunt",
+        "duration": "VALUE2"
+      }
+    ],
     "target": "front",
     "range": "007",
     "stars": 5,
@@ -5866,7 +5987,9 @@
         "hits": 1,
         "value": "VALUE1",
         "test": "counter",
-        "guard": 0
+        "guard": 0,
+        "duration": 4,
+        "scope": "attacker"
       }
     ],
     "target": "front",
@@ -5921,7 +6044,7 @@
     ],
     "potential": [
       {
-        "label": "Skill damage +65% ​​",
+        "label": "Skill damage +65%",
         "delta": {
           "VALUE1": 65
         },
@@ -6190,6 +6313,144 @@
     "stars": 5
   },
   {
+    "id": "Rafina_4",
+    "hero": "Rafina",
+    "name": "Geared Patroller",
+    "element": "water",
+    "magic": false,
+    "base": {
+      "power": 220,
+      "hp": 3507,
+      "cr": 10,
+      "cd": 50
+    },
+    "skill": "System Lockdown",
+    "skillText": "Reduce enemy ATK by 35% for 6 turn(s). Reduce enemy Magic ATK by 35% for 6 turn(s). Attack the enemy 4 times, dealing Physical DMG equal to {VALUE1}% of your ATK per hit. Deal additional damage equal to {VALUE2}% of your ATK for each Debuff on the enemy.",
+    "levels": [
+      {
+        "SP": 4,
+        "CD": 5,
+        "VALUE1": 100,
+        "VALUE2": 20
+      },
+      {
+        "SP": 3,
+        "CD": 5,
+        "VALUE1": 100,
+        "VALUE2": 20
+      },
+      {
+        "SP": 3,
+        "CD": 5,
+        "VALUE1": 100,
+        "VALUE2": 25
+      },
+      {
+        "SP": 3,
+        "CD": 5,
+        "VALUE1": 120,
+        "VALUE2": 25
+      },
+      {
+        "SP": 3,
+        "CD": 5,
+        "VALUE1": 120,
+        "VALUE2": 30
+      },
+      {
+        "SP": 3,
+        "CD": 5,
+        "VALUE1": 140,
+        "VALUE2": 30
+      }
+    ],
+    "potential": [
+      {
+        "label": "Skill damage +20%",
+        "delta": {
+          "VALUE1": 20
+        },
+        "plus": false
+      },
+      {
+        "label": "Skill damage +20%",
+        "delta": {
+          "VALUE1": 20
+        },
+        "plus": false
+      },
+      {
+        "label": "Range Increase",
+        "delta": {},
+        "plus": false,
+        "range": "011"
+      }
+    ],
+    "burst": [
+      {
+        "label": "[Bonus][Priority] Apply a 25% Vulnerability to the enemy for 4 turns",
+        "delta": {
+          "SP": 1
+        },
+        "plus": true
+      },
+      {
+        "label": "DMG +15% per Debuff",
+        "delta": {
+          "VALUE2": 15,
+          "SP": 1
+        },
+        "plus": false
+      },
+      {
+        "label": "DMG +15% per Debuff",
+        "delta": {
+          "VALUE2": 15,
+          "SP": 1
+        },
+        "plus": false
+      }
+    ],
+    "effects": [
+      {
+        "to": "enemy",
+        "when": "start",
+        "key": "vuln",
+        "filter": "all",
+        "value": 25,
+        "duration": 4,
+        "burst": 1
+      },
+      {
+        "to": "enemy",
+        "when": "start",
+        "key": "downATK",
+        "value": 35,
+        "duration": 6
+      },
+      {
+        "to": "enemy",
+        "when": "start",
+        "key": "downMATK",
+        "value": 35,
+        "duration": 6
+      },
+      {
+        "to": "enemy",
+        "when": "start",
+        "key": "hit",
+        "type": "normal",
+        "hits": 4,
+        "value": "VALUE1",
+        "test": "perDebuff",
+        "per": "VALUE2"
+      }
+    ],
+    "target": "skip",
+    "range": "015",
+    "stars": 5
+  },
+  {
     "id": "Elise_1",
     "hero": "Elise",
     "name": "Lovely Lady",
@@ -6370,7 +6631,7 @@
     ],
     "burst": [
       {
-        "label": "DMG +150%,[Bonus][Priority] Restore 1 SP per hit",
+        "label": "DMG +150%, [Bonus][Priority] Restore 1 SP per hit",
         "delta": {
           "VALUE1": 150,
           "SP": 2
@@ -6492,7 +6753,7 @@
         "plus": false
       },
       {
-        "label": "Stacked skill effect +2%",
+        "label": "Augmentation per stack +2%",
         "delta": {
           "VALUE3": 2
         },
@@ -6641,7 +6902,15 @@
       }
     ],
     "burst": [],
-    "effects": [],
+    "effects": [
+      {
+        "to": "team",
+        "when": "start",
+        "key": "buffState",
+        "label": "Barrier",
+        "duration": 4
+      }
+    ],
     "resource": [
       {
         "kind": "gain",
@@ -6776,6 +7045,14 @@
         "key": "cr",
         "value": "VALUE3",
         "duration": 4
+      },
+      {
+        "to": "team",
+        "when": "start",
+        "key": "buffState",
+        "label": "Heal over Time",
+        "duration": 4,
+        "healing": true
       }
     ],
     "target": "front",
@@ -6996,7 +7273,7 @@
     ],
     "burst": [
       {
-        "label": "[Bonus] Apply 1 Chain Reinforcement to self for 2 turns,Attack +2 time(s)",
+        "label": "[Bonus] Apply 1 Chain Reinforcement to self for 2 turns, Attack +2 time(s)",
         "delta": {
           "HIT1": 2,
           "SP": 2
@@ -7041,7 +7318,8 @@
         "to": "enemy",
         "when": "first",
         "key": "dispel",
-        "value": 1
+        "value": 1,
+        "allBuffs": true
       }
     ],
     "target": "front",
@@ -7130,7 +7408,8 @@
         "when": "first",
         "key": "status",
         "value": 1,
-        "duration": 2
+        "duration": 2,
+        "label": "Silence"
       },
       {
         "to": "enemy",
@@ -7345,6 +7624,13 @@
         "type": "hp",
         "hits": 3,
         "value": "VALUE1"
+      },
+      {
+        "to": "self",
+        "when": "start",
+        "key": "buffState",
+        "label": "Barrier",
+        "duration": 2
       }
     ],
     "target": "front",
@@ -7444,6 +7730,13 @@
         "value": "VALUE1",
         "max": 3,
         "duration": 8
+      },
+      {
+        "to": "self",
+        "when": "start",
+        "key": "buffState",
+        "label": "Barrier",
+        "duration": 2
       }
     ],
     "target": "front",
@@ -7530,7 +7823,7 @@
     ],
     "burst": [
       {
-        "label": "[Bonus] Apply a 100% Property DMG Increase effect to self for 4 turns,Attack +1 time(s)",
+        "label": "[Bonus] Apply a 100% Property DMG Increase effect to self for 4 turns, Attack +1 time(s)",
         "delta": {
           "HIT1": 1,
           "SP": 2
@@ -7570,6 +7863,13 @@
         "key": "prop",
         "value": 100,
         "duration": 4
+      },
+      {
+        "to": "self",
+        "when": "start",
+        "key": "buffState",
+        "label": "Barrier",
+        "duration": 2
       }
     ],
     "target": "front",
@@ -7592,7 +7892,7 @@
       "cd": 50
     },
     "skill": "Eternal Tea Party",
-    "skillText": "Apply Taunt to yourself for {VALUE1} turn(s). Apply an Energy Guard to yourself for 2 turn(s), equal to {VALUE2}% of your Magic ATK. Apply Revive to yourself for 4 turn(s). Revive with 100% HP upon Death and apply Taunt to yourself for 2turn(s).",
+    "skillText": "Apply Taunt to yourself for {VALUE1} turn(s). Apply an Energy Guard to yourself for 2 turn(s), equal to {VALUE2}% of your Magic ATK. Apply Revive to yourself for 4 turn(s). Revive with 100% HP upon Death and apply Taunt to yourself for 2 turn(s).",
     "levels": [
       {
         "SP": 4,
@@ -7663,6 +7963,20 @@
         "from": "power",
         "value": "VALUE2",
         "duration": 2
+      },
+      {
+        "to": "self",
+        "when": "start",
+        "key": "buffState",
+        "label": "Taunt",
+        "duration": "VALUE1"
+      },
+      {
+        "to": "self",
+        "when": "start",
+        "key": "buffState",
+        "label": "Revive",
+        "duration": 4
       }
     ],
     "target": "front",
@@ -7751,6 +8065,13 @@
         "type": "fixed",
         "hits": 3,
         "value": "VALUE1"
+      },
+      {
+        "to": "self",
+        "when": "start",
+        "key": "buffState",
+        "label": "Barrier",
+        "duration": 2
       }
     ],
     "target": "front",
@@ -7949,7 +8270,7 @@
     ],
     "potential": [
       {
-        "label": "Skill damage +50%,Conditional skill damage +140%",
+        "label": "Skill damage +50%, Conditional skill damage +140%",
         "delta": {
           "VALUE1": 50,
           "VALUE2": 140
@@ -7957,7 +8278,7 @@
         "plus": false
       },
       {
-        "label": "Skill damage +50%,Conditional skill damage +140%",
+        "label": "Skill damage +50%, Conditional skill damage +140%",
         "delta": {
           "VALUE1": 50,
           "VALUE2": 140
@@ -8456,7 +8777,7 @@
       "cd": 50
     },
     "skill": "Magical Field Expansion",
-    "skillText": "Preemptive ActionUse Allied Zone Summon to create 1 Magic Amplifier ET001.",
+    "skillText": "Preemptive Action Use Allied Zone Summon to create 1 Magic Amplifier ET001.",
     "levels": [
       {
         "SP": 5,
@@ -8520,7 +8841,16 @@
         "value": "SUMMON",
         "stacking": true,
         "max": 4,
-        "duration": 4
+        "duration": 4,
+        "area": true
+      },
+      {
+        "to": "self",
+        "when": "start",
+        "key": "buffState",
+        "label": "Barrier",
+        "duration": 6,
+        "plus": true
       }
     ],
     "target": "skip",
@@ -8528,7 +8858,14 @@
     "stars": 5,
     "traits": [
       "barrier"
-    ]
+    ],
+    "summons": [
+      {
+        "name": "Magic Amplifier ET001",
+        "range": "033"
+      }
+    ],
+    "summonSP": 1
   },
   {
     "id": "Zenith_1",
@@ -8862,7 +9199,8 @@
         "to": "enemy",
         "when": "first",
         "key": "dispel",
-        "value": 1
+        "value": 1,
+        "allBuffs": true
       }
     ],
     "target": "front",
@@ -8952,7 +9290,7 @@
     ],
     "burst": [
       {
-        "label": "DMG +200%,Increase skill range",
+        "label": "DMG +200%, Increase skill range",
         "delta": {
           "VALUE1": 200,
           "SP": 2
@@ -8995,6 +9333,13 @@
         "type": "normal",
         "hits": 1,
         "value": "VALUE1"
+      },
+      {
+        "to": "self",
+        "when": "start",
+        "key": "buffState",
+        "label": "Target Evasion",
+        "duration": 4
       }
     ],
     "target": "front",
@@ -9097,6 +9442,14 @@
         "type": "normal",
         "hits": 2,
         "value": "VALUE1"
+      },
+      {
+        "to": "self",
+        "when": "start",
+        "key": "buffState",
+        "label": "Transformation",
+        "duration": 6,
+        "removable": false
       }
     ],
     "target": "skip",
@@ -9421,6 +9774,13 @@
         "value": "VALUE1",
         "alt": "VALUE2",
         "test": "targetIsATK"
+      },
+      {
+        "to": "self",
+        "when": "start",
+        "key": "buffState",
+        "label": "Barrier",
+        "duration": 4
       }
     ],
     "target": "front",
@@ -9508,6 +9868,13 @@
         "from": "casterHP",
         "value": "VALUE1",
         "duration": 4
+      },
+      {
+        "to": "self",
+        "when": "start",
+        "key": "buffState",
+        "label": "Taunt",
+        "duration": 2
       }
     ],
     "target": "front",
@@ -9603,7 +9970,9 @@
         "from": "received",
         "value": "VALUE2",
         "test": "counter",
-        "maxCounter": "VALUE1"
+        "maxCounter": "VALUE1",
+        "duration": -1,
+        "scope": "attacker"
       }
     ],
     "target": "front",
@@ -10040,6 +10409,15 @@
         "value": "VALUE1",
         "duration": 6,
         "area": true
+      },
+      {
+        "to": "team",
+        "when": "start",
+        "key": "buffState",
+        "label": "Barrier",
+        "duration": 6,
+        "area": true,
+        "aura": true
       }
     ],
     "resource": [
@@ -10421,14 +10799,14 @@
     ],
     "potential": [
       {
-        "label": "Extra damage per buff +10%",
+        "label": "Extra damage per target +10%",
         "delta": {
           "VALUE1": 10
         },
         "plus": false
       },
       {
-        "label": "Extra damage per buff +10%",
+        "label": "Extra damage per target +10%",
         "delta": {
           "VALUE1": 10
         },
@@ -10633,7 +11011,8 @@
         "when": "first",
         "key": "status",
         "value": 1,
-        "duration": 2
+        "duration": 2,
+        "label": "Silence"
       }
     ],
     "target": "skip",
@@ -10701,7 +11080,7 @@
         "plus": false
       },
       {
-        "label": "Base skill damage +50%",
+        "label": "Skill damage +50%",
         "delta": {
           "VALUE1": 50
         },
@@ -10901,7 +11280,7 @@
     ],
     "burst": [
       {
-        "label": "[Bonus] Apply a 100% Magic ATK Increase effect to self for 4 turns,Cooldown -2 turns",
+        "label": "[Bonus] Apply a 100% Magic ATK Increase effect to self for 4 turns, Cooldown -2 turns",
         "delta": {
           "CD": 2,
           "SP": 2
@@ -11707,14 +12086,14 @@
         "plus": false
       },
       {
-        "label": "Skill damage +5%",
+        "label": "ATK buff +5%",
         "delta": {
           "VALUE2": 5
         },
         "plus": false
       },
       {
-        "label": "Skill damage +5%",
+        "label": "ATK buff +5%",
         "delta": {
           "VALUE2": 5
         },
@@ -11941,7 +12320,7 @@
     ],
     "potential": [
       {
-        "label": "Skill damage +40%,Main target damage +20%",
+        "label": "Skill damage +40%, Main target damage +20%",
         "delta": {
           "VALUE1": 40,
           "VALUE2": 20
@@ -11971,7 +12350,7 @@
         "plus": true
       },
       {
-        "label": "Basic DMG +30%,Main Target DMG +50%",
+        "label": "Basic DMG +30%, Main Target DMG +50%",
         "delta": {
           "VALUE1": 30,
           "VALUE2": 50,
@@ -11980,7 +12359,7 @@
         "plus": false
       },
       {
-        "label": "Basic DMG +30%,Main Target DMG +50%",
+        "label": "Basic DMG +30%, Main Target DMG +50%",
         "delta": {
           "VALUE1": 30,
           "VALUE2": 50,
@@ -12189,6 +12568,14 @@
         "value": "SUMMON",
         "hits": 2,
         "type": "normal"
+      },
+      {
+        "to": "self",
+        "when": "start",
+        "key": "buffState",
+        "label": "Barrier",
+        "duration": 4,
+        "plus": true
       }
     ],
     "target": "skip",
@@ -12196,6 +12583,16 @@
     "stars": 5,
     "traits": [
       "barrier"
+    ],
+    "summons": [
+      {
+        "name": "Persona of Worship",
+        "range": "052"
+      },
+      {
+        "name": "Persona of Slander",
+        "range": "005"
+      }
     ]
   },
   {
@@ -12289,7 +12686,13 @@
     ],
     "target": "skip",
     "range": "007",
-    "stars": 5
+    "stars": 5,
+    "summons": [
+      {
+        "name": "Bunny Spectre",
+        "range": "011"
+      }
+    ]
   },
   {
     "id": "Morpeah_3",
@@ -12304,7 +12707,7 @@
       "cd": 50
     },
     "skill": "Black Order",
-    "skillText": "Deal Magic DMG to the enemy equal to {VALUE1}% of your Magic ATK. Apply Concentrated Fire to the Main Target enemy for2 turn(s). Apply a {VALUE2}% Summons Vulnerability to the enemy for 2 turn(s).",
+    "skillText": "Deal Magic DMG to the enemy equal to {VALUE1}% of your Magic ATK. Apply Concentrated Fire to the Main Target enemy for 2 turn(s). Apply a {VALUE2}% Summons Vulnerability to the enemy for 2 turn(s).",
     "levels": [
       {
         "SP": 3,
@@ -12736,6 +13139,13 @@
         "type": "normal",
         "hits": 1,
         "value": "VALUE3"
+      },
+      {
+        "to": "self",
+        "when": "start",
+        "key": "debuffState",
+        "label": "Vulnerability",
+        "duration": 4
       }
     ],
     "target": "skip",
@@ -13436,7 +13846,8 @@
         "if": "stateStackAtLeast",
         "key": "step",
         "value": "VALUE3",
-        "duration": 2
+        "duration": 2,
+        "threshold": 24
       },
       {
         "to": "enemy",
@@ -13578,6 +13989,14 @@
         "value": "VALUE2",
         "threshold": 10,
         "duration": "VALUE1"
+      },
+      {
+        "to": "team",
+        "when": "start",
+        "key": "buffState",
+        "label": "Heal over Time",
+        "duration": 4,
+        "healing": true
       }
     ],
     "target": "front",
@@ -13886,7 +14305,9 @@
         "hits": 1,
         "value": "VALUE1",
         "test": "counter",
-        "maxCounter": "VALUE2"
+        "maxCounter": "VALUE2",
+        "duration": -1,
+        "scope": "all"
       }
     ],
     "target": "front",
@@ -14092,7 +14513,7 @@
         "plus": false
       },
       {
-        "label": "Conditional skill damage +20%",
+        "label": "Extra damage per debuff +20%",
         "delta": {
           "VALUE2": 20
         },
@@ -14370,7 +14791,7 @@
         "plus": false
       },
       {
-        "label": "Extra damage per target +10%",
+        "label": "Skill damage +10%",
         "delta": {
           "VALUE3": 10
         },
@@ -14515,6 +14936,13 @@
         "type": "normal",
         "hits": 2,
         "value": "VALUE1"
+      },
+      {
+        "to": "self",
+        "when": "start",
+        "key": "buffState",
+        "label": "Barrier",
+        "duration": 2
       }
     ],
     "resource": [
@@ -14869,7 +15297,7 @@
         "range": "063"
       },
       {
-        "label": "Additional Skill damage +8%",
+        "label": "Extra damage per additional SP consumed +8%",
         "delta": {
           "VALUE2": 8
         },
@@ -14973,7 +15401,7 @@
         "plus": false
       },
       {
-        "label": "Additional Skill damage +4%",
+        "label": "Extra damage per target +4%",
         "delta": {
           "VALUE2": 4
         },
@@ -14982,7 +15410,7 @@
     ],
     "burst": [
       {
-        "label": "Bonus DMG per Target +40%,SP Recovery +1 per target",
+        "label": "Bonus DMG per Target +40%, SP Recovery +1 per target",
         "delta": {
           "VALUE2": 40,
           "VALUE3": 1,
@@ -15118,6 +15546,14 @@
         "key": "matk",
         "value": "VALUE2",
         "duration": "VALUE3"
+      },
+      {
+        "to": "self",
+        "when": "start",
+        "key": "buffState",
+        "label": "Evasion",
+        "duration": -1,
+        "takenLimit": "VALUE1"
       }
     ],
     "target": "front",
@@ -15427,7 +15863,7 @@
       },
       {
         "to": "enemy",
-        "when": "start",
+        "when": "first",
         "key": "mark",
         "type": "normal",
         "hits": 1,
@@ -15621,14 +16057,14 @@
         "plus": false
       },
       {
-        "label": "Extra damage per buff +15%",
+        "label": "Extra damage per SP consumed +15%",
         "delta": {
           "VALUE2": 15
         },
         "plus": false
       },
       {
-        "label": "Extra damage per buff +15%",
+        "label": "Extra damage per SP consumed +15%",
         "delta": {
           "VALUE2": 15
         },
@@ -15737,7 +16173,7 @@
     ],
     "burst": [
       {
-        "label": "DMG +200%,Increase skill range",
+        "label": "DMG +200%, Increase skill range",
         "delta": {
           "VALUE1": 200,
           "SP": 2
@@ -15746,7 +16182,7 @@
         "range": "065"
       },
       {
-        "label": "DMG +300%,Main Target DMG +300%",
+        "label": "DMG +300%, Main Target DMG +300%",
         "delta": {
           "VALUE1": 300,
           "VALUE2": 300,
@@ -15755,7 +16191,7 @@
         "plus": false
       },
       {
-        "label": "DMG +300%,Main Target DMG +300%",
+        "label": "DMG +300%, Main Target DMG +300%",
         "delta": {
           "VALUE1": 300,
           "VALUE2": 300,
@@ -15863,7 +16299,7 @@
     ],
     "burst": [
       {
-        "label": "Conditional DMG dealt to targets with DoT +200%,Frostbite DMG +65%",
+        "label": "Conditional DMG dealt to targets with DoT +200%, Frostbite DMG +65%",
         "delta": {
           "VALUE2": 200,
           "VALUE3": 65,
@@ -15872,7 +16308,7 @@
         "plus": false
       },
       {
-        "label": "Conditional DMG dealt to targets with DoT +200%,Frostbite DMG +65%",
+        "label": "Conditional DMG dealt to targets with DoT +200%, Frostbite DMG +65%",
         "delta": {
           "VALUE2": 200,
           "VALUE3": 65,
@@ -16039,7 +16475,7 @@
       "cd": 50
     },
     "skill": "Blessing of Purification",
-    "skillText": "Apply an Augmentation effect to allies for {VALUE2} turn(s), increasing their damage dealt by {VALUE1}%. Absorb Debuffs from allies. For each debuff absorbed, grant that ally 1 stacks of 10% Augmentation for {VALUE3} turn(s). Can stack up to 15 times.",
+    "skillText": "Apply an Augmentation effect to allies for {VALUE2} turn(s), increasing their damage dealt by {VALUE1}%. Absorb Debuffs from allies. For each debuff absorbed, grant allies 1 stacks of 10% Augmentation for {VALUE3} turn(s). Can stack up to 15 times.",
     "levels": [
       {
         "SP": 4,
@@ -16107,7 +16543,32 @@
         "plus": false
       }
     ],
-    "burst": [],
+    "burst": [
+      {
+        "label": "Augmentation +15%",
+        "delta": {
+          "VALUE1": 15,
+          "SP": 1
+        },
+        "plus": false
+      },
+      {
+        "label": "Augmentation +15%",
+        "delta": {
+          "VALUE1": 15,
+          "SP": 1
+        },
+        "plus": false
+      },
+      {
+        "label": "Absorb Augmentation Duration +2 Turns",
+        "delta": {
+          "VALUE3": 2,
+          "SP": 1
+        },
+        "plus": false
+      }
+    ],
     "effects": [
       {
         "to": "team",
@@ -16127,7 +16588,8 @@
         "test": "perDebuff",
         "max": 15,
         "duration": "VALUE3",
-        "area": true
+        "area": true,
+        "absorb": true
       }
     ],
     "target": "skip",
@@ -16306,7 +16768,7 @@
     ],
     "burst": [
       {
-        "label": "[Bonus][Priority] Apply -50% Magic Resistance to the enemy for 4 turns,Attack +1 time(s)",
+        "label": "[Bonus][Priority] Apply -50% Magic Resistance to the enemy for 4 turns, Attack +1 time(s)",
         "delta": {
           "HIT1": 1,
           "SP": 2
@@ -16446,6 +16908,14 @@
         "key": "cd",
         "value": "VALUE2",
         "duration": 6
+      },
+      {
+        "to": "self",
+        "when": "start",
+        "key": "buffState",
+        "label": "Transformation",
+        "duration": 6,
+        "removable": false
       }
     ],
     "target": "front",
@@ -16519,14 +16989,14 @@
         "plus": false
       },
       {
-        "label": "Barrier  +10%",
+        "label": "Barrier +10%",
         "delta": {
           "VALUE3": 10
         },
         "plus": false
       },
       {
-        "label": "Barrier  +10%",
+        "label": "Barrier +10%",
         "delta": {
           "VALUE3": 10
         },
@@ -16568,7 +17038,25 @@
         "filter": "all",
         "value": "VALUE1",
         "max": 8,
-        "duration": "VALUE2"
+        "duration": "VALUE2",
+        "triggerDuration": -1,
+        "triggerLimit": 8,
+        "scope": "fiendHead"
+      },
+      {
+        "to": "self",
+        "when": "start",
+        "key": "buffState",
+        "label": "Barrier",
+        "duration": 6
+      },
+      {
+        "to": "self",
+        "when": "start",
+        "key": "buffState",
+        "label": "On Attacked",
+        "duration": -1,
+        "takenLimit": 8
       }
     ],
     "target": "front",
@@ -16700,6 +17188,13 @@
         "hits": "HIT1",
         "value": "VALUE3",
         "guard": 0
+      },
+      {
+        "to": "self",
+        "when": "start",
+        "key": "buffState",
+        "label": "Revive",
+        "duration": 4
       }
     ],
     "target": "front",
@@ -17187,7 +17682,8 @@
         "stacking": true,
         "value": "VALUE2",
         "max": 99,
-        "duration": 4
+        "duration": 4,
+        "triggerDuration": 4
       },
       {
         "to": "self",
@@ -17197,6 +17693,20 @@
         "from": "power",
         "value": 200,
         "duration": 4
+      },
+      {
+        "to": "self",
+        "when": "start",
+        "key": "buffState",
+        "label": "On Attacked · ATK",
+        "duration": 4
+      },
+      {
+        "to": "self",
+        "when": "start",
+        "key": "buffState",
+        "label": "On Attacked · Cooldown",
+        "duration": 2
       }
     ],
     "target": "skip",
@@ -17204,7 +17714,8 @@
     "resource": [
       {
         "kind": "cdTaken",
-        "n": 2
+        "n": 2,
+        "duration": 2
       }
     ],
     "stars": 5
@@ -17277,7 +17788,7 @@
         "plus": false
       },
       {
-        "label": "Property DMG effect +2 turns",
+        "label": "Property DMG buff duration +2 turns",
         "delta": {
           "VALUE2": 2
         },
@@ -17332,6 +17843,24 @@
         "type": "normal",
         "hits": 2,
         "value": "VALUE1"
+      },
+      {
+        "to": "self",
+        "when": "start",
+        "key": "debuffState",
+        "label": "Heal Immunity",
+        "duration": 2,
+        "healImmune": true,
+        "removable": false
+      },
+      {
+        "to": "self",
+        "when": "start",
+        "key": "debuffState",
+        "label": "DEF / Magic Resistance Reduction",
+        "duration": 2,
+        "weakening": true,
+        "burst": 2
       }
     ],
     "target": "skip",
@@ -17524,7 +18053,7 @@
     ],
     "burst": [
       {
-        "label": "DMG +100%,Increase skill range",
+        "label": "DMG +100%, Increase skill range",
         "delta": {
           "VALUE1": 100,
           "SP": 2
@@ -17678,6 +18207,14 @@
         "type": "normal",
         "hits": 1,
         "value": "VALUE3"
+      },
+      {
+        "to": "self",
+        "when": "start",
+        "key": "buffState",
+        "label": "Evasion",
+        "duration": -1,
+        "takenLimit": "VALUE1"
       }
     ],
     "target": "front",
@@ -17776,7 +18313,7 @@
     ],
     "burst": [
       {
-        "label": "Bleed DMG +175%,Bloodfever Stack +2",
+        "label": "Bleed DMG +175%, Bloodfever Stack +2",
         "delta": {
           "VALUE4": 175,
           "VALUE2": 2,
@@ -18048,6 +18585,11 @@
         "from": "power",
         "value": 150,
         "duration": 4
+      },
+      {
+        "to": "team",
+        "when": "end",
+        "key": "cleanDots"
       }
     ],
     "target": "skip",
@@ -18133,7 +18675,8 @@
         "when": "first",
         "key": "status",
         "value": 1,
-        "duration": 2
+        "duration": 2,
+        "label": "Silence"
       }
     ],
     "resource": [
@@ -18304,7 +18847,8 @@
         "when": "first",
         "key": "status",
         "value": 1,
-        "duration": "VALUE2"
+        "duration": "VALUE2",
+        "label": "Silence"
       }
     ],
     "resource": [
@@ -18464,6 +19008,14 @@
         "key": "matk",
         "value": "VALUE1",
         "duration": 2
+      },
+      {
+        "to": "team",
+        "when": "start",
+        "key": "buffState",
+        "label": "Heal over Time",
+        "duration": 2,
+        "healing": true
       }
     ],
     "target": "front",
@@ -18711,7 +19263,23 @@
       }
     ],
     "burst": [],
-    "effects": [],
+    "effects": [
+      {
+        "to": "self",
+        "when": "start",
+        "key": "buffState",
+        "label": "Barrier",
+        "duration": "VALUE2"
+      },
+      {
+        "to": "self",
+        "when": "start",
+        "key": "buffState",
+        "label": "Heal over Time",
+        "duration": "VALUE2",
+        "healing": true
+      }
+    ],
     "target": "skip",
     "range": "007",
     "stars": 4,
@@ -18918,7 +19486,22 @@
       }
     ],
     "burst": [],
-    "effects": [],
+    "effects": [
+      {
+        "to": "self",
+        "when": "start",
+        "key": "buffState",
+        "label": "Evasion",
+        "duration": 2
+      },
+      {
+        "to": "self",
+        "when": "start",
+        "key": "buffState",
+        "label": "Taunt",
+        "duration": 2
+      }
+    ],
     "target": "front",
     "range": "007",
     "stars": 4,
@@ -19797,7 +20380,16 @@
       }
     ],
     "burst": [],
-    "effects": [],
+    "effects": [
+      {
+        "to": "team",
+        "when": "start",
+        "key": "buffState",
+        "label": "Heal over Time",
+        "duration": 6,
+        "healing": true
+      }
+    ],
     "target": "front",
     "range": "all",
     "stars": 3,
@@ -19867,7 +20459,15 @@
       }
     ],
     "burst": [],
-    "effects": [],
+    "effects": [
+      {
+        "to": "self",
+        "when": "start",
+        "key": "buffState",
+        "label": "Barrier",
+        "duration": "VALUE2"
+      }
+    ],
     "target": "front",
     "range": "007",
     "stars": 3,

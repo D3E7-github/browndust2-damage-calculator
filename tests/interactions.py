@@ -56,6 +56,101 @@ def exercise(browser, folder):
           return document.getAnimations().map(anim => anim.animationName || anim.id);
         }""", action)
 
+    # Database preview and the actual party must agree, without sharing edits.
+    click("catalog")
+    loc("#query").fill("Rafina")
+    assert loc(".choice").count() == 4
+    loc("#query").fill("Рафина")
+    assert loc(".choice").count() == 4
+    loc("#query").fill("Lockdown System")
+    assert loc(".choice").count() == 1
+    click("record:Rafina_4")
+    assert "Geared Patroller" in loc(".dialogHead").inner_text()
+    assert "6 SP" in loc("#record .gold").first.inner_text()
+    assert "Range 9" in loc("#record .gold").first.inner_text()
+    assert "Before Hit" in loc(".recordEffects").inner_text()
+    assert "MATK Reduction" in loc(".recordEffects").inner_text()
+    click("previewBurst:0")
+    assert "Vulnerability" not in loc(".recordEffects").inner_text()
+    assert "3 SP" in loc("#record .gold").first.inner_text()
+    close()
+    click("backLibrary")
+    click("settings:0")
+    click("pickAll")
+    loc("#query").fill("patroller")
+    click("equip:Rafina_4")
+    loc('[data-key="s.power"]').fill("1000")
+    loc('[data-key="s.cr"]').fill("0")
+    click("calc")
+    for i in range(1, 5):
+        choose("play." + str(i), "off")
+    click("tab:enemy")
+    choose("enemy.element", "none")
+    loc('[data-key="enemy.def"]').fill("0")
+    click("tab:plan")
+    assert number(loc(".damage")) == 11040
+    click("settings:0")
+    click("burst:3")
+    click("calc")
+    assert number(loc(".damage")) == 20700
+    click("teamLog")
+    assert loc(".journal details").count() == 4
+    loc(".journal summary").first.click()
+    details = loc(".journal details[open] .kv").first.inner_text()
+    assert "180% + 3 × 60% = 360%" in details, details
+    for term in ["ATK Reduction", "MATK Reduction", "Vulnerability"]:
+        assert term in details, details
+    close()
+    click("turn:1")
+    assert loc('[data-key="play.0"] option[value="Rafina_4"]').is_disabled()
+    click("turn:0")
+    click("settings:0")
+    click("pickAll")
+    click("equip:Granhildr_1")
+    click("calc")
+    loc("#incomingRules summary").click()
+    loc('[data-key="turnTaken.0"]').fill("2")
+    loc('[data-key="turnReceived.0"]').fill("500")
+    assert js("battle.turns[0].rows.filter(h=>h.label==='Counter').length") == 2
+    click("turn:1")
+    assert loc('[data-key="turnTaken.0"]').input_value() == "0"
+    click("copyTurn")
+    assert loc('[data-key="turnTaken.0"]').input_value() == "2"
+    loc('[data-key="turnTaken.0"]').fill("1")
+    page.reload()
+    loc("#incomingRules summary").click()
+    assert js("battle.turns.map(t=>t.rows.filter(h=>h.label==='Counter').length)") == [2, 1]
+    assert loc('[data-key="turnReceived.0"]').input_value() == "500"
+    for w in [320, 390, 768, 1280]:
+        page.set_viewport_size(dict(width=w, height=800))
+        no_overflow()
+        assert loc("#incomingRules").evaluate("el=>el.scrollWidth <= el.clientWidth + 1")
+    click("resetIncoming")
+    assert loc('[data-key="turnTaken.0"]').input_value() == "0"
+    click("turn:0")
+    assert loc('[data-key="turnTaken.0"]').input_value() == "2"
+    click("settings:0")
+    click("pickAll")
+    click("equip:Morpeah_1")
+    click("calc")
+    click("tab:board")
+    choose("pattern", "full")
+    loc("#summonCenters summary").click()
+    choose("summonAnchor.0", "cell5")
+    choose("summonAnchor.1", "cell0")
+    assert js("battle.party[0].area.perSummon") == [[1, 5, 9], [0, 1, 2]]
+    page.reload()
+    assert js("battle.party[0].area.perSummon") == [[1, 5, 9], [0, 1, 2]]
+    click("tab:board")
+    click("brush:empty")
+    click("zone:5")
+    assert js("frame().summonCenters[0].cells") == [-1, 0]
+    choose("pattern", "guild")
+    assert js("!frame().summonCenters")
+    click("reset")
+    loc("#accept").click()
+    print("  Rafina, Burst, hit formulas and per-turn responses passed", flush=True)
+
     # Scope is local to results. The left panel always describes the team.
     assert "mark-turn" in motion("turn:9")
     team = [number(row) for row in loc(".roundLine > b").all()]
@@ -143,7 +238,7 @@ def exercise(browser, folder):
         assert "1 персонаж" in loc("#count").text_content()
         no_overflow()
         loc("#queryClear").click()
-        assert loc(".choice").count() == 194
+        assert loc(".choice").count() == len(json.loads((HTML.parent / "src/catalog.json").read_text()))
         loc("#query").fill("B rank helena")
         assert loc(".choice").count() == 1
         loc("#query").press("Escape")

@@ -40,11 +40,15 @@ const KEYS = {
   dispel: 'Remove Barrier',
   dispelGuard: 'Remove Energy Guard',
   cleanVuln: 'Remove Vulnerability',
+  cleanDots: 'Remove DoT',
+  removeStat: 'Remove Stat Reinforcement',
   cleanBleed: 'Remove Bleed',
   mark: 'Nightmare',
   collision: 'Knockback',
   counter: 'Counter',
   status: 'Debuff',
+  buffState: 'Buff',
+  debuffState: 'Debuff',
   summon: 'Summon',
   retention: 'Chain Retention',
   extendEnemy: 'Extend Debuffs',
@@ -60,7 +64,9 @@ const FILTERS = {
   ...ELEMENTS,
 };
 const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
-const floor = (v) => Math.floor(+v.toPrecision(14));
+// Protect exact integer boundaries from floating point drift without rounding
+// otherwise valid fractional damage up at large values.
+const floor = (v) => Math.floor(+v.toPrecision(15));
 const sum = (list, fn) => list.reduce((s, item) => s + fn(item), 0);
 const boost = (v) => Math.max(0, 1 + v / 100);
 const blankTotals = () => ({ avg: 0, min: 0, max: 0 });
@@ -87,6 +93,7 @@ function newSlot(c) {
     weak: 0,
     marks: 0,
     buffs: 0,
+    initialDots: 0,
     clean: 0,
     coverage: 0,
     exclude: [],
@@ -117,6 +124,7 @@ function defaults(data) {
       chain: 0,
       targets: 1,
       power: 1500,
+      powerBuff: 0,
       magic: false,
       dot: false,
       focus: false,
@@ -188,6 +196,8 @@ function resolve(c, s) {
       'fallback',
       'maxCounter',
       'takenLimit',
+      'triggerDuration',
+      'triggerLimit',
       'duration',
     ]) {
       if (typeof e[k] === 'string') e[k] = v[e[k]] ?? 0;
@@ -211,7 +221,7 @@ function resolve(c, s) {
   return {
     resource,
     values: v,
-    sp: Math.max(0, v.SP) + (s.id === 'Diana_3' && s.summon ? 1 : 0),
+    sp: Math.max(0, v.SP) + (s.summon ? c.summonSP || 0 : 0),
     cd: Math.max(0, v.CD),
     effects,
   };
@@ -277,18 +287,31 @@ function rangeCode(c, s) {
   for (const v of c.burst.slice(0, s.burst)) if (v.range) code = v.range;
   return code;
 }
+function activeSummons(c, s) {
+  return s.summon && s.mode === 'skill' ? c.summons || [] : [];
+}
+function rangePattern(c, s) {
+  const summons = activeSummons(c, s);
+  if (!summons.length) return PATTERNS[rangeCode(c, s)];
+  const mask = new Map();
+  for (const entry of summons) for (const offset of PATTERNS[entry.range]) mask.set(String(offset), offset);
+  return [...mask.values()];
+}
 function targeting(state, a, cells, forced = -1) {
   const { s, c, i, effects } = a,
     f = state.formation;
   if (!f?.enabled) {
-    const hits = cells.slice(0, s.coverage || cells.length);
+    const hits = cells.slice(0, s.mode === 'basic' ? 1 : s.coverage || cells.length);
     return { hits, main: state.enemy.main ? hits[0] : -1, allies: null };
   }
   const w = f.guild ? 5 : 4,
     h = f.guild ? 5 : 3,
     pos = f.positions[i];
-  const code = rangeCode(c, s);
-  const allies = shapeCells(code, pos, w, h);
+  const summons = activeSummons(c, s);
+  const code = summons[0]?.range || rangeCode(c, s);
+  const manual = f.summonCenters?.[i];
+  const anchors = manual?.id === c.id && summons.length ? manual.cells : [];
+  const allies = shapeCells(code, anchors[0] >= 0 ? anchors[0] : pos, w, h);
   const isOffensive = effects.some((e) => e.to === 'enemy' || e.key === 'counter');
   if (!isOffensive) return { hits: [], main: -1, allies };
   const lane = Math.floor(pos / w);
@@ -297,14 +320,23 @@ function targeting(state, a, cells, forced = -1) {
   const row = cells.filter((x) => Math.floor(x / w) === Math.floor(nearest / w));
   const auto = row[c.target === 'skip' && row.length > 1 ? 1 : 0];
   const main = cells.includes(f.aim[i]) ? f.aim[i] : cells.includes(forced) ? forced : auto;
+  if (summons.length) {
+    const perSummon = summons.map((summon, j) =>
+      shapeCells(summon.range, cells.includes(anchors[j]) ? anchors[j] : main, w, h).filter((k) =>
+        cells.includes(k),
+      ),
+    );
+    const hits = cells.filter((k) => perSummon.some((area) => area.includes(k)));
+    return { hits, main: cells.includes(anchors[0]) ? anchors[0] : main, allies, perSummon };
+  }
   const area = shapeCells(code, main, w, h);
   const hits = cells.filter((k) => area.includes(k));
   return { hits, main, allies };
 }
-function inRange(state, source, slot) {
+function inRange(state, source, slot, aura = source.c.aura) {
   const f = state.formation;
   if (!f?.enabled) return true;
-  if (source.c.aura) {
+  if (aura) {
     const w = f.guild ? 5 : 4,
       h = f.guild ? 5 : 3;
     return shapeCells(rangeCode(source.c, source.s), f.positions[source.i], w, h).includes(f.positions[slot]);
@@ -359,7 +391,8 @@ function runBattle(state, data) {
     ready: new Map(),
     resources: [],
     fields: new Map(),
-    acceleration: new Map(),
+    allies: team.map(() => []),
+    reactions: [],
     focus: -1,
     focusUntil: 0,
   };
@@ -435,35 +468,29 @@ function settleRampage(participants, result, timing) {
   }
 }
 
-// Count distinct affected cells before each action, including cells outside
-// the attacker's range. A single target with two stat reductions counts once.
-function countResonance(order, session, mods) {
-  const weakening = new Set(['downDEF', 'downMDEF', 'downATK', 'downMATK']);
-  const weakened = new Set(mods.downDEF || mods.downMDEF ? session.cells : []);
-  const marked = new Set();
-  for (const [cell, field] of session.fields) {
-    for (const effect of field.active) {
-      if (effect.until <= session.time) continue;
-      if (weakening.has(effect.key) && effect.n) weakened.add(cell);
-      if (effect.key === 'ignoreEvade') marked.add(cell);
-    }
-  }
-  for (const a of order) {
-    a.weakened = weakened.size + a.s.weak;
-    a.marked = marked.size + a.s.marks;
-    for (const e of a.effects) {
-      const set = weakening.has(e.key) && e.value ? weakened : e.key === 'ignoreEvade' ? marked : null;
-      if (set) for (const cell of a.area.hits) if (!e.main || cell === a.area.main) set.add(cell);
-    }
-  }
-}
-
 function runTurn(state, data, session) {
-  const { enemy: b, mods: g } = state;
   const { round, time, plan, cells, ready } = session;
-  const party = state.team.map((_, i) => actor(plannedSlot(state, data, i, round), i, data));
   const frame = frameFor(state, round);
-  state = { ...state, formation: { ...state.formation, positions: frame.positions, aim: frame.aim } };
+  const party = state.team.map((_, i) => {
+    const s = plannedSlot(state, data, i, round);
+    const response = frame.incoming?.[i];
+    return actor(
+      s && response
+        ? { ...s, taken: response.taken ?? s.taken, received: response.received ?? s.received }
+        : s,
+      i,
+      data,
+    );
+  });
+  state = {
+    ...state,
+    formation: {
+      ...state.formation,
+      positions: frame.positions,
+      aim: frame.aim,
+      summonCenters: frame.summonCenters,
+    },
+  };
   const participants = frame.order.map((i) => party[i]).filter(Boolean);
   const order = participants.filter((a) => a.s.mode !== 'off');
   const result = {
@@ -489,7 +516,7 @@ function runTurn(state, data, session) {
       result.warnings.push(a.c.hero + ' · ' + msg);
     }
   };
-  const multi = plan.turns > 1;
+
   let focusCell = session.focusUntil > time ? session.focus : -1;
   session.resources = session.resources.filter((r) => r.until > time);
   // SP & cooldown checks use the effective range and the actual action chosen for this turn.
@@ -544,6 +571,16 @@ function runTurn(state, data, session) {
     const targets = a.area.hits.length,
       hits = sum(a.effects, (e) => (e.key === 'hit' ? e.hits : 0));
     let reduction = 0;
+    // A cleanse affects the planned SP of subsequent skills immediately.
+    // The corresponding status count is computed at execution, before removal.
+    if (a.effects.some((e) => e.absorb)) {
+      session.resources = session.resources.filter(
+        (r) =>
+          r.kind !== 'costUp' ||
+          !r.owners.some((i) => inRange(state, a, i) && !a.s.exclude.includes(party[i].c.hero)),
+      );
+    }
+    a.appliedResources = [];
     for (const r of a.resource) {
       if (r.kind === 'rampage') {
         a.rampage = 0;
@@ -553,7 +590,8 @@ function runTurn(state, data, session) {
       if (r.kind === 'cdNext') {
         pendingReduction += r.n;
       } else if (r.kind === 'cdTargets') reduction += r.n * targets;
-      else if (r.kind === 'cdTaken') reduction += r.n * a.s.taken;
+      else if (r.kind === 'cdTaken' || r.kind === 'taken')
+        continue; // Resolved after the team's actions
       else if (['discount', 'costTargets', 'costUp', 'costDown', 'end'].includes(r.kind)) {
         const owners =
           r.kind === 'discount'
@@ -563,10 +601,10 @@ function runTurn(state, data, session) {
             : [a.i];
         const delta = r.kind === 'costUp' ? r.n : r.kind === 'costTargets' ? -r.n * targets : -r.n;
         session.resources = session.resources.filter((v) => v.id !== a.c.id || v.kind !== r.kind);
-        session.resources.push({ ...r, owners, delta, id: a.c.id, until: lasts(time, r.duration) });
-      } else
-        a.gain +=
-          r.n * (r.kind === 'hits' ? Math.max(1, hits) * targets : r.kind === 'taken' ? a.s.taken : 1);
+        const modifier = { ...r, owners, delta, id: a.c.id, until: lasts(time, r.duration) };
+        session.resources.push(modifier);
+        a.appliedResources.push(modifier);
+      } else a.gain += r.n * (r.kind === 'hits' ? Math.max(1, hits) * targets : 1);
     }
     if (skill) ready.set(a.c.id, time + Math.max(0, a.cd - reduction) + 1);
     a.cooldown = skill ? Math.max(0, a.cd - reduction) : 0;
@@ -575,6 +613,9 @@ function runTurn(state, data, session) {
       session.focus = focusCell = a.area.main;
       session.focusUntil = lasts(time, focus.duration);
     }
+    for (const e of a.effects)
+      if (e.key === 'extendEnemy' && !e.own && a.area.hits.includes(focusCell) && session.focusUntil > time)
+        session.focusUntil += e.value;
     result.sp += a.cost;
     result.remaining -= a.cost;
     result.shortfall = Math.max(result.shortfall, -result.remaining);
@@ -584,525 +625,743 @@ function runTurn(state, data, session) {
     result.restored += a.gain;
   }
   if (participants.some((a) => a.rampage === 0)) settleRampage(participants, result, plan.rampage);
-  if (order.some((a) => a.effects.some((e) => ['perStatWeakeningTarget', 'perMarkTarget'].includes(e.test))))
-    countResonance(order, session, g);
-  const deferred = clamp(
-    sum(session.resources, (r) =>
-      r.kind === 'end' ? r.n * Math.min(multi ? plan.stride : 1, r.until - time) : 0,
-    ),
-    0,
-    MAX_SP - result.remaining,
-  );
-  result.restored += deferred;
-  result.remaining += deferred;
-  // The engine visits one cell at a time. Resolve a shared shield in action
-  // order, separating damage before and after the first hit of each skill.
-  // Acceleration belongs to its owner. A hit covering several cells grants
-  // the largest chain increase of that hit once, even when the owner moves.
-  for (const a of order) {
-    const trigger = a.effects.find((e) => e.when === 'gain' && e.triggerDuration);
-    let record = session.acceleration.get(a.i);
-    if (record) record.stacks = record.stacks.filter((x) => x.until > time);
-    if (trigger) {
-      const stacks = record?.stacks || [];
-      if (!stacks.length && a.s.stacks) stacks.push({ n: a.s.stacks, until: lasts(time, trigger.duration) });
-      record = { trigger, source: a, until: lasts(time, trigger.triggerDuration), stacks };
-      session.acceleration.set(a.i, record);
+
+  return executeTurn(state, session, result, order, nextAttacker, warn);
+}
+
+// Allies carry one set of effects independently of the cells they attack.
+// Enemy effects, DoT and Chain belong to a cell. Resolve a hit across its
+// entire range before triggering any "after first hit" or "after hit" effects.
+function executeTurn(state, session, result, order, nextAttacker, warn) {
+  const { enemy: b, mods: g } = state;
+  const { cells, time, round, plan, allies } = session;
+  const { party } = result;
+  const shared = state.formation?.enabled;
+  const multi = plan.turns > 1;
+  let now = time;
+  const alive = (z) => z.until > now;
+  const fields = cells.map((cell, target) => {
+    const prev = session.fields.get(cell);
+    const f = {
+      cell,
+      target,
+      rows: [],
+      weakPoint: shared ? state.formation.cells[cell] : b.weak,
+      chain: round ? prev.retained : b.chain,
+      manualVuln: prev?.manualVuln ?? true,
+      dispelled: prev?.dispelled ?? false,
+      powerBuff: prev?.powerBuff ?? b.powerBuff ?? 0,
+      barrier: prev?.barrier ?? b.barrier,
+      guard: prev?.guard ?? b.guard,
+      lost: prev?.lost || 0,
+      bleedBase: prev?.bleedBase ?? b.bleed,
+      active: prev?.active.filter(alive) ?? [],
+      dots: prev?.dots.filter(alive) ?? [],
+      marks: prev?.marks.filter(alive) ?? [],
+    };
+    session.fields.set(cell, f);
+    return f;
+  });
+  for (let i = 0; i < allies.length; i++) allies[i] = allies[i].filter(alive);
+  if (!round)
+    for (const a of party)
+      if (a?.s.initialDots)
+        allies[a.i].push({
+          key: 'debuffState',
+          label: 'Incoming DoT',
+          source: a,
+          owner: a.i,
+          index: 'initialDots',
+          harmful: true,
+          dotCount: a.s.initialDots,
+          n: 0,
+          until: Infinity,
+        });
+  session.reactions = session.reactions.filter(alive);
+  const targetFields = (a) => a.area.hits.map((cell) => session.fields.get(cell)).filter(Boolean);
+  const isMain = (a, f) => a.area.main === f?.cell;
+  const focus = (f) => b.focus || f.active.some((z) => z.key === 'focus' && alive(z));
+  const hasDot = (f) => !!(f.bleedBase || b.dot || f.dots.some(alive));
+  const stacksOfBleed = (f) =>
+    f.bleedBase + sum(f.dots, (d) => (alive(d) && d.e.dot === 'bleed' ? d.stacks : 0));
+  const vulnerable = (f) =>
+    (f.manualVuln && g.vuln + g.mag + g.phys + g.dot > 0) ||
+    f.active.some((z) => z.key === 'vuln' && alive(z));
+  function allyEffects(i) {
+    return allies[i].filter((z) => alive(z) && (!z.aura || inRange(state, z.source, i, true)));
+  }
+  function buffs(a, f, dot = false, magic = a.c.magic) {
+    const valid = (z) =>
+      (!z.filter ||
+        z.filter === 'all' ||
+        z.filter === a.c.element ||
+        z.filter === (magic ? 'magic' : 'physical') ||
+        (dot && z.filter === 'dot') ||
+        (!dot && z.filter === 'basic' && a.s.mode === 'basic') ||
+        (z.filter === 'summon' && a.effects.some((e) => e.summoned))) &&
+      (!z.limit || (z.limit === 'under' ? (f?.chain || 0) <= z.threshold : (f?.chain || 0) >= z.threshold));
+    const list = allyEffects(a.i).filter(valid);
+    if (f) for (const z of f.active) if (alive(z) && valid(z)) list.push(z);
+    return list;
+  }
+  const total = (list, key) => sum(list, (z) => (z.key === key ? z.n : 0));
+  const atk = (a, list) =>
+    floor(a.s.power * boost((a.c.magic ? g.matk : g.atk) + total(list, a.c.magic ? 'matk' : 'atk')));
+  const gain = (a, f) => 1 + g.chain + a.s.bonusChain + total(buffs(a, f), 'chain');
+  const statKeys = ['atk', 'matk', 'cr', 'cd', 'prop'];
+  const weakening = ['downATK', 'downMATK', 'downDEF', 'downMDEF'];
+  // A single icon can change two stats. Numerical filters affect damage,
+  // not whether the icon exists. Domain fields aren't unit statuses.
+  function grouped(list) {
+    const unique = new Map();
+    for (const z of list) {
+      if (z.domain || !alive(z)) continue;
+      const key = z.group || z;
+      if (!unique.has(key)) unique.set(key, z);
     }
-    if (record) {
-      a.acceleration = sum(record.stacks, (x) => x.n);
-      if (record.until > time) a.chainGains = [];
+    return [...unique.values()];
+  }
+  const effectName = (z) => z.source.c.hero + ' · ' + (z.label || KEYS[z.key]);
+  function buffNames(a) {
+    const names = grouped(allyEffects(a.i).filter((z) => !z.harmful)).map(effectName);
+    for (const k of [...statKeys, 'amp', 'chain']) if (g[k] > 0) names.push(KEYS[k]);
+    if (a.s.amp > 0) names.push('Augmentation · ' + a.c.hero);
+    if (a.s.guard > 0) names.push('Energy Guard');
+    if (a.s.bonusChain > 0) names.push('Chain Reinforcement');
+    return names;
+  }
+  function debuffNames(f) {
+    const names = grouped(f.active.filter((z) => z.key !== 'focus')).map(effectName);
+    if (focus(f)) names.push('Concentrated Fire');
+    for (const m of f.marks) if (alive(m)) names.push(m.a.c.hero + ' · Nightmare');
+    for (const d of f.dots) if (alive(d)) names.push(d.a.c.hero + ' · ' + dotName(d.e));
+    if (b.dot) names.push('DoT');
+    if (f.bleedBase > 0) names.push('Bleed');
+    if (g.downDEF > 0) names.push('DEF Reduction');
+    if (g.downMDEF > 0) names.push('Magic Resistance Reduction');
+    if (f.manualVuln) {
+      if (g.vuln > 0) names.push('Vulnerability');
+      if (g.phys > 0) names.push('Physical Vulnerability');
+      if (g.mag > 0) names.push('Magic Vulnerability');
+      if (g.dot > 0) names.push('DoT Vulnerability');
+    }
+    return names;
+  }
+  const countBuffs = (a) => buffNames(a).length + a.s.buffs;
+  const debuffs = (f) => debuffNames(f).length + b.debuffs;
+  function check(test, a, e, f) {
+    switch (test) {
+      case 'isMainTarget':
+        return isMain(a, f);
+      case 'chainMulti':
+        return (f.chain + gain(a, f)) % e.threshold === 0;
+      case 'chainOver':
+        return f.chain + gain(a, f) >= e.threshold;
+      case 'chainUnder':
+        return f.chain + gain(a, f) <= e.threshold;
+      case 'chainOver6':
+        return f.chain + gain(a, f) >= 6;
+      case 'isUnderTarget':
+        return focus(f);
+      case 'targetIsATK':
+        return !b.magic;
+      case 'debuffCountThreshold':
+        return debuffs(f) >= e.threshold;
+      case 'buffCountThreshold':
+        return countBuffs(a) >= e.threshold;
+      case 'hitTargetUnderDot':
+        return targetFields(a).some(hasDot);
+      case 'isUnderDot':
+        return hasDot(f);
+      case 'isVulnerability':
+        return vulnerable(f);
+      case 'stateStackAtLeast':
+        return a.acceleration >= e.threshold;
+      case 'hasStatBuffs':
+        return a.statsAtStart;
+      case 'noStatBuffs':
+        return !a.statsAtStart;
+      case 'hasAugmentationBuffs':
+        return a.ampAtStart;
+      case 'noAugmentationBuffs':
+        return !a.ampAtStart;
+      default:
+        return false;
     }
   }
-  const shared = state.formation?.enabled;
-  const damageByStage = Array(order.length * 2 + 1).fill(0);
-  let dispelStage = Infinity;
-  // Every boss part has its own debuffs, chain and DoT clock.
-  for (let target = 0; target < cells.length; target++) {
-    const cell = cells[target],
-      prev = session.fields.get(cell);
-    const weakPoint = state.formation?.enabled ? state.formation.cells[cell] : b.weak;
-    let stage = 0;
-    let main = false,
-      now = time;
-    let manualVuln = prev?.manualVuln ?? true,
-      chain = round ? prev?.retained || 0 : b.chain,
-      barrier = prev?.barrier ?? b.barrier,
-      guard = prev?.guard ?? b.guard;
-    let active = (prev?.active || []).filter((z) => z.until > time),
-      dots = (prev?.dots || []).filter((z) => z.until > time),
-      marks = (prev?.marks || []).filter((z) => z.until > time),
-      lost = prev?.lost || 0,
-      otherDot = b.dot,
-      extraDebuffs = b.debuffs;
-    for (const [owner, record] of session.acceleration) {
-      const a = party[owner];
-      if (!a) continue;
-      const e = record.trigger;
-      let stacks = a.acceleration ?? sum(record.stacks, (x) => (x.until > time ? x.n : 0));
-      if (!stacks && !a.chainGains) continue;
-      active.push({
-        ...e,
-        owner,
-        source: record.source,
-        n: Math.min(stacks, e.max) * e.value,
-        until: time + plan.stride,
-      });
+  function units(a, e, f) {
+    switch (e.test) {
+      case 'perTarget':
+        return a.area.hits.length;
+      case 'perBuff':
+        return countBuffs(a);
+      case 'perDebuff':
+        return e.absorb ? a.absorbed : debuffs(f);
+      case 'perMarkTarget':
+        return (
+          a.s.marks + fields.filter((x) => x.active.some((z) => z.key === 'ignoreEvade' && alive(z))).length
+        );
+      case 'perStatWeakeningTarget':
+        return (
+          a.s.weak +
+          fields.filter(
+            (x) =>
+              g.downDEF || g.downMDEF || x.active.some((z) => weakening.includes(z.key) && z.n && alive(z)),
+          ).length +
+          allies.filter((list) => list.some((z) => z.weakening && alive(z))).length
+        );
+      case 'perCostSp':
+        return e.spSource === 'rampage' ? a.rampage : a.cost;
+      case 'perHitTargetDot':
+        return sum(
+          targetFields(a),
+          (x) => x.dots.filter(alive).length + Number(b.dot) + Number(x.bleedBase > 0),
+        );
+      case 'perStatusTotal':
+        return a.s.id === 'Valze_1'
+          ? sum(allyEffects(a.i), (z) => (z.group === 'Bloodfever' ? z.stacks : 0))
+          : stacksOfBleed(f);
+      default:
+        return e.count ?? 1;
     }
-    let bleed = (prev?.bleedBase ?? b.bleed) + sum(dots, (d) => (d.e.dot === 'bleed' ? d.stacks : 0));
-    let bleedBase = prev?.bleedBase ?? b.bleed;
-    const focus = () => b.focus || active.some((z) => z.key === 'focus');
-    const hasDot = () => bleed > 0 || otherDot || dots.length > 0;
-    const isVulnerable = () =>
-      (manualVuln && g.vuln + g.mag + g.phys + g.dot > 0) || active.some((z) => z.key === 'vuln');
-    const groups = (list) => new Set(list.map((z) => z.group || z)).size;
-    const debuffs = () =>
-      extraDebuffs +
-      groups(active.filter((z) => z.to === 'enemy' && z.key !== 'focus')) +
-      marks.length +
-      dots.length +
-      Number(otherDot) +
-      Number(focus()) +
-      Number(bleedBase > 0);
-    const matches = (z, a, dot) =>
-      !z.filter ||
-      z.filter === 'all' ||
-      z.filter === a.c.element ||
-      z.filter === (a.c.magic ? 'magic' : 'physical') ||
-      (dot && z.filter === 'dot') ||
-      (!dot && z.filter === 'basic' && a.s.mode === 'basic') ||
-      (z.filter === 'summon' && a.effects.some((e) => e.summoned));
-    function buffs(a, dot = false) {
-      return active.filter(
-        (z) =>
-          (z.since ?? 0) <= now &&
-          z.until > now &&
-          (z.to === 'enemy' ||
-            (z.to === 'team' &&
-              (!z.area || inRange(state, z.source, a.i)) &&
-              !z.source.s.exclude.includes(a.c.hero)) ||
-            z.owner === a.i) &&
-          (!z.onlyLight || a.c.element === 'light') &&
-          matches(z, a, dot) &&
-          (!z.limit || (z.limit === 'under' ? chain <= z.threshold : chain >= z.threshold)),
-      );
+  }
+  function amount(a, e, f) {
+    const n = e.value ?? 0;
+    if (e.reduce) return (isMain(a, f) ? e.alt : n) - e.per * a.area.hits.length;
+    if (e.alt != null) return check(e.test, a, e, f) ? e.alt : n;
+    if (e.per == null) return n;
+    const count = units(a, e, f);
+    if (e.test === 'perStatusTotal') return count ? count * e.per : e.fallback || 0;
+    return n + e.per * Math.min(e.max ?? Infinity, count * (e.mult ?? 1));
+  }
+  function scaling(a, e, f, coef) {
+    if (e.per == null && e.test !== 'debuffCountThreshold') return null;
+    const statuses =
+      e.test === 'perBuff'
+        ? buffNames(a)
+        : ['perDebuff', 'debuffCountThreshold'].includes(e.test)
+          ? debuffNames(f)
+          : [];
+    const extra = e.test === 'perBuff' ? a.s.buffs : b.debuffs;
+    if (extra && ['perDebuff', 'perBuff', 'debuffCountThreshold'].includes(e.test))
+      statuses.push((e.test === 'perBuff' ? 'Other Buffs' : 'Other Debuffs') + ' × ' + extra);
+    const count = e.test === 'debuffCountThreshold' ? debuffs(f) : units(a, e, f);
+    const label = {
+      perDebuff: 'Debuff',
+      perBuff: 'Buff',
+      perCostSp: 'SP',
+      perTarget: 'Targets',
+      perStatusTotal: a.s.id === 'Valze_1' ? 'Bloodfever' : 'Bleed',
+      debuffCountThreshold: 'Debuff',
+    }[e.test];
+    const base = e.test === 'perStatusTotal' ? 0 : e.reduce && isMain(a, f) ? e.alt : e.value;
+    return { label, count, base, coef, per: e.per, reduce: e.reduce, threshold: e.threshold, statuses };
+  }
+  function recipients(a, e) {
+    if (e.to === 'next') {
+      const next = nextAttacker(a);
+      return next ? [next] : [];
     }
-    const total = (list, key) => sum(list, (z) => (z.key === key ? z.n : 0));
-    const atk = (a, list) =>
-      floor(a.s.power * boost((a.c.magic ? g.matk : g.atk) + total(list, a.c.magic ? 'matk' : 'atk')));
-    const countBuffs = (a) => a.s.buffs + groups(buffs(a).filter((z) => z.to !== 'enemy'));
-    const gain = (a) => 1 + g.chain + a.s.bonusChain + total(buffs(a), 'chain');
-    function check(test, a, e) {
-      switch (test) {
-        case 'isMainTarget':
-          return main;
-        case 'chainMulti':
-          return (chain + gain(a)) % e.threshold === 0;
-        case 'chainOver':
-          return chain + gain(a) >= e.threshold;
-        case 'chainUnder':
-          return chain + gain(a) <= e.threshold;
-        case 'chainOver6':
-          return chain + gain(a) >= 6;
-        case 'isUnderTarget':
-          return focus();
-        case 'targetIsATK':
-          return !b.magic;
-        case 'debuffCountThreshold':
-          return debuffs() >= e.threshold;
-        case 'buffCountThreshold':
-          return countBuffs(a) >= e.threshold;
-        case 'isUnderDot':
-        case 'hitTargetUnderDot':
-          return hasDot();
-        case 'isVulnerability':
-          return isVulnerable();
-        case 'stateStackAtLeast':
-          return (a.acceleration ?? a.s.stacks) > 24;
-        case 'hasStatBuffs':
-          return a.statsAtStart;
-        case 'noStatBuffs':
-          return !a.statsAtStart;
-        case 'hasAugmentationBuffs':
-          return a.ampAtStart;
-        case 'noAugmentationBuffs':
-          return !a.ampAtStart;
+    if (e.to !== 'team') return [a];
+    // Ordinary buffs attach at cast time. Aura recipients are evaluated from
+    // live positions on every turn, even if they started outside the area.
+    return party.filter(
+      (x) =>
+        x && !a.s.exclude.includes(x.c.hero) && (!e.area || e.aura || a.c.aura || inRange(state, a, x.i)),
+    );
+  }
+  function applyStatus(a, e, list, f, owner, increment) {
+    const same = (z) => z.source.c.id === a.c.id && z.index === e.index;
+    const pos = list.findIndex(same);
+    const old = pos >= 0 && alive(list[pos]) ? list[pos] : null;
+    let n = 0,
+      stacks = 1;
+    if (e.stacking) {
+      const delta = increment ?? units(a, e, f) * (e.mult ?? 1);
+      if (!delta) return;
+      const initial = old?.stacks ?? (e.test && e.test !== 'perHitTargetDot' ? 0 : a.s.stacks);
+      stacks = Math.min(e.max ?? 99, initial + delta);
+      n = e.per != null ? (e.value ?? 0) + e.per * stacks : e.value * stacks;
+    } else if (e.test === 'targetIsLight') n = owner.c.element === 'light' ? e.alt : e.value;
+    else n = amount(a, e, f);
+    if (e.key === 'guard' && e.from !== 'ownHP')
+      n = floor((n * (e.from === 'power' ? atk(a, buffs(a, f)) : a.s.hp)) / 100);
+    if (e.healing && list.some((z) => z.healImmune && alive(z))) return;
+    if (e.healImmune) for (let j = list.length - 1; j >= 0; j--) if (list[j].healing) list.splice(j, 1);
+    const filter = e.altFilter && check(e.test, a, e, f) ? e.altFilter : e.filter;
+    const z = {
+      ...e,
+      n,
+      stacks,
+      filter,
+      source: a,
+      owner: owner?.i,
+      until: lasts(now, e.duration),
+      harmful: e.key === 'debuffState',
+      aura: !!(e.aura || (a.c.aura && e.area)),
+    };
+    const current = list.findIndex(same);
+    if (current === -1) list.push(z);
+    else list[current] = z;
+    if (!a.events.some((v) => v.index === e.index))
+      a.events.push({ index: e.index, key: e.key, n, to: e.to, when: e.when, filter });
+  }
+  function extendAlly(a, e) {
+    for (const z of allyEffects(a.i)) {
+      if (z.harmful || z.aura || z.domain) continue;
+      z.until += e.value;
+      if (z.resource) {
+        const r = z.resource;
+        // A shared discount can be extended for one recipient only.
+        if (r.owners.length > 1) {
+          r.owners = r.owners.filter((i) => i !== a.i);
+          z.resource = { ...r, owners: [a.i], until: z.until };
+          session.resources.push(z.resource);
+        } else r.until = z.until;
+      }
+    }
+    for (const r of session.reactions) if (r.source.i === a.i && alive(r)) r.until += e.value;
+  }
+  function applyEnemy(a, e, f, increment) {
+    if ((e.main && !isMain(a, f)) || (e.if && !check(e.if, a, e, f))) return;
+    switch (e.key) {
+      case 'dispel':
+      case 'dispelGuard':
+        if (e.key === 'dispel') f.barrier = 0;
+        if (e.allBuffs) {
+          f.dispelled = true;
+          f.powerBuff = 0;
+        }
+        if (shared) {
+          session.bossHP = Math.max(0, session.bossHP - session.bossGuard);
+          session.bossGuard = 0;
+        } else f.guard = 0;
+        return;
+      case 'removeStat':
+        f.powerBuff = 0;
+        return;
+      case 'extendEnemy':
+        for (const z of [...f.active, ...f.dots, ...f.marks]) {
+          if (alive(z) && !z.domain && (!e.own || (z.source || z.a).i === a.i)) z.until += e.value;
+        }
+        return;
+      case 'cleanVuln':
+        f.manualVuln = false;
+        f.active = f.active.filter((z) => z.key !== 'vuln' || z.domain);
+        return;
+      case 'cleanBleed':
+        f.bleedBase = 0;
+        f.dots = f.dots.filter((d) => d.e.dot !== 'bleed');
+        return;
+      case 'mark':
+        f.marks = f.marks.filter((m) => m.a.c.id !== a.c.id);
+        f.marks.push({ a, e, until: lasts(now, e.duration) });
+        return;
+      default:
+        applyStatus(a, e, f.active, f, null, increment);
+    }
+  }
+  function apply(a, when, targets, only = null, increment) {
+    for (const e of only ? [only] : a.effects) {
+      if (e.when !== when || ['hit', 'dot', 'collision', 'counter', 'summon'].includes(e.key)) continue;
+      if (e.to === 'enemy') {
+        for (const f of e.domain ? fields : targets) applyEnemy(a, e, f, increment);
+        continue;
+      }
+      const main = session.fields.get(a.area.main);
+      if (e.if && !check(e.if, a, e, main)) continue;
+      if (e.key === 'extendSelf') {
+        extendAlly(a, e);
+        continue;
+      }
+      const owners = recipients(a, e);
+      if (e.key === 'cleanDots') {
+        for (const owner of owners) allies[owner.i] = allies[owner.i].filter((z) => !z.dotCount);
+        continue;
+      }
+      if (e.absorb) {
+        a.absorbed = a.s.clean;
+        for (const owner of owners) {
+          const removed = allyEffects(owner.i).filter((z) => z.harmful && z.removable !== false);
+          a.absorbed += sum(grouped(removed), (z) => z.dotCount || 1);
+          allies[owner.i] = allies[owner.i].filter((z) => !removed.includes(z));
+        }
+      }
+      for (const owner of owners) applyStatus(a, e, allies[owner.i], main, owner, increment);
+    }
+  }
+  const dotName = (e) => (e.dot ? e.dot[0].toUpperCase() + e.dot.slice(1) : 'DoT');
+  function applyDot(a, e, f, hits) {
+    const same = (d) => d.a.c.id === a.c.id && d.e.index === e.index;
+    const old = f.dots.find(same);
+    f.dots = f.dots.filter((d) => !same(d));
+    const stacks = e.stacking
+      ? Math.min(e.max || 99, (old?.stacks ?? a.s.stacks) + Math.max(1, hits))
+      : e.hits || 1;
+    const left = e.hitLimit == null ? null : e.hitLimit - hits;
+    if (left != null && left <= 0) return;
+    f.dots.push({ a, e, stacks, left, until: lasts(now, e.duration) });
+  }
+  // Acceleration gains the largest Chain increase of one hit once, regardless
+  // of area. Each group of newly acquired stacks keeps its own expiry.
+  function addAcceleration(owner, trigger, inc) {
+    const { source, e } = trigger;
+    const list = allies[owner];
+    const start = sum(list, (z) => (z.group === e.group && alive(z) ? z.stacks : 0));
+    const stacks = Math.min(inc, e.max - start);
+    if (stacks <= 0) return;
+    const until = lasts(now, e.duration);
+    const current = list.find((z) => z.group === e.group && z.until === until);
+    if (current) {
+      current.stacks += stacks;
+      current.n += stacks * e.value;
+    } else list.push({ ...e, owner, source, stacks, n: stacks * e.value, until });
+  }
+  function remember(a, e, duration, limit) {
+    const id = a.c.id + '-' + (e.kind || e.index);
+    session.reactions = session.reactions.filter((x) => x.id !== id);
+    const trigger = { id, source: a, e, left: limit ?? Infinity, until: lasts(time, duration) };
+    session.reactions.push(trigger);
+    return trigger;
+  }
+  function addMarker(a, id, owner, label, duration, harmful = false, resource = null) {
+    if (!duration) return;
+    const index = 'state-' + id;
+    const list = allies[owner];
+    const old = list.findIndex((z) => z.source.c.id === a.c.id && z.index === index);
+    if (old !== -1) list.splice(old, 1);
+    list.push({
+      key: harmful ? 'debuffState' : 'buffState',
+      label,
+      harmful,
+      source: a,
+      index,
+      n: 0,
+      resource,
+      owner,
+      until: lasts(time, duration),
+    });
+  }
+  function arm(a) {
+    for (const e of a.effects) {
+      if (e.when === 'gain' && e.triggerDuration) {
+        const trigger = remember(a, e, e.triggerDuration);
+        addMarker(a, e.index, a.i, 'Acceleration', e.triggerDuration);
+        if (!allyEffects(a.i).some((z) => z.group === e.group)) addAcceleration(a.i, trigger, a.s.stacks);
+      }
+      if (e.when === 'react') remember(a, e, e.triggerDuration, e.triggerLimit);
+      if (e.key === 'counter') {
+        remember(a, e, e.duration, e.maxCounter);
+        addMarker(a, e.index, a.i, 'Counter', e.duration);
+      }
+    }
+    for (const r of a.resource)
+      if (['taken', 'cdTaken'].includes(r.kind)) {
+        remember(a, r, r.duration);
+        if (r.kind === 'taken') addMarker(a, r.kind, a.i, 'SP Recovery', r.duration);
+      }
+    for (const r of a.appliedResources || []) {
+      const label = {
+        discount: 'SP Cost Reduction',
+        costTargets: 'SP Cost Reduction',
+        costUp: 'SP Cost Increase',
+        costDown: 'SP Cost Reduction',
+        end: 'SP Recovery',
+      }[r.kind];
+      for (const i of r.owners) addMarker(a, r.kind, i, label, r.duration, r.kind === 'costUp', r);
+    }
+    a.acceleration = sum(allyEffects(a.i), (z) => (z.when === 'gain' ? z.stacks : 0));
+  }
+  function strike(a, e, f, label, coef) {
+    const { cell, target, weakPoint, chain, manualVuln, barrier } = f;
+    const { s, c } = a,
+      dot = e.key === 'dot',
+      fromEnemy = e.from === 'atk' || e.from === 'matk',
+      magic = fromEnemy ? e.from === 'matk' : c.magic,
+      list = buffs(a, f, dot, magic),
+      type = e.alternateType && check(e.test, a, e, f) ? e.alternateType : e.type;
+    const direct = type === 'fixed' || type === 'pure',
+      physical = !magic,
+      mitigation = direct ? 0 : barrier;
+    let power = atk(a, list);
+    if (fromEnemy)
+      power =
+        b.magic === magic
+          ? floor(b.power * boost(f.powerBuff - total(list, magic ? 'downMATK' : 'downATK')))
+          : 0;
+    if (e.from === 'received') power = party[a.i].s.received;
+    if (type === 'hp') power = Math.min(g.hpCap, b.hp);
+    if (type === 'hpShield') power = Math.min(g.hpCap, s.hp);
+    if (type !== 'hp' && type !== 'hpShield' && e.from !== 'received') power = Math.min(g.atkCap, power);
+    const shield =
+      s.guard +
+      sum(list, (z) => (z.key === 'guard' ? (z.from === 'ownHP' ? floor((s.hp * z.n) / 100) : z.n) : 0));
+    const base =
+      type === 'constant'
+        ? coef
+        : floor((power * coef) / 100) + (e.guard ? floor((shield * e.guard) / 100) : 0);
+    const res = direct
+      ? 0
+      : clamp(
+          (physical
+            ? b.def - g.downDEF - total(list, 'downDEF')
+            : b.mres - g.downMDEF - total(list, 'downMDEF')) - s.pierce,
+          0,
+          90,
+        );
+    const strong = STRONG[c.element] === b.element,
+      weak = !strong && STRONG[b.element] === c.element;
+    const elem = strong ? s.prop + g.prop + total(list, 'prop') : weak ? -g.disadvantage : 0;
+    const amp = g.amp + s.amp + total(list, 'amp');
+    const vuln =
+      type === 'fixed'
+        ? 0
+        : (manualVuln ? g.vuln + (physical ? g.phys : g.mag) + (dot ? g.dot : 0) : 0) + total(list, 'vuln');
+    const canCrit = type !== 'fixed' && type !== 'constant';
+    const rawCrit = s.cr + g.cr + total(list, 'cr') - b.crRes;
+    const crit = canCrit ? clamp(rawCrit, 0, 100) : 0;
+    // Excess Crit Rate converts into Crit DMG after all rate modifiers.
+    const overflow = canCrit ? Math.round(Math.max(0, rawCrit - 100) * 600) / 100 : 0;
+    const cd = canCrit ? Math.max(0, s.cd + g.cd + total(list, 'cd') + overflow - b.cdRes) : 0;
+    const step = g.step + total(list, 'step');
+    const hitChance =
+      dot ||
+      (s.id === 'Wiggle_1' && s.mode === 'skill') ||
+      e.summoned ||
+      list.some((z) => z.key === 'ignoreEvade')
+        ? 1
+        : 1 - (f.dispelled ? 0 : b.evade) / 100;
+    function damage(isCrit) {
+      if (type === 'constant') return Math.max(1, floor(coef * boost(-mitigation)));
+      let v = floor(base * boost(isCrit ? cd : 0) * boost(-res) * boost(-mitigation) * boost(amp + vuln));
+      v = floor(v * boost(elem));
+      v = v * boost(chain * step);
+      if (weakPoint) v = floor(v * boost(weakPoint));
+      return base > 0 || dot ? Math.max(1, floor(v * boost(g.final))) : 0;
+    }
+    const min = damage(false),
+      max = damage(type !== 'fixed'),
+      avg = (min + ((max - min) * crit) / 100) * hitChance;
+    const applied = list.filter((z) => {
+      if (!z.n || type === 'constant') return false;
+      switch (z.key) {
+        case 'atk':
+        case 'matk':
+          return z.key === (physical ? 'atk' : 'matk') && !['hp', 'hpShield'].includes(type) && !e.from;
+        case 'prop':
+          return strong;
+        case 'cr':
+        case 'cd':
+          return type !== 'fixed';
+        case 'downDEF':
+        case 'downMDEF':
+          return !direct && z.key === (physical ? 'downDEF' : 'downMDEF');
+        case 'vuln':
+          return type !== 'fixed';
+        case 'guard':
+          return !!e.guard;
+        case 'downATK':
+        case 'downMATK':
+          return z.key === 'down' + e.from?.toUpperCase();
+        case 'amp':
+        case 'chain':
+        case 'step':
+        case 'ignoreEvade':
+          return true;
         default:
           return false;
       }
-    }
-    function amount(a, e) {
-      const s = a.s,
-        n = e.value;
-      if (e.alt != null && !e.reduce) return check(e.test, a, e) ? e.alt : n;
-      if (e.reduce) return (main ? e.alt : n) - e.per * a.area.hits.length;
-      if (e.per == null && !e.stacking && e.test !== 'perStatusTotal' && e.test !== 'perHitTargetDot')
-        return n;
-      const units = {
-        perTarget: a.area.hits.length,
-        perBuff: countBuffs(a),
-        perDebuff: e.to === 'team' ? s.clean : debuffs(),
-        perMarkTarget: a.marked,
-        perStatWeakeningTarget: a.weakened,
-        perCostSp: e.spSource === 'rampage' ? a.rampage : a.cost,
-        perHitTargetDot: dots.length + Number(otherDot) + Number(bleedBase > 0),
-        perStatusTotal:
-          s.id === 'Valze_1'
-            ? sum(buffs(a, true), (z) => (z.group === 'Bloodfever' && z.value ? z.n / z.value : 0))
-            : bleed,
-      }[e.test];
-      if (e.test === 'perHitTargetDot') return n * Math.min(e.max, s.stacks + units + 1);
-      if (e.test === 'perStatusTotal') return units ? units * e.per : e.fallback || 0;
-      if (e.per != null)
-        return n + (e.reduce ? -1 : 1) * e.per * Math.min(e.max ?? 1e6, (units || 0) * (e.mult || 1));
-      if (e.stacking)
-        return (
-          n *
-          Math.min(
-            e.max ?? 1e6,
-            e.when === 'react'
-              ? s.taken
-              : e.when === 'gain'
-                ? s.stacks
-                : units != null
-                  ? units
-                  : s.stacks + (e.count ?? 1),
-          )
-        );
-      return n;
-    }
-    function apply(a, when, allyOnly = false) {
-      for (const e of a.effects) {
-        if (
-          e.when !== when ||
-          (allyOnly && e.to === 'enemy') ||
-          ['hit', 'dot', 'mark', 'collision', 'counter', 'summon'].includes(e.key) ||
-          (e.main && !main) ||
-          (e.if && !check(e.if, a, e))
-        )
-          continue;
-        if (e.key === 'dispel' || e.key === 'dispelGuard') {
-          if (shared) dispelStage = Math.min(dispelStage, stage);
-          if (e.key === 'dispel') barrier = 0;
-          guard = 0;
-          continue;
-        }
-        if (e.key === 'extendEnemy' || e.key === 'extendSelf') {
-          if (e.key === 'extendEnemy') {
-            for (const z of active)
-              if (z.to === 'enemy' && (!e.own || z.source.i === a.i)) z.until += e.value;
-            for (const d of [...dots, ...marks]) if (!e.own || d.a.i === a.i) d.until += e.value;
-          } else {
-            for (const z of buffs(a))
-              if (z.to !== 'enemy') {
-                if (z.to === 'team')
-                  active.push({ ...z, owner: a.i, to: 'self', since: z.until, until: z.until + e.value });
-                else z.until += e.value;
-              }
-          }
-          continue;
-        }
-        if (e.key === 'cleanVuln') {
-          manualVuln = false;
-          active = active.filter((z) => z.key !== 'vuln');
-          continue;
-        }
-        if (e.key === 'cleanBleed') {
-          bleedBase = bleed = 0;
-          dots = dots.filter((d) => d.e.dot !== 'bleed');
-          continue;
-        }
-        let n = amount(a, e);
-        let filter = e.altFilter && check(e.test, a, e) ? e.altFilter : e.filter;
-        const owner = e.to === 'self' ? a : e.to === 'next' ? nextAttacker(a) : null;
-        if (e.key === 'guard' && e.from !== 'ownHP')
-          n = floor((n * (e.from === 'power' ? atk(a, buffs(a)) : a.s.hp)) / 100);
-        if (e.domain) active = active.filter((z) => !z.domain || z.source === a);
-        const same = (z) => z.source.c.id === a.c.id && z.index === e.index && z.owner === owner?.i;
-        const old = active.find(same);
-        if (e.stacking && old && !e.per && e.when !== 'gain')
-          n = Math.min(e.max * e.value, old.n + n - e.value * a.s.stacks);
-        active = active.filter((z) => !same(z));
-        const z = { ...e, n, filter, source: a, owner: owner?.i, until: lasts(time, e.duration) };
-        if (e.test === 'targetIsLight') active.push({ ...z, n: e.alt - n, onlyLight: true });
-        active.push(z);
-        if (target === 0) a.events.push({ key: e.key, n, to: e.to, when, filter });
-      }
-    }
-    function strike(a, e, label, coef) {
-      const { s, c } = a,
-        dot = e.key === 'dot',
-        list = buffs(a, dot),
-        type = e.alternateType && check(e.test, a, e) ? e.alternateType : e.type;
-      const direct = type === 'fixed' || type === 'pure',
-        physical = !c.magic;
-      let power = atk(a, list);
-      if (e.from === 'atk' || e.from === 'matk')
-        power = floor(b.power * boost(-total(list, e.from === 'atk' ? 'downATK' : 'downMATK')));
-      if (e.from === 'received') power = s.received;
-      if (type === 'hp') power = Math.min(g.hpCap, b.hp);
-      if (type === 'hpShield') power = Math.min(g.hpCap, s.hp);
-      if (type !== 'hp' && type !== 'hpShield') power = Math.min(g.atkCap, power);
-      const shield =
-        s.guard +
-        sum(list, (z) => (z.key === 'guard' ? (z.from === 'ownHP' ? floor((s.hp * z.n) / 100) : z.n) : 0));
-      const base =
-        type === 'constant'
-          ? coef
-          : floor((power * coef) / 100) + (e.guard ? floor((shield * e.guard) / 100) : 0);
-      const res = direct
-        ? 0
-        : clamp(
-            (physical
-              ? b.def - g.downDEF - total(list, 'downDEF')
-              : b.mres - g.downMDEF - total(list, 'downMDEF')) - s.pierce,
-            0,
-            90,
-          );
-      const strong = STRONG[c.element] === b.element,
-        weak = !strong && STRONG[b.element] === c.element;
-      const elem = strong ? s.prop + g.prop + total(list, 'prop') : weak ? -g.disadvantage : 0;
-      const amp = g.amp + s.amp + total(list, 'amp');
-      const vuln = direct
-        ? 0
-        : (manualVuln ? g.vuln + (physical ? g.phys : g.mag) + (dot ? g.dot : 0) : 0) + total(list, 'vuln');
-      const crit =
-        type === 'fixed' || type === 'constant'
-          ? 0
-          : clamp(s.cr + g.cr + total(list, 'cr') - b.crRes, 0, 100);
-      const cd = Math.max(0, s.cd + g.cd + total(list, 'cd') - b.cdRes);
-      const step = g.step + total(list, 'step');
-      const hitChance =
-        dot ||
-        (s.id === 'Wiggle_1' && s.mode === 'skill') ||
-        e.summoned ||
-        active.some((z) => z.key === 'ignoreEvade')
-          ? 1
-          : 1 - b.evade / 100;
-      function damage(isCrit) {
-        if (type === 'constant') return coef;
-        let v = floor(base * boost(isCrit ? cd : 0) * boost(-res) * boost(-barrier) * boost(amp + vuln));
-        v = floor(v * boost(elem));
-        v = v * boost(chain * step);
-        if (weakPoint) v = floor(v * boost(weakPoint));
-        return base > 0 ? Math.max(1, floor(v * boost(g.final))) : 0;
-      }
-      const min = damage(false),
-        max = damage(type !== 'fixed'),
-        avg = (min + ((max - min) * crit) / 100) * hitChance;
-      const applied = list.filter((z) => {
-        if (!z.n || type === 'constant') return false;
-        switch (z.key) {
-          case 'atk':
-          case 'matk':
-            return z.key === (physical ? 'atk' : 'matk') && !['hp', 'hpShield'].includes(type) && !e.from;
-          case 'prop':
-            return strong;
-          case 'cr':
-          case 'cd':
-            return type !== 'fixed';
-          case 'downDEF':
-          case 'downMDEF':
-            return !direct && z.key === (physical ? 'downDEF' : 'downMDEF');
-          case 'vuln':
-            return !direct;
-          case 'guard':
-            return !!e.guard;
-          case 'downATK':
-          case 'downMATK':
-            return z.key === 'down' + e.from?.toUpperCase();
-          case 'amp':
-          case 'chain':
-          case 'step':
-          case 'ignoreEvade':
-            return true;
-          default:
-            return false;
-        }
-      });
-      const row = {
-        target,
-        cell,
-        weakPoint,
-        round,
-        phase: now,
-        label,
-        hero: c.hero,
-        costume: s.mode === 'basic' ? 'Basic Attack' : c.name,
-        guardPower: e.guard ? shield : 0,
-        guardCoef: e.guard || 0,
-        i: a.i,
-        chain,
-        step,
-        power,
-        coef,
-        base,
-        res,
-        barrier,
-        elem,
-        vuln,
-        amp,
-        crit,
-        cd,
-        type,
-        min,
-        max,
-        avg,
-        hitChance,
-        sources: applied.map(
-          (z) =>
-            z.source.c.hero +
-            ' · ' +
-            KEYS[z.key] +
-            ' +' +
-            z.n +
-            (z.key === 'chain' || (z.key === 'guard' && z.from !== 'ownHP') ? '' : '%'),
-        ),
-      };
-      party[a.i].rows.push(row);
-      result.rows.push(row);
-      addTo(party[a.i], row);
-      addTo(result, row);
-      if (shared) {
-        damageByStage[stage] += avg;
-        return;
-      }
-      const absorbed = Math.min(avg, guard);
-      guard -= absorbed;
-      lost += avg - absorbed;
-    }
-    for (const [index, a] of order.entries()) {
-      stage = index * 2;
-      const { s, effects } = a;
-      main = a.area.main === cell;
-      const connects = a.area.hits.includes(cell);
-      if (effects.some((e) => e.key === 'collision') && !main) {
-        if (!state.formation?.enabled && target === 1 && b.collision) {
-          const collision = effects.find((e) => e.key === 'collision');
-          strike(a, collision, 'Knockback', collision.value);
-        }
-        continue;
-      }
-      a.statsAtStart = !!(
-        s.buffs ||
-        g.atk ||
-        g.matk ||
-        g.cr ||
-        g.cd ||
-        g.prop ||
-        buffs(a).some((z) => ['atk', 'matk', 'cr', 'cd', 'prop'].includes(z.key))
-      );
-      a.ampAtStart = !!(s.amp || g.amp || total(buffs(a), 'amp'));
-      apply(a, 'start', !connects);
-      apply(a, 'react', !connects);
-      if (!a.chainGains) apply(a, 'gain', !connects);
-      if (effects.some((e) => e.summoned)) warn(a, 'Summon действует сразу с параметрами владельца.');
-      if (effects.some((e) => e.key === 'counter' || e.when === 'react'))
-        warn(a, 'Реакции зависят от заданного числа входящих атак.');
-      if (effects.some((e) => e.key === 'collision'))
-        warn(a, 'Knockback DMG доступен в режиме простых целей при включённом столкновении.');
-      const consumeBasic = (z) => !(z.consumeBasic && z.owner === a.i);
-      if (!connects) {
-        if (s.mode === 'basic') active = active.filter(consumeBasic);
-        // A buff granted after the first hit follows allies even if their
-        // targets differ from the caster's. Enemy debuffs stay on hit cells.
-        if (attacks(a) && a.area.hits.length) apply(a, 'first', true);
-        apply(a, 'end', true);
-        continue;
-      }
-      let hits = 0;
-      for (const e of effects.filter((e) => e.key === 'hit')) {
-        for (let i = 0; i < e.hits; i++) {
-          const inc = gain(a);
-          strike(a, e, 'Hit ' + ++hits, Math.max(0, amount(a, e)));
-          for (const m of marks) strike(m.a, m.e, 'Nightmare', m.e.value);
-          if (a.chainGains) a.chainGains[hits - 1] = Math.max(a.chainGains[hits - 1] || 0, inc);
-          chain += inc;
-          if (dots.some((d) => d.left != null)) dots = dots.filter((d) => d.left == null || --d.left > 0);
-          if (hits === 1) {
-            stage++;
-            apply(a, 'first');
-          }
-          apply(a, 'each');
-          for (const z of active)
-            if (z.source.i === a.i && z.when === 'gain' && (!z.triggerDuration || a.chainGains))
-              z.n = Math.min(z.max * z.value, z.n + inc * z.value);
-        }
-      }
-      for (const e of effects) {
-        if (e.key === 'dot') {
-          const same = (d) => d.a.c.id === a.c.id && d.e.index === e.index;
-          const old = dots.find(same);
-          dots = dots.filter((d) => !same(d));
-          if (old && old.e.dot === 'bleed') bleed -= old.stacks;
-          const stacks = e.stacking
-            ? Math.min(e.max || 99, (old?.stacks ?? s.stacks) + hits)
-            : e.perHit
-              ? hits
-              : e.hits || 1;
-          const left = e.hitLimit == null ? null : e.hitLimit - hits;
-          if (left != null && left <= 0) continue;
-          dots.push({ a, e, stacks, left, until: lasts(time, e.duration) });
-          if (e.dot === 'bleed') bleed += stacks;
-        }
-        if (e.key === 'mark') {
-          marks = marks.filter((m) => m.a.c.id !== a.c.id);
-          marks.push({ a, e, until: lasts(time, e.duration) });
-        }
-        if (e.key === 'counter')
-          for (let j = 0; j < Math.min(s.taken, e.maxCounter ?? 40); j++) strike(a, e, 'Counter', e.value);
-      }
-      apply(a, 'end');
-      if (s.mode === 'basic') active = active.filter(consumeBasic);
-    }
-
-    stage = order.length * 2;
-    const lastChain = chain;
-    const retained = active.some((z) => z.key === 'retention')
-      ? Math.min(chain, total(active, 'retention'))
-      : 0;
-    const ticks = multi ? plan.stride : g.ticks;
-    for (let i = 0; i < ticks; i++) {
-      if (multi) now = time + i;
-      if (i && multi) chain = retained;
-      for (const d of dots)
-        if (now < d.until)
-          strike(
-            d.a,
-            d.e,
-            (d.e.dot ? d.e.dot[0].toUpperCase() + d.e.dot.slice(1) : 'DoT') + ' × ' + d.stacks,
-            d.e.value * d.stacks,
-          );
-    }
-
-    // Hits Taken represents the response after the allied phase.
-    active = active.filter((z) => {
-      if (z.triggerDuration) return false;
-      if (z.takenLimit == null) return true;
-      z.takenLimit -= party[z.owner]?.s.taken || 0;
-      return z.takenLimit > 0;
     });
-    session.fields.set(cell, { manualVuln, barrier, guard, active, dots, marks, lost, retained, bleedBase });
-    result.chains.push(lastChain);
-    if (!shared) result.health.push(Math.max(0, b.hp + guard - lost));
+    const row = {
+      target,
+      cell,
+      weakPoint,
+      round,
+      phase: now,
+      label,
+      scaling: scaling(a, e, f, coef),
+      hero: c.hero,
+      costume: s.mode === 'basic' ? 'Basic Attack' : c.name,
+      guardPower: e.guard ? shield : 0,
+      guardCoef: e.guard || 0,
+      i: a.i,
+      chain,
+      step,
+      power,
+      coef,
+      base,
+      res,
+      barrier: mitigation,
+      targetBarrier: barrier,
+      fromEnemy: fromEnemy ? e.from.toUpperCase() : null,
+      enemyPowerBuff: fromEnemy && magic === b.magic ? f.powerBuff : 0,
+      elem,
+      vuln,
+      amp,
+      crit,
+      rawCrit,
+      overflow,
+      cd,
+      type,
+      min,
+      max,
+      avg,
+      hitChance,
+      sources: applied.map(
+        (z) =>
+          z.source.c.hero +
+          ' · ' +
+          KEYS[z.key] +
+          ' +' +
+          z.n +
+          (z.key === 'chain' || (z.key === 'guard' && z.from !== 'ownHP') ? '' : '%'),
+      ),
+    };
+
+    f.rows.push(row);
+    addTo(party[a.i], row);
+    addTo(result, row);
+    if (shared) {
+      session.bossGuard = Math.max(0, session.bossGuard - avg);
+      session.bossHP = Math.max(0, session.bossHP - avg);
+    } else {
+      const absorbed = Math.min(avg, f.guard);
+      f.guard -= absorbed;
+      f.lost += avg - absorbed;
+    }
   }
   for (const a of order) {
-    if (!a.chainGains?.length) continue;
-    const record = session.acceleration.get(a.i);
-    record.stacks.push({ n: sum(a.chainGains, (x) => x), until: lasts(time, record.trigger.duration) });
-  }
-  if (shared) {
-    for (const [stage, dmg] of damageByStage.entries()) {
-      if (stage === dispelStage) {
-        session.bossHP -= session.bossGuard;
-        session.bossGuard = 0;
-      }
-      session.bossGuard = Math.max(0, session.bossGuard - dmg);
-      session.bossHP = Math.max(0, session.bossHP - dmg);
+    const { s, effects } = a;
+    const targets = targetFields(a);
+    const collision = effects.find((e) => e.key === 'collision');
+    const hitsOn = collision ? targets.filter((f) => isMain(a, f)) : targets;
+    const before = allyEffects(a.i);
+    a.statsAtStart =
+      statKeys.some((k) => g[k] > 0) || before.some((z) => statKeys.includes(z.key) && z.n > 0);
+    a.ampAtStart = !!(s.amp || g.amp || before.some((z) => z.key === 'amp' && z.n > 0));
+    if (effects.some((e) => e.domain)) {
+      for (let i = 0; i < allies.length; i++) allies[i] = allies[i].filter((z) => !z.domain);
+      for (const f of fields) f.active = f.active.filter((z) => !z.domain);
     }
-    result.bossHP = session.bossHP;
-    result.health = cells.map(() => result.bossHP);
-  } else result.bossHP = result.health[0];
+    arm(a);
+    apply(a, 'start', hitsOn);
+    if (effects.some((e) => e.summoned)) warn(a, 'Summon действует сразу с параметрами владельца.');
+    if (
+      effects.some((e) => e.key === 'counter' || e.when === 'react') ||
+      a.resource.some((r) => ['taken', 'cdTaken'].includes(r.kind))
+    )
+      warn(a, 'Реакции после действий отряда зависят от Hits Taken.');
+    if (collision) warn(a, 'Knockback DMG доступен в режиме простых целей при включённом столкновении.');
+    let hits = 0;
+    for (const e of effects) {
+      if (e.key !== 'hit') continue;
+      for (let h = 0; h < e.hits; h++) {
+        ++hits;
+        let highestGain = 0;
+        const connected = [];
+        const summon = e.summoned ? a.c.summons?.[h] : null;
+        const mask = a.area.perSummon?.[h];
+        for (const f of hitsOn) {
+          if (mask && !mask.includes(f.cell)) continue;
+          if ((e.main && !isMain(a, f)) || (e.if && !check(e.if, a, e, f))) continue;
+          const inc = gain(a, f);
+          strike(a, e, f, 'Hit ' + hits + (summon ? ' · ' + summon.name : ''), Math.max(0, amount(a, e, f)));
+          for (const m of f.marks) if (alive(m)) strike(m.a, m.e, f, 'Nightmare', m.e.value);
+          f.chain += inc;
+          highestGain = Math.max(highestGain, inc);
+          if (f.dots.some((d) => d.left != null))
+            f.dots = f.dots.filter((d) => d.left == null || --d.left > 0);
+          connected.push(f);
+        }
+        if (!connected.length) continue;
+        if (hits === 1) {
+          apply(a, 'first', connected);
+          if (collision && !shared && fields.length > 1 && b.collision)
+            strike(a, collision, fields[1], 'Knockback', collision.value);
+        }
+        for (const dot of effects)
+          if (dot.key === 'dot' && dot.perHit) for (const f of connected) applyDot(a, dot, f, 1);
+        apply(a, 'each', connected);
+        for (const trigger of session.reactions)
+          if (trigger.source.i === a.i && trigger.e.when === 'gain' && alive(trigger))
+            addAcceleration(a.i, trigger, highestGain);
+      }
+    }
+    for (const e of effects)
+      if (e.key === 'dot' && !e.perHit) {
+        for (const f of hitsOn)
+          if ((!e.main || isMain(a, f)) && (!e.if || check(e.if, a, e, f))) applyDot(a, e, f, hits);
+      }
+    apply(a, 'end', hitsOn);
+    if (s.mode === 'basic' && hitsOn.length) allies[a.i] = allies[a.i].filter((z) => !z.consumeBasic);
+  }
+
+  for (const f of fields) {
+    result.chains.push(f.chain);
+    f.retained = Math.min(f.chain, total(f.active.filter(alive), 'retention'));
+  }
+  function credit(n) {
+    const restored = clamp(n, 0, MAX_SP - result.remaining);
+    result.restored += restored;
+    result.remaining += restored;
+    return restored;
+  }
+  function respond() {
+    // Incoming attacks are manual. Resolve them after the party, so a response
+    // can't fund an earlier skill or strengthen the hit that set it up.
+    for (const r of session.reactions) {
+      const { source: a, e } = r;
+      const taken = Math.min(r.left, party[a.i].s.taken);
+      if (!alive(r) || !taken || e.when === 'gain') continue;
+      r.left -= taken;
+      if (e.kind === 'taken') {
+        party[a.i].reactiveGain = credit(e.n * taken);
+      } else if (e.kind === 'cdTaken') {
+        const id = a.c.id;
+        session.ready.set(id, session.ready.get(id) - e.n * taken);
+      } else if (e.key === 'counter') {
+        const respondingTo = e.scope === 'all' ? fields : [session.fields.get(a.area.main) ?? fields[0]];
+        for (let j = 0; j < taken; j++) for (const f of respondingTo) strike(a, e, f, 'Counter', e.value);
+        if (!r.left)
+          allies[a.i] = allies[a.i].filter((z) => !(z.source === a && z.index === 'state-' + e.index));
+      } else {
+        const affected =
+          e.scope === 'fiendHead' ? [session.fields.get(a.area.main) ?? fields[0]] : targetFields(a);
+        apply(a, 'react', affected, e, taken);
+      }
+    }
+    session.reactions = session.reactions.filter((r) => r.left > 0 && alive(r));
+    for (let i = 0; i < allies.length; i++)
+      allies[i] = allies[i].filter((z) => {
+        if (z.takenLimit == null) return true;
+        z.takenLimit -= party[i]?.s.taken || 0;
+        return z.takenLimit > 0;
+      });
+  }
+  function tickDots() {
+    for (const f of fields)
+      for (const d of f.dots)
+        if (alive(d)) strike(d.a, d.e, f, dotName(d.e) + ' × ' + d.stacks, d.e.value * d.stacks);
+  }
+  const phases = multi ? plan.stride : 1;
+  for (let phase = 0; phase < phases; phase++) {
+    now = time + phase;
+    if (phase) for (const f of fields) f.chain = f.retained;
+    if (phase === 1) respond();
+    for (let tick = 0; tick < (multi ? 1 : g.ticks); tick++) tickDots();
+    if (phases === 1) respond();
+    credit(sum(session.resources, (r) => (r.kind === 'end' && alive(r) ? r.n : 0)));
+  }
+  // Keep the public damage log grouped by target, in chronological order.
+  for (const f of fields) {
+    for (const row of f.rows) {
+      result.rows.push(row);
+      party[row.i].rows.push(row);
+    }
+    f.rows = [];
+    result.health.push(shared ? session.bossHP : Math.max(0, b.hp + f.guard - f.lost));
+  }
+  result.bossHP = shared ? session.bossHP : result.health[0];
   return result;
 }
 if (typeof module !== 'undefined')

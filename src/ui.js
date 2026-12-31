@@ -279,6 +279,9 @@ const propNames = {
 };
 function desc(e, c) {
   const k = e.key;
+  if (k === 'buffState' || k === 'debuffState') return e.label + ' · учитывается как ' + KEYS[k];
+  if (k === 'status' && e.label) return e.label;
+  if (k === 'dispel' && e.allBuffs) return 'Remove Buffs · Barrier, Energy Guard, Evasion';
   const condition = {
     isMainTarget: 'Main Target',
     isUnderTarget: 'Concentrated Fire / Taunt',
@@ -292,10 +295,22 @@ function desc(e, c) {
       e.spSource === 'rampage' ? 'Rampage · за каждый дополнительный SP' : 'за каждый потраченный SP',
     perTarget: 'за цель',
     perBuff: 'за Buff',
-    perDebuff: 'за Debuff',
+    perDebuff: e.absorb ? 'за снятый Debuff' : 'за Debuff',
+    perMarkTarget: 'за Marked Target',
+    perStatWeakeningTarget: 'за Weakened Target',
+    perHitTargetDot: 'за DoT на всех задетых целях',
     perStatusTotal: 'за Stack',
     debuffCountThreshold: 'Debuffs ≥ ' + e.threshold,
-  }[e.test];
+    buffCountThreshold: 'Buffs ≥ ' + e.threshold,
+    stateStackAtLeast: 'Acceleration ≥ ' + e.threshold,
+    targetIsLight: 'Light',
+    chainOver6: 'Chain ≥ 6',
+    hasStatBuffs: 'есть Stat Buff',
+    noStatBuffs: 'нет Stat Buff',
+    hasAugmentationBuffs: 'есть Augmentation',
+    noAugmentationBuffs: 'нет Augmentation',
+    hitTargetUnderDot: 'есть DoT хотя бы на одной цели',
+  }[e.if || e.test];
   if (['hit', 'dot', 'mark', 'collision', 'counter'].includes(k)) {
     const source =
       e.type === 'hp'
@@ -317,40 +332,83 @@ function desc(e, c) {
       (e.type === 'constant' ? ' ' : '% ') +
       source +
       (e.alt != null ? ' / ' + e.alt + '%' : '') +
-      (e.per ? ' ' + (e.reduce ? '−' : '+') + e.per + '%' : '') +
+      (e.test === 'perStatusTotal'
+        ? ' × ' +
+          (c.id === 'Valze_1' ? 'Bloodfever' : 'Bleed') +
+          (e.fallback != null ? ' · без Stacks ' + e.fallback + '%' : '')
+        : e.per
+          ? ' ' + (e.reduce ? '−' : '+') + e.per + '%'
+          : '') +
       (e.guard ? ' + ' + e.guard + '% Energy Guard' : '') +
       (['fixed', 'pure'].includes(e.type) ? ' · ' + TYPES[e.type] : '') +
+      (e.alternateType ? ' / ' + TYPES[e.alternateType] : '') +
       (condition ? ' (' + condition + ')' : '')
     );
   }
   if (
-    ['ignoreEvade', 'focus', 'dispel', 'dispelGuard', 'status', 'summon', 'cleanVuln', 'cleanBleed'].includes(
-      k,
-    )
+    [
+      'ignoreEvade',
+      'focus',
+      'dispel',
+      'dispelGuard',
+      'status',
+      'summon',
+      'cleanVuln',
+      'cleanBleed',
+      'removeStat',
+      'cleanDots',
+    ].includes(k)
   )
     return KEYS[k];
   return (
     KEYS[k] +
     (e.filter && e.filter !== 'all' ? ' (' + FILTERS[e.filter] + ')' : '') +
     ' +' +
-    e.value +
+    (e.stacking && e.per != null ? e.per : e.value) +
     (e.alt != null ? '/' + e.alt : '') +
     (['retention', 'chain'].includes(k) ? '' : ['extendEnemy', 'extendSelf'].includes(k) ? ' Turns' : '%') +
-    (e.per ? ' + ' + e.per + '% за единицу' : '') +
+    (e.mult ? ' × ' + e.mult : '') +
+    (e.count ? ' × ' + e.count : '') +
+    (condition ? ' (' + condition + ')' : '') +
+    (e.stacking && e.max ? ' · до ' + e.max + ' Stacks' : '') +
     (e.limit ? ' · Chain ' + (e.limit === 'under' ? '≤' : '≥') + e.threshold : '')
   );
 }
 function describeEffect(e, c) {
   return (
     desc(e, c) +
+    (e.main ? ' · Main Target' : '') +
+    (e.scope === 'all'
+      ? ' · все цели'
+      : e.scope === 'fiendHead'
+        ? ' · голова босса из Main Target'
+        : e.scope === 'attacker'
+          ? ' · атакующая цель из Main Target'
+          : '') +
+    (e.when === 'first'
+      ? ' · After First Hit'
+      : e.when === 'end'
+        ? ' · After Action'
+        : e.when === 'react'
+          ? ' · On Attacked'
+          : e.when === 'gain'
+            ? ' · On Chain'
+            : e.when === 'start' && e.to === 'enemy' && !['hit', 'dot', 'counter'].includes(e.key)
+              ? ' · Before Hit'
+              : '') +
+    (e.perHit && !e.stacking ? ' · обновляется при каждом Hit' : '') +
     (e.duration > 0 ? ' · ' + e.duration + ' Turns' : '') +
     (e.consumeBasic ? ' · на следующую Basic Attack' : '') +
     (e.hitLimit ? ' · до ' + e.hitLimit + ' Hits, включая текущую атаку' : '') +
-    (e.takenLimit ? ' · до ' + e.takenLimit + ' Hits Taken' : '')
+    (e.takenLimit || e.maxCounter || e.triggerLimit
+      ? ' · до ' + (e.takenLimit || e.maxCounter || e.triggerLimit) + ' Hits Taken'
+      : '')
   );
 }
 function skillLines(skill, c) {
   const lines = skill.effects.map((e) => describeEffect(e, c));
+  if (c.summons && skill.effects.some((e) => e.summoned))
+    for (const summon of c.summons) lines.push(summon.name + ' · Range ' + PATTERNS[summon.range].length);
   for (const { kind, n, duration } of skill.resource) {
     const line = {
       rampage: 'Rampage автоматически расходует свободные SP сверх стоимости Skill.',
@@ -418,7 +476,7 @@ function heroEditor() {
   if (!s) return btn('add:' + st.pick, 'Выбрать персонажа', 'primary');
   const stats = [
     ['power', c.magic ? 'MATK' : 'ATK', 0, 1000000, '', c.magic ? 'magic' : 'sword'],
-    ['cr', 'Crit Rate', 0, 100, '%', 'target', 0.1],
+    ['cr', 'Crit Rate', 0, 1000, '%', 'target', 0.1],
     ['cd', 'Crit DMG', 0, 5000, '%', 'blades', 0.1],
     ['hp', 'HP', 1, 1e8, '', 'hp'],
     ['prop', 'Property DMG', 0, 2000, '%', 'light', 0.1],
@@ -431,6 +489,7 @@ function heroEditor() {
     ...(st.formation.enabled ? [] : [['coverage', 'Целей (0 = все)', 0, MAX_TARGETS, '']]),
     ['stacks', 'Initial Stacks', 0, 999, ''],
     ['buffs', 'Other Buffs', 0, 999, ''],
+    ['initialDots', 'Incoming DoT', 0, 99, ''],
     ['taken', 'Hits Taken', 0, 40, ''],
     ['received', 'DMG Taken / Hit', 0, 1e8, ''],
     ...(a.resource.some((r) => r.kind === 'rampage') ? [] : [['extraSP', 'Доп. расход SP', 0, 99, '']]),
@@ -446,7 +505,7 @@ function heroEditor() {
     <div class="profileDefault">${st.team[st.pick].id === s.id && st.team[st.pick].mode === 'skill' ? '<span class="gold">Основной · Auto</span>' : btn('makeDefault', 'Сделать основным', 'outline')}</div></div>
     <hr>${head('stats', 'Характеристики', btn('base', icon('reset', 14) + 'Базовые', 'link', 'Взять базовые параметры максимального уровня без экипировки'))}
     <div class="grid stats">${fields('s', s, stats)}</div>
-    <p class="note">Укажите значения с экипировкой до применения Buff. Наведите курсор на термин или коснитесь его для пояснения.${st.plan.turns > 1 ? ' Параметры этого Costume общие для всех ходов.' : ''}</p>
+    <p class="note">Введите значения с экипировкой до Buff и до конвертации Crit Rate в Crit DMG. Каждые 1% сверх 100% дают +6% Crit DMG.${st.plan.turns > 1 ? ' Параметры этого Costume общие для всех ходов.' : ''}</p>
     ${s.mode === 'skill' ? skillEditor(a) : ''}
     ${fold('Условия Skill и дополнительные параметры', '<div class="grid">' + fields('s', s, extras) + '</div><p class="note">Укажите дополнительные Stacks и эффекты, которые не учитываются автоматически.</p>', 'extra')}
     ${a.effects.some((e) => e.to === 'team') ? fold('Кого затрагивают Buff и Aura', '<div class="checks">' + st.team.map((x, i) => (x ? tick('ally.' + i, db[x.id].hero, !s.exclude.includes(db[x.id].hero)) : '')).join('') + '</div>', 'aura') : ''}
@@ -479,6 +538,7 @@ function enemyEditor() {
     ['barrier', 'Barrier', 0, 100],
     ['guard', 'Energy Guard', 0, 1e10, ''],
     ['power', 'Enemy ATK / MATK', 0, 1e7, ''],
+    ['powerBuff', 'Enemy ATK / MATK Buff', 0, 10000],
     ['crRes', 'Crit Rate Resistance', 0, 100],
     ['cdRes', 'Crit DMG Reduction'],
     ['evade', 'Evasion', 0, 100],
@@ -492,7 +552,7 @@ function enemyEditor() {
 function modsEditor() {
   return (
     head('sliders', 'Внешние эффекты') +
-    '<p class="note">Buff отряда уже учтены. Здесь задайте только дополнительные эффекты.</p><div class="grid">' +
+    '<p class="note">Buff отряда уже учтены. Каждая положительная прибавка в этом разделе считается отдельным Buff или Debuff. Final DMG и правила расчёта на счётчики не влияют.</p><div class="grid">' +
     fields('mods', st.mods, [
       ['atk', 'ATK', -100],
       ['matk', 'MATK', -100],
@@ -684,6 +744,29 @@ function turnCountLabel(n) {
 
 function hitDetails(h) {
   const constant = h.type === 'constant';
+  const scale = h.scaling;
+  const explanation = [];
+  if (scale) {
+    const { label, count, base, coef, per, reduce, threshold, statuses } = scale;
+    const formula =
+      threshold != null
+        ? count + (count >= threshold ? ' ≥ ' : ' < ') + threshold + ' → ' + coef + '%'
+        : count === 0 && base === 0 && coef > 0
+          ? '0 → ' + coef + '%'
+          : base + '% ' + (reduce ? '−' : '+') + ' ' + count + ' × ' + per + '% = ' + coef + '%';
+    explanation.push([label + ' × ' + count, formula]);
+    if (statuses.length) explanation.push(['В счётчике', statuses.join(' / ')]);
+  }
+  if (h.overflow > 0)
+    explanation.push([
+      'Crit Rate сверх 100%',
+      pct(h.rawCrit - 100) + ' × 6 → +' + pct(h.overflow) + ' Crit DMG',
+    ]);
+  if (h.fromEnemy)
+    explanation.push([h.fromEnemy + ' цели', h.power ? num(h.power) : '0 · минимальный DoT равен 1']);
+  if (h.enemyPowerBuff) explanation.push(['Enemy ATK / MATK Buff', pct(h.enemyPowerBuff)]);
+  if (h.targetBarrier !== h.barrier)
+    explanation.push(['Barrier цели', pct(h.targetBarrier) + ' · игнорируется']);
   const base = constant
     ? num(h.base)
     : num(h.power) +
@@ -696,6 +779,7 @@ function hitDetails(h) {
   const fields = [
     ['Действие', h.costume],
     ['Тип', TYPES[h.type]],
+    ...explanation,
     ['База', base],
     ...(constant
       ? []
@@ -769,6 +853,8 @@ function log(turn = selectedTurn, page = 0, scope = view) {
             (a.rampage != null
               ? rampageDetail(a)
               : esc(skillLines(a, a.c).join(' · ') || 'Без влияния на DMG')) +
+            (a.reactiveGain ? ' · +' + a.reactiveGain + ' SP после действий отряда' : '') +
+            (a.absorbed != null ? ' · Removed Debuffs × ' + a.absorbed : '') +
             '</p>'
           : '',
       )
@@ -817,7 +903,7 @@ function catalogFacts(c) {
     tags,
     hits,
     sp,
-    area: PATTERNS[rangeCode(c, s)].length,
+    area: rangePattern(c, s).length,
     attack: c.magic ? 'magic' : 'physical',
   };
 }
@@ -848,7 +934,7 @@ function libraryEntry(id) {
     const restoreFocus = rememberFocus($('record'));
     const skill = resolve(c, sample),
       code = rangeCode(c, sample),
-      shape = PATTERNS[code];
+      shape = rangePattern(c, sample);
     const r = Math.max(1, ...shape.flat().map(Math.abs)),
       w = r * 2 + 1;
     const cells = new Set(shape.map(([x, y]) => (y + r) * w + x + r));
@@ -950,7 +1036,10 @@ function picker(mode = 'all', slot = st.pick) {
   const entries = Object.values(db)
     .filter((cst) => !same || cst.hero === c.hero)
     .sort((a, b) => a.hero.localeCompare(b.hero))
-    .map((x) => ({ ...catalogFacts(x), search: normalize([x.hero, x.name, x.skill].join(' ')) }));
+    .map((x) => ({
+      ...catalogFacts(x),
+      search: normalize([x.hero, x.name, x.skill, x.hero === 'Rafina' ? 'Рафина' : ''].join(' ')),
+    }));
   const controls = [...(library ? $('library') : modal).querySelectorAll('#elFilter,#pickerFilters select')];
   const toggle = $('filterToggle'),
     filters = $('pickerFilters'),
@@ -1278,8 +1367,8 @@ function help() {
     <p>Rampage у Olivier · Fallen Wings расходует свободные SP. По умолчанию в расчёт входят возвраты до действия Olivier. На следующие запланированные Skill сохраняется необходимый запас. В разделе «SP и длительность хода» можно выбрать расчёт до действий по BD2DB. Тогда возвраты этого хода не усиливают Rampage.</p>
     <h3>Расчёт DMG</h3>
     <p>Base DMG × Crit × (1 − DEF или Magic Resistance) × (1 − Barrier) × (1 + Augmentation + Vulnerability) × Property × (1 + Chain до попадания × Chain DMG) × Weak Point × Final DMG.</p>
-    <p>Защита после Debuff ограничена 0–90%. Fixed DMG и Pure DMG игнорируют её и Vulnerability. Fixed DMG не получает Crit. При преимуществе учитывается Property DMG, включая базовые 50%. Fire сильнее Wind, Wind сильнее Water, Water сильнее Fire. Light и Dark сильны друг против друга.</p>
-    <p>Среднее учитывает Crit Rate и Evasion. Крайние значения показывают полное попадание. Evasion не прерывает Chain и эффекты. DMG не обрезается по HP. Для множителей конкретного попадания откройте разбор.</p>
+    <p>Защита после Debuff ограничена 0–90%. Fixed DMG и Pure DMG игнорируют защиту и Barrier. Vulnerability и Crit действуют на Pure DMG. Fixed DMG игнорирует оба эффекта. При преимуществе учитывается Property DMG, включая базовые 50%. Fire сильнее Wind, Wind сильнее Water, Water сильнее Fire. Light и Dark сильны друг против друга.</p>
+    <p>Каждый процентный пункт Crit Rate сверх 100% после Crit Rate Resistance даёт +6% Crit DMG. В настройках вводите Crit DMG до этой конвертации. Среднее учитывает Crit Rate и Evasion. Крайние значения показывают полное попадание. Evasion не прерывает Chain и эффекты. DMG не обрезается по HP. Для множителей конкретного попадания откройте разбор.</p>
     <h3>Ограничения</h3><p>Модель оценивает исходящий DMG без действий ИИ, гибели и лечения. Входящие атаки, часть Stacks, Counter и особые условия задаются вручную. Summon действует сразу с параметрами владельца. DoT в серии рассчитывается в конце каждой фазы с учётом длительности. Редкие взаимодействия, режимы и округления могут отличаться от игры.</p>
     <h3>Данные</h3><p>Характеристики, названия, параметры навыков и портреты · <a target="_blank" rel="noopener" href="https://bd2db.souseha.com/en/characters">BD2DB</a>. Порядок множителей сверялся с <a target="_blank" rel="noopener" href="https://bd2db.souseha.com/en/turn-ratio-calculator">Turn Ratio Calculator</a>. Снимок каталога без автообновления. Права на персонажей и иллюстрации принадлежат правообладателям Brown Dust 2. Независимый фанатский проект.</p>`,
     true,
@@ -1472,7 +1561,13 @@ function validate(p) {
         integer(c.effects.length, 1, 12),
     );
     assert(c.stars == null || [3, 4, 5].includes(c.stars));
-    assert(c.traits == null && c.skillText == null && c.resource == null);
+    assert(
+      c.traits == null &&
+        c.skillText == null &&
+        c.resource == null &&
+        c.summons == null &&
+        c.summonSP == null,
+    );
     assert(!c.range || (typeof c.range === 'string' && Object.hasOwn(PATTERNS, c.range)));
     assert(!c.target || ['front', 'skip'].includes(c.target));
     c.effects.forEach((e, i) => {
@@ -1514,7 +1609,9 @@ function validate(p) {
     const members = state.team.filter(Boolean);
     assert(new Set(members.map((s) => data[s.id]?.hero)).size === members.length);
     validateStrategy(state, data, assert);
+    state.enemy.powerBuff ??= 0;
     check(state.enemy, init.enemy);
+    assert(state.enemy.powerBuff >= 0 && state.enemy.powerBuff <= 10000);
     check(state.mods, init.mods);
     assert(
       Number.isInteger(state.enemy.targets) &&
@@ -1548,8 +1645,10 @@ function validate(p) {
           s.taken >= 0 &&
           Number.isInteger(s.taken),
       );
+      s.initialDots ??= 0;
+      assert(integer(s.initialDots, 0, 99));
       check(s, newSlot(data[s.id]));
-      assert(s.hp > 0 && s.power >= 0 && s.guard >= 0 && s.cr >= 0 && s.cr <= 100 && s.cd >= 0);
+      assert(s.hp > 0 && s.power >= 0 && s.guard >= 0 && s.cr >= 0 && s.cr <= 1000 && s.cd >= 0);
       assert(integer(s.coverage, 0, MAX_TARGETS));
       assert(s.pots.every((v) => typeof v === 'boolean') && s.exclude.every((v) => typeof v === 'string'));
       assert(record(s.changes));
@@ -1771,6 +1870,11 @@ function update(el, commit = false) {
   } else if (el.type === 'checkbox') v = el.checked;
   else if (key === 'magic') v = v === 'true';
   if (strategyUpdate(group, key, v)) return;
+  if (group === 'turnTaken' || group === 'turnReceived') {
+    const incoming = (frame().incoming ??= Array(5).fill(null));
+    const slot = (incoming[key] ??= {});
+    slot[group === 'turnTaken' ? 'taken' : 'received'] = v;
+  }
   if (group === 'plan' && ['regen', 'basic'].includes(key)) st.plan[key] = v;
   if (group === 'view') {
     view = v.replace(/^p/, '');

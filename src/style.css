@@ -1589,6 +1589,29 @@ dialog.searchDialog.tiny[open] {
 .tabs button svg {
   width: 16px;
 }
+.responseRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(90px, 0.9fr) minmax(110px, 1.15fr);
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+.responseRow > b {
+  overflow-wrap: anywhere;
+}
+.responseRow .field {
+  min-width: 0;
+}
+@media (max-width: 540px) {
+  .responseRow {
+    grid-template-columns: 1fr 1fr;
+    gap: 5px 12px;
+  }
+  .responseRow > b {
+    grid-column: 1 / -1;
+  }
+}
 .mapSettings,
 .mapLabel,
 .mapLegend,

@@ -91,13 +91,13 @@ test('Magic defense is reduced before first hit, SP refunds follow hit count', (
   assert.equal(r.restored, 3);
   assert.equal(r.remaining, s.mods.sp);
 });
-test('Fixed damage, attack stacking, barrier and crit immunity', () => {
+test('Fixed damage uses ATK stacking and ignores DEF, Barrier, Vulnerability and Crit', () => {
   const s = setup('Lathel_3', 'Justia_1');
   Object.assign(s.enemy, { def: 90, barrier: 20 });
   s.team[1].cr = 100;
   s.mods.vuln = 100;
   const r = run(s);
-  assert.equal(r.avg, 13000);
+  assert.equal(r.avg, 16250);
   assert.equal(r.min, r.max);
 });
 test('Focus switches damage type and removes mitigation for pure', () => {

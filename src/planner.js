@@ -21,7 +21,12 @@ function editActor() {
 }
 function resetSlot(i) {
   st.plan.moves[i] = [];
-  for (const entry of [st.formation, ...st.plan.frames]) if (entry) entry.aim[i] = -1;
+  for (const entry of [st.formation, ...st.plan.frames])
+    if (entry) {
+      entry.aim[i] = -1;
+      if (entry.incoming) entry.incoming[i] = null;
+      if (entry.summonCenters) entry.summonCenters[i] = null;
+    }
 }
 // Only the result list scrolls. A phone keyboard can shrink the visible viewport
 // without changing the layout viewport used by <dialog>.
@@ -55,6 +60,7 @@ window.visualViewport?.addEventListener('resize', fitSearch);
 window.visualViewport?.addEventListener('scroll', fitSearch);
 window.addEventListener('resize', fitSearch);
 
+const alliedSummon = (c) => c.effects.some((e) => e.summoned && e.to === 'team');
 function validateStrategy(state, data, assert) {
   state.formation ??= newFormation();
   state.plan ??= newPlan();
@@ -87,6 +93,29 @@ function validateStrategy(state, data, assert) {
     assert(new Set(entry.order).size === 5 && entry.order.every((i) => between(i, 4)));
     assert(new Set(entry.positions).size === 5 && entry.positions.every((i) => between(i, size - 1)));
     assert(entry.aim.every((i) => i === -1 || (between(i, size - 1) && f.cells[i] >= 0)));
+    if (entry.summonCenters != null) {
+      assert(Array.isArray(entry.summonCenters) && entry.summonCenters.length === 5);
+      for (const [i, entryData] of entry.summonCenters.entries())
+        if (entryData != null) {
+          const c = data[entryData.id];
+          assert(Array.isArray(c?.summons) && c.hero === data[state.team[i]?.id]?.hero);
+          assert(Array.isArray(entryData.cells) && entryData.cells.length === c.summons.length);
+          assert(
+            entryData.cells.every(
+              (k) => k === -1 || (between(k, size - 1) && (alliedSummon(c) || f.cells[k] >= 0)),
+            ),
+          );
+        }
+    }
+    if (entry.incoming != null) {
+      assert(Array.isArray(entry.incoming) && entry.incoming.length === 5);
+      for (const v of entry.incoming)
+        if (v != null) {
+          assert(typeof v === 'object' && !Array.isArray(v));
+          assert(v.taken == null || between(v.taken, 40));
+          assert(v.received == null || between(v.received, 1e8));
+        }
+    }
   }
   assert(Array.isArray(p.moves) && p.moves.length === 5);
   p.moves.forEach((moves, i) => {
@@ -121,7 +150,11 @@ function turnNavigation(previous) {
 }
 function setTurns(n) {
   const p = st.plan;
-  for (let t = 1; t < n; t++) p.frames[t] ??= structuredClone(frame(t - 1));
+  for (let t = 1; t < n; t++)
+    if (!p.frames[t]) {
+      p.frames[t] = structuredClone(frame(t - 1));
+      delete p.frames[t].incoming;
+    }
   p.turns = n;
   selectedTurn = Math.min(selectedTurn, n - 1);
 }
@@ -142,6 +175,23 @@ function turnStrip() {
     )
     .join('')}</div>`;
 }
+function incomingEditor() {
+  const t = battle.turns[selectedTurn];
+  const slots = occupiedOrder(t.order);
+  if (!slots.length) return '';
+  const rows = slots
+    .map((i) => {
+      const a = t.party[i];
+      return `<div class="responseRow"><b>${esc(a.c.hero)}</b>${field('turnTaken.' + i, 'Hits Taken', a.s.taken, 0, 40, '')}${field('turnReceived.' + i, 'DMG Taken / Hit', a.s.received, 0, 1e8, '')}</div>`;
+    })
+    .join('');
+  return fold(
+    'Входящие атаки · Ход ' + (selectedTurn + 1),
+    `<p class="note">Значения действуют после действий отряда только на этом ходу. Hits Taken запускает Counter и другие реакции. Для Granhildr задайте урон до Energy Guard.</p>${rows}
+    ${btn('resetIncoming', icon('reset', 14) + 'Вернуть значения Costume', 'link')}`,
+    'incomingRules',
+  );
+}
 function timeline() {
   const p = st.plan;
   return `<div id="turnActions">${turnActions()}</div>
@@ -156,6 +206,7 @@ function timeline() {
     <p class="note">Максимум 20 SP. При нехватке SP или активном Cooldown срабатывает Basic Attack.</p>`,
       'spRules',
     )}
+    ${incomingEditor()}
     <div class="row end">${btn('clearPlan', icon('reset', 14) + 'Сбросить действия', 'link')}</div>`;
 }
 function actionControl(i, a) {
@@ -195,6 +246,8 @@ function turnActions() {
       <div class="actor"><b>${esc(a.c.hero)}</b><small title="SP отряда · ${a.available} → ${a.available - a.cost + a.gain}">${a.cost ? '−' + a.cost : '0'} SP${a.gain ? ' · +' + a.gain : ''}</small></div>
       <div class="actChoice">${actionControl(i, a)}
         ${a.rampage != null ? '<small class="rampage">' + rampageDetail(a) + '</small>' : ''}
+        ${a.reactiveGain ? '<small class="rampage">On Attacked · +' + a.reactiveGain + ' SP после действий</small>' : ''}
+        ${a.absorbed != null ? '<small class="rampage">Removed Debuffs × ' + a.absorbed + '</small>' : ''}
         ${a.reason ? '<small class="fallback">' + esc(a.c.name) + ' · ' + esc(a.reason) + ' → Basic Attack ' + btn('keepBasic:' + i, 'Закрепить', 'keepBasic', 'Оставить Basic Attack на этом ходу даже после пересчёта') + '</small>' : ''}</div>
       <strong>${num(a.avg)}</strong></div>`;
     })
@@ -230,6 +283,28 @@ function turnReport() {
         ),
       )
       .join('')}</div>`;
+}
+function summonCenters(a, f, cell) {
+  if (!a || !f.enabled) return '';
+  const entries = activeSummons(a.c, a.s);
+  if (!entries.length) return '';
+  const friendly = alliedSummon(a.c);
+  const manual = f.summonCenters?.[a.i];
+  const choices = { '-1': friendly ? 'Auto · позиция владельца' : 'Auto · Main Target' };
+  f.cells.forEach((value, k) => {
+    if (friendly || value >= 0) choices['cell' + k] = (friendly ? 'Отряд' : 'Босс') + ' · ' + cell(k);
+  });
+  return fold(
+    'Центры Range для Summon',
+    entries
+      .map((entry, j) => {
+        const anchor = manual?.id === a.c.id ? manual.cells[j] : -1;
+        return `<div class="sub">${esc(entry.name)}</div>${select('summonAnchor.' + j, choices, anchor < 0 ? '-1' : 'cell' + anchor, 'Range · ' + esc(entry.name))}`;
+      })
+      .join('') +
+      '<p class="note">Каждый Summon действует сразу. Выберите центр его Range для этого хода.</p>',
+    'summonCenters',
+  );
 }
 function boardEditor() {
   const f = { ...st.formation, ...frame() },
@@ -310,7 +385,13 @@ function boardEditor() {
         !f.enabled
           ? 'Сейчас используются простые цели. Включите расчёт по клеткам или измените поле.'
           : [
-              area?.hits.length ? 'Range · ' + area.hits.map(cell).join(', ') : '',
+              area?.perSummon
+                ? area.perSummon
+                    .map((hits, j) => esc(a.c.summons[j].name) + ' · ' + hits.map(cell).join(', '))
+                    .join('<br>')
+                : area?.hits.length
+                  ? 'Range · ' + area.hits.map(cell).join(', ')
+                  : '',
               friendly ? 'Buff · ' + esc(units.join(', ') || '—') : '',
               'DMG · ' + num(a.avg),
             ]
@@ -319,6 +400,7 @@ function boardEditor() {
       }</div></div>`
         : ''
     }
+    ${summonCenters(a, f, cell)}
     ${f.enabled ? fold('DMG по частям босса', t.cells.map((k, i) => `<div class="partLine"><b>${cell(k)}</b><span>${f.cells[k] ? '+' + f.cells[k] + '%' : 'Normal'}</span><small>Chain ${t.chains[i]}</small><b>${num(sum(t.rows, (x) => (x.cell === k ? x.avg : 0)))}</b></div>`).join(''), 'parts') : ''}`;
 }
 function placeUnit(i, k) {
@@ -339,6 +421,7 @@ function setPattern(value) {
   }
   for (const entry of [f, ...st.plan.frames]) {
     if (!entry) continue;
+    delete entry.summonCenters;
     if (f.guild !== guild) {
       // Keep relative positions across board sizes when possible.
       const from = f.guild ? 5 : 4,
@@ -378,6 +461,9 @@ function handleStrategy(cmd, arg) {
     case 'teamLog':
       log(selectedTurn, 0, 'team');
       return true;
+    case 'resetIncoming':
+      delete frame().incoming;
+      break;
     case 'clearPlan':
       confirmAction(
         'Сбросить действия?',
@@ -434,6 +520,9 @@ function handleStrategy(cmd, arg) {
         if (cells[i] === -1)
           for (const e of [f, ...p.frames])
             if (e) {
+              for (const center of e.summonCenters || [])
+                if (center && !alliedSummon(db[center.id]))
+                  center.cells = center.cells.map((k) => (k === i ? -1 : k));
               const targets = e.aim;
               targets.forEach((v, k) => {
                 if (v === i) targets[k] = -1;
@@ -459,7 +548,13 @@ function strategyUpdate(group, key, value) {
   if (group === 'turnCount') setTurns(Number(value));
   else if (group === 'pattern') setPattern(value);
   else if (group === 'formation') st.formation.enabled = value;
-  else if (group === 'play') {
+  else if (group === 'summonAnchor') {
+    const i = st.pick;
+    const c = battle.turns[selectedTurn].party[i].c;
+    const centers = (frame().summonCenters ??= Array(5).fill(null));
+    if (centers[i]?.id !== c.id) centers[i] = { id: c.id, cells: c.summons.map(() => -1) };
+    centers[i].cells[Number(key)] = value === '-1' ? -1 : Number(value.slice(4));
+  } else if (group === 'play') {
     const i = Number(key),
       base = st.team[i],
       id = value === 'auto' ? base.id : value;

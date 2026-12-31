@@ -87,7 +87,7 @@ with sync_playwright() as pw, TemporaryDirectory() as folder:
     click('tab:plan')
     assert loc('.actionLine').nth(3).get_attribute('data-actor')=='4'
     click('catalog')
-    assert loc('.choice').count()==194
+    assert loc('.choice').count()==len(json.loads((html.parent/'src/catalog.json').read_text()))
     before=page.evaluate('JSON.stringify(localStorage)')
     assert page.evaluate('''() => {
       const bad = [];
